@@ -3391,6 +3391,15 @@
       ]
     },
     {
+      "id": "adrenalineorb",
+      "name": "주눅구슬",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onAfterBoost"
+      ]
+    },
+    {
       "id": "aerodactylite",
       "name": "프테라나이트",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
@@ -3457,6 +3466,18 @@
       "hooks": [
         "onUpdate",
         "onEat"
+      ]
+    },
+    {
+      "id": "assaultvest",
+      "name": "돌격조끼",
+      "policy": "직접 보정은 입력 조건에 따라 적용",
+      "mechanicKeys": [
+        "defenseStatBoost"
+      ],
+      "hooks": [
+        "onModifySpD",
+        "onDisableMove"
       ]
     },
     {
@@ -3713,6 +3734,19 @@
       ]
     },
     {
+      "id": "choiceband",
+      "name": "구애머리띠",
+      "policy": "직접 보정은 입력 조건에 따라 적용",
+      "mechanicKeys": [
+        "attackStatBoost"
+      ],
+      "hooks": [
+        "onStart",
+        "onModifyMove",
+        "onModifyAtk"
+      ]
+    },
+    {
       "id": "choicescarf",
       "name": "구애스카프",
       "policy": "직접 보정은 입력 조건에 따라 적용; 공통 실효 스피드 계산",
@@ -3723,6 +3757,19 @@
         "onStart",
         "onModifyMove",
         "onModifySpe"
+      ]
+    },
+    {
+      "id": "choicespecs",
+      "name": "구애안경",
+      "policy": "직접 보정은 입력 조건에 따라 적용",
+      "mechanicKeys": [
+        "attackStatBoost"
+      ],
+      "hooks": [
+        "onStart",
+        "onModifyMove",
+        "onModifySpA"
       ]
     },
     {
@@ -3920,6 +3967,15 @@
       ]
     },
     {
+      "id": "flameorb",
+      "name": "화염구슬",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onResidual"
+      ]
+    },
+    {
       "id": "floettite",
       "name": "플라엣테나이트",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
@@ -4099,6 +4155,15 @@
       ]
     },
     {
+      "id": "heatranite",
+      "name": "히드런나이트",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onTakeItem"
+      ]
+    },
+    {
       "id": "heatrock",
       "name": "뜨거운바위",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
@@ -4183,6 +4248,24 @@
       "mechanicKeys": [],
       "hooks": [
         "onModifyMove"
+      ]
+    },
+    {
+      "id": "latiasite",
+      "name": "라티아스나이트",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onTakeItem"
+      ]
+    },
+    {
+      "id": "latiosite",
+      "name": "라티오스나이트",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onTakeItem"
       ]
     },
     {
@@ -4403,6 +4486,22 @@
       ],
       "hooks": [
         "onBasePower"
+      ]
+    },
+    {
+      "id": "mirrorherb",
+      "name": "흉내허브",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onFoeAfterBoost",
+        "onAnySwitchIn",
+        "onAnyAfterMega",
+        "onAnyAfterTerastallization",
+        "onAnyAfterMove",
+        "onResidual",
+        "onUse",
+        "onEnd"
       ]
     },
     {
@@ -4915,11 +5014,29 @@
       ]
     },
     {
+      "id": "tatsugirinite",
+      "name": "싸리용나이트",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onTakeItem"
+      ]
+    },
+    {
       "id": "terrainextender",
       "name": "그라운드코트",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
       "mechanicKeys": [],
       "hooks": []
+    },
+    {
+      "id": "toxicorb",
+      "name": "맹독구슬",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onResidual"
+      ]
     },
     {
       "id": "twistedspoon",
@@ -4969,6 +5086,15 @@
       "hooks": [
         "onSourceModifyDamage",
         "onEat"
+      ]
+    },
+    {
+      "id": "weaknesspolicy",
+      "name": "약점보험",
+      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "mechanicKeys": [],
+      "hooks": [
+        "onDamagingHit"
       ]
     },
     {

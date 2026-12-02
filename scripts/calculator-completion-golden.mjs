@@ -95,8 +95,7 @@ test('Burn applies after STAB and effectiveness: 100-118 becomes 50-59', `
   const a=makeSideState('garchomp'),d=makeSideState('snorlax'); equal(range(power(a,d,'earthquake')),[100,118]);
   a.status='Burn';equal(range(power(a,d,'earthquake')),[50,59]);
 `);
-test('Body Press uses Defense and generic Attack item modifiers (fixture, not available Choice Band)', `
-  assert.equal(ItemById.choiceband,undefined);
+test('Body Press uses Defense and generic Attack item modifiers', `
   ItemById.testattackitem={id:'testattackitem',koName:'검증 도구',attackStatBoost:{stat:'atk',mod:'x1_5'}};
   try {
     const a=makeSideState('slowbro'),d=makeSideState('snorlax');a.item='testattackitem';
