@@ -326,13 +326,14 @@
 | zenmode | 달마모드 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onResidual, onEnd |
 | zerotohero | 마이티체인지 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onSwitchOut, onSwitchIn |
 
-## 도구 171개
+## 도구 183개
 
 | ID | 이름 | 계산기 처리 | 구현 규칙 | 원본 이벤트 |
 | --- | --- | --- | --- | --- |
 | abomasite | 눈설왕나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | absolite | 앱솔나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | absolitez | 앱솔나이트Z | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
+| adrenalineorb | 주눅구슬 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAfterBoost |
 | aerodactylite | 프테라나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | aggronite | 보스로라나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | airballoon | 풍선 | 무효·차단은 카드 안내, 피해 산출 계속 | grounded, groundImmunity | onStart, onDamagingHit, onAfterSubDamage |
@@ -340,6 +341,7 @@
 | altarianite | 파비코리나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | ampharosite | 전룡나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | aspearberry | 배리열매 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onEat |
+| assaultvest | 돌격조끼 | 직접 보정은 입력 조건에 따라 적용 | defenseStatBoost | onModifySpD, onDisableMove |
 | audinite | 다부니나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | babiriberry | 바리비열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
 | banettite | 다크펫나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
@@ -367,7 +369,9 @@
 | chestoberry | 유루열매 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onEat |
 | chilanberry | 카리열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType, resistBerryRequiresWeakness | onSourceModifyDamage, onEat |
 | chimechite | 치렁나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
+| choiceband | 구애머리띠 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoost | onStart, onModifyMove, onModifyAtk |
 | choicescarf | 구애스카프 | 직접 보정은 입력 조건에 따라 적용; 공통 실효 스피드 계산 | speedStatBoost | onStart, onModifyMove, onModifySpe |
+| choicespecs | 구애안경 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoost | onStart, onModifyMove, onModifySpA |
 | chopleberry | 로플열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
 | clefablite | 픽시나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | cobaberry | 바코열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
@@ -388,6 +392,7 @@
 | fairyfeather | 요정의깃털 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
 | falinksite | 대여르나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | feraligite | 장크로다일나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
+| flameorb | 화염구슬 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
 | floettite | 플라엣테나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | focusband | 기합의머리띠 | 결정력은 안내 배지, KO는 생존 발동 확률 반영 | — | onDamage |
 | focussash | 기합의띠 | 결정력은 안내 배지, KO는 생존 발동 확률 반영 | koSurvival | onDamage |
@@ -407,6 +412,7 @@
 | habanberry | 하반열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
 | hardstone | 딱딱한돌 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
 | hawluchanite | 루차불나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
+| heatranite | 히드런나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | heatrock | 뜨거운바위 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | heracronite | 헤라크로스나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | houndoominite | 헬가나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
@@ -416,6 +422,8 @@
 | kasibberry | 수불열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
 | kebiaberry | 으름열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
 | kingsrock | 왕의징표석 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyMove |
+| latiasite | 라티아스나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
+| latiosite | 라티오스나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | leek | 대파 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyCritRatio |
 | leftovers | 먹다남은음식 | 생존 후 회복; KO 확률에 반영 | residualRecovery | onResidual |
 | legendplate | 레전드플레이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
@@ -439,6 +447,7 @@
 | metalcoat | 금속코트 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
 | metronome | 메트로놈 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | miracleseed | 기적의씨 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
+| mirrorherb | 흉내허브 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onFoeAfterBoost, onAnySwitchIn, onAnyAfterMega, onAnyAfterTerastallization, onAnyAfterMove, onResidual, onUse, onEnd |
 | mistyseed | 미스트시드 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onTerrainChange |
 | muscleband | 힘의머리띠 | 직접 보정은 입력 조건에 따라 적용 | powerBoostKind, powerBoostMod | onBasePower |
 | mysticwater | 신비의물방울 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
@@ -490,12 +499,15 @@
 | steelixite | 강철톤나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | swampertite | 대짱이나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | tangaberry | 리체열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
+| tatsugirinite | 싸리용나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | terrainextender | 그라운드코트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
+| toxicorb | 맹독구슬 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
 | twistedspoon | 휘어진스푼 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
 | tyranitarite | 마기라스나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | venusaurite | 이상해꽃나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | victreebelite | 우츠보트나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | wacanberry | 초나열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
+| weaknesspolicy | 약점보험 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | whiteherb | 하양허브 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onAnySwitchIn, onAnyAfterMega, onAnyAfterMove, onResidual, onUse |
 | widelens | 광각렌즈 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceModifyAccuracy |
 | wiseglasses | 박식안경 | 직접 보정은 입력 조건에 따라 적용 | powerBoostKind, powerBoostMod | onBasePower |

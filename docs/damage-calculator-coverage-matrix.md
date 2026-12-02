@@ -8,13 +8,13 @@
 
 | 범위 | 개수 |
 | --- | ---: |
-| 챔피언스 포켓몬 | 382 |
-| 챔피언스 learnset 기술 | 510 |
-| 챔피언스 포켓몬이 보유한 특성 | 216 |
-| 챔피언스 도구 데이터 | 171 |
+| 챔피언스 포켓몬 | 414 |
+| 챔피언스 learnset 기술 | 521 |
+| 챔피언스 포켓몬이 보유한 특성 | 226 |
+| 챔피언스 도구 데이터 | 183 |
 | 추적 후보 기술 | 61 |
-| 추적 후보 특성 | 76 |
-| 추적 후보 도구 | 48 |
+| 추적 후보 특성 | 81 |
+| 추적 후보 도구 | 51 |
 | 추적 후보 필드/상태 | 10 |
 
 ## 점검 필요 요약
@@ -111,6 +111,7 @@
 | --- | --- | --- | --- | --- |
 | 공격/BP/방어 보정 | 애널라이즈 (analytic) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 맹화 (blaze) | 지원 감지 | mechanics, built-data |  |
+| 공격/BP/방어 보정 | 용의턱 (dragonsmaw) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 퍼코트 (furcoat) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 풀모피 (grasspelt) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 근성 (guts) | 지원 감지 | mechanics, built-data |  |
@@ -133,6 +134,7 @@
 | 공격/BP/방어 보정 | 테크니션 (technician) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 급류 (torrent) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 단단한발톱 (toughclaws) | 지원 감지 | mechanics, built-data |  |
+| 공격/BP/방어 보정 | 트랜지스터 (transistor) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 천진 (unaware) | 지원 감지 | mechanics, built-data |  |
 | 날씨/특성 통제 | 날씨부정 (cloudnine) | 지원 감지 | mechanics, built-data |  |
 | 날씨/특성 통제 | 틀깨기 (moldbreaker) | 지원 감지 | mechanics, built-data |  |
@@ -146,6 +148,7 @@
 | 대미지 보정 | 스나이퍼 (sniper) | 지원 감지 | mechanics |  |
 | 대미지 보정 | 하드록 (solidrock) | 지원 감지 | mechanics, built-data |  |
 | 대미지 보정 | 두꺼운지방 (thickfat) | 지원 감지 | mechanics, built-data |  |
+| 대미지 보정 | 독폭주 (toxicboost) | 지원 감지 | mechanics, built-data |  |
 | 대미지 보정 | 수포 (waterbubble) | 지원 감지 | mechanics, built-data, code |  |
 | 면역/상성 | 방탄 (bulletproof) | 지원 감지 | mechanics, built-data |  |
 | 면역/상성 | 건조피부 (dryskin) | 지원 감지 | mechanics, built-data, code |  |
@@ -157,6 +160,7 @@
 | 면역/상성 | 초식 (sapsipper) | 지원 감지 | mechanics, built-data, code |  |
 | 면역/상성 | 배짱 (scrappy) | 지원 감지 | mechanics |  |
 | 면역/상성 | 방음 (soundproof) | 지원 감지 | mechanics, built-data |  |
+| 면역/상성 | 마중물 (stormdrain) | 지원 감지 | mechanics, built-data, code |  |
 | 면역/상성 | 축전 (voltabsorb) | 지원 감지 | mechanics, built-data, code |  |
 | 면역/상성 | 저수 (waterabsorb) | 지원 감지 | mechanics, built-data, code |  |
 | 방어 예외/아이템 상호작용 | 전투무장 (battlearmor) | 지원 감지 | mechanics, built-data |  |
@@ -176,6 +180,7 @@
 | 위협 차단 | 마이페이스 (owntempo) | 지원 감지 | mechanics | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
 | 위협 차단 | 주눅 (rattled) | 지원 감지 | mechanics, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
 | 위협 차단 | 하얀연기 (whitesmoke) | 지원 감지 | mechanics, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
+| 자동 진입 효과 | 다운로드 (download) | 지원 감지 | mechanics | entry-effects.json을 makeCalcState()에서 계산용 복사본에 적용 |
 | 자동 진입 효과 | 잔비 (drizzle) | 지원 감지 | mechanics | entry-effects.json을 makeCalcState()에서 계산용 복사본에 적용 |
 | 자동 진입 효과 | 가뭄 (drought) | 지원 감지 | mechanics | entry-effects.json을 makeCalcState()에서 계산용 복사본에 적용 |
 | 자동 진입 효과 | 일렉트릭메이커 (electricsurge) | 지원 감지 | mechanics | entry-effects.json을 makeCalcState()에서 계산용 복사본에 적용 |
@@ -197,6 +202,9 @@
 | 가변 위력/접지 보조 | 검은철구 (ironball) | 지원 감지 | mechanics, built-data |  |
 | 결정력 생존 안내 | 기합의머리띠 (focusband) | 지원 감지 | code | 결과 카드에 생존 효과를 안내하고 순수 피해·KO 산출에서는 제외 |
 | 결정력 생존 안내 | 기합의띠 (focussash) | 지원 감지 | mechanics, built-data, code | 결과 카드에 생존 효과를 안내하고 순수 피해·KO 산출에서는 제외 |
+| 공격/방어 실수치 보정 | 돌격조끼 (assaultvest) | 지원 감지 | mechanics, built-data |  |
+| 공격/방어 실수치 보정 | 구애머리띠 (choiceband) | 지원 감지 | mechanics, built-data |  |
+| 공격/방어 실수치 보정 | 구애안경 (choicespecs) | 지원 감지 | mechanics, built-data |  |
 | 공격/방어 실수치 보정 | 전기구슬 (lightball) | 지원 감지 | mechanics, built-data |  |
 | 반감 열매 | 바리비열매 (babiriberry) | 지원 감지 | mechanics, built-data | Unnerve/As One/Ripen 반영 |
 | 반감 열매 | 루미열매 (chartiberry) | 지원 감지 | mechanics, built-data | Unnerve/As One/Ripen 반영 |
