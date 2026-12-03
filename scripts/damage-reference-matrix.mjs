@@ -6,7 +6,7 @@ const ev = (points = 0, stat = 'atk') => ({
   [stat]: points,
 });
 const modes = { none: '', Rain: 'raindance', Sand: 'sandstorm', Sun: 'sunnyday', Snow: 'snowscape' };
-const statuses = { Burn: 'brn', Paralysis: 'par' };
+const statuses = { Burn: 'brn', Paralysis: 'par', Poison: 'psn', Toxic: 'tox' };
 const getRange = (a) => [Math.min(...a), Math.max(...a)];
 function side(c, which) {
   const [species, ability] = c[which].split('/');
@@ -89,10 +89,12 @@ function inCalculator(api, c) {
 }
 function reference(Battle, c) {
   const b = new Battle({
-    formatid: c.double ? 'gen9championsdoubles' : 'gen9championsou',
+    formatid: c.double ? 'gen9championsdoublesou' : 'gen9championsou',
     seed: [2, 3, 4, 5],
   });
   try {
+    assert.equal(b.dex.currentMod, 'champions', 'reference must load the Champions battle mechanics');
+    assert.equal(b.gameType, c.double ? 'doubles' : 'singles');
     const fill = { species: 'Vaporeon', ability: 'Water Absorb', level: 50, moves: ['protect'] };
     const team = (s) => (c.double ? [s, fill] : [s]);
     b.setPlayer('p1', { name: 'Attacker', team: team(side(c, 'a')) });
@@ -168,7 +170,9 @@ function koReference(rolls, hp, item) {
   return { possible, guaranteed, cumulative };
 }
 export function checkDamageMatrix(api, Battle) {
-  const cases = [];
+  const cases = ['Poison', 'Toxic'].map(aStatus => ({
+    group: 'toxic-boost', a: 'zangoose/toxicboost', d: 'snorlax/immunity', move: 'slash', aStatus,
+  }));
   const templates = [
     ['garchomp/roughskin', 'snorlax/immunity', 'earthquake'],
     ['garchomp/roughskin', 'snorlax/immunity', 'dragonclaw'],

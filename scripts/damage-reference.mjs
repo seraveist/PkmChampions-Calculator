@@ -81,7 +81,7 @@ function verify(name, a, d, moveId, options, expected) {
     assert.ok(paths.length, name);
     for (const path of paths) {
       const actual = { spa: path.a.ranks.spa, atkItem: path.a.item, defItem: path.d.item,
-        flashFire: !!path.d.flashFireActive, times: Number(path.d.timesAttacked || 0), spe: path.d.ranks.spe, defAtk: path.d.ranks.atk };
+        flashFire: !!path.d.flashFireActive, times: Number(path.d.timesAttacked || 0), spe: path.d.ranks.spe, defAtk: path.d.ranks.atk, defDef: path.d.ranks.def };
       for (const [key, value] of Object.entries(expected.post)) assert.equal(actual[key], value, name + '/' + key);
     }
   }
@@ -258,6 +258,8 @@ verify('탈 / 탁쳐서떨구기', makeSide('weavile','pressure'), Object.assign
   { hp: [114,114], post: { defItem:'', times:1 } });
 verify('탈 / 유턴', makeSide('scizor','technician'), mimikyu(), 'uturn', {},
   { hp: [114,114], ko:'연속 KO 불가', post:{times:1} });
+verify('메가히드런 / 물 피해 후 방어 +2', makeSide('milotic','marvelscale'),
+  makeSide('heatranmega','watercompaction',{item:'heatranite'}), 'surf', {}, {post:{defDef:2}});
 verify('탈 / 부가효과', garchomp(), mimikyu(), 'bulldoze', {}, { post:{spe:-1} });
 verify('탈 / 은밀망토', garchomp(), Object.assign(mimikyu(), {item:'covertcloak'}), 'bulldoze', {}, { post:{spe:0} });
 verify('탈 / 약점보험', excadrill('sandrush'), Object.assign(mimikyu(), {item:'weaknesspolicy'}), 'ironhead', {},
@@ -357,7 +359,7 @@ if (flag >= 0) {
         hp.add(d.hp);
         if (test.post) {
           const actual = { spa: a.boosts.spa, atkItem: a.item, defItem: d.item,
-            flashFire: !!d.volatiles.flashfire, times: d.timesAttacked, spe: d.boosts.spe, defAtk: d.boosts.atk };
+            flashFire: !!d.volatiles.flashfire, times: d.timesAttacked, spe: d.boosts.spe, defAtk: d.boosts.atk, defDef: d.boosts.def };
           for (const [key, value] of Object.entries(test.post)) assert.equal(actual[key], value, test.name + '/PS/' + key);
         }
         battles++;
@@ -370,6 +372,36 @@ if (flag >= 0) {
       test.hp,
       test.name + ' / Showdown HP support',
     );
+  }
+  for (const [base, megaId] of [['Tatsugiri','tatsugiricurlymega'], ['Tatsugiri-Droopy','tatsugiridroopymega'],
+    ['Tatsugiri-Stretchy','tatsugiristretchymega']]) {
+    const battle = new Battle({ formatid: 'gen9championsou', seed: [3,4,5,6] });
+    try {
+      const defender = makeSide('snorlax','immunity');
+      battle.setPlayer('p1', { name:'Attacker', team:[{
+        species:base, ability:'Commander', item:'Tatsugirinite', nature:'Hardy', level:50, moves:['dragonpulse'],
+      }] });
+      battle.setPlayer('p2', { name:'Defender', team:[set(defender,'protect')] });
+      if (battle.requestState === 'teampreview') battle.makeChoices('team 1','team 1');
+      const a = battle.p1.active[0], d = battle.p2.active[0];
+      assert.ok(battle.actions.runMegaEvo(a),base);
+      assert.equal(a.species.id,megaId);
+      assert.equal(a.ability,'specialorder');
+      assert.equal(a.boosts.spa,1);
+      const source = makeSide(megaId,'specialorder',{item:'tatsugirinite',moves:['dragonpulse']});
+      Object.assign(api.state,{atk:source,def:defender,field:field({})});
+      const actual = Array.from(api.powerUiCalculateSlot(0).result.damages);
+      const expected = [];
+      for (let roll=85;roll<=100;roll++) {
+        const move = battle.dex.getActiveMove('dragonpulse');
+        move.willCrit = false;
+        battle.randomizer = base => Math.floor(base * roll / 100);
+        expected.push(battle.actions.getDamage(a,d,move));
+      }
+      assert.deepEqual(actual,expected,megaId+' / Showdown Dragon Pulse');
+    } finally {
+      battle.destroy();
+    }
   }
   checkDamageMatrix(api, Battle);
   checkStateReference(api, Battle);

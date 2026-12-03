@@ -35,6 +35,12 @@ function makeSideState(defaultIdx = '') {
     receivedDamageCategory: 'Physical',
     stockpileCount: 0,
     flashFireActive: false,
+    proteanUsed: false,
+    electricCharged: false,
+    commanderActive: false,
+    commanderForm: 'curly',
+    bondTriggered: false,
+    traceAbility: '',
     unburdenActive: false,
     slowStartActive: true,
     stakeoutActive: false,
@@ -64,6 +70,7 @@ function makeFieldState(overrides = {}) {
     defReflect: false,
     defLightScreen: false,
     atkHelpingHand: false,
+    allySteelySpirit: false,
     ruinSword: false,
     ruinTablet: false,
     ruinBeads: false,
@@ -434,6 +441,16 @@ function applyPokemonToCalcSide(sideKey, pokemonId, options = {}) {
     resetAutoFields = resetManualAutoFieldOverrides();
   }
 
+  const evolving = changed && pokemon.mega && toId(pokemon.base) === side.pokemonIdx;
+  if (changed && !evolving) {
+    side.flashFireActive = false;
+    side.electricCharged = false;
+    side.proteanUsed = false;
+    side.commanderActive = false;
+    side.commanderForm = 'curly';
+    side.bondTriggered = false;
+    side.traceAbility = '';
+  }
   side.pokemonIdx = pokemonId;
   if (changed || options.forceDefaults) {
     side.ability = defaultPokemonAbilityId(pokemon);
@@ -673,6 +690,12 @@ function resetSideManualValues(sideKey) {
   side.receivedDamageCategory = 'Physical';
   side.stockpileCount = 0;
   side.flashFireActive = false;
+  side.proteanUsed = false;
+  side.electricCharged = false;
+  side.commanderActive = false;
+  side.commanderForm = 'curly';
+  side.bondTriggered = false;
+  side.traceAbility = '';
   side.unburdenActive = false;
   side.slowStartActive = true;
   side.stakeoutActive = false;
@@ -698,6 +721,7 @@ function resetFieldManualValues() {
   state.field.defLightScreen = false;
   state.field.atkHelpingHand = false;
   state.field.allyBattery = false;
+  state.field.allySteelySpirit = false;
   state.field.allyPowerSpot = false;
   state.field.allyFriendGuard = false;
   state.field.ruinSword = false;

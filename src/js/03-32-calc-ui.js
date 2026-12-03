@@ -106,7 +106,7 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
     if (!(orderRanges && move.id === 'dragondarts') && result.hitCounts?.some(count=>count>1)) addNote(`${Math.min(...result.hitCounts)===Math.max(...result.hitCounts) ? result.hitCounts[0] : `${Math.min(...result.hitCounts)}–${Math.max(...result.hitCounts)}`}회 적중`);
     if (!isFixedPowerMove(move)) {
       const ability = result.koContext?.atkAbility || '';
-      const stab = getStabMod(calc.atk,result.moveType,ability);
+      const stab = getStabMod(calc.atk,result.moveType,ability,calc.field,result.koContext?.defAbility,move);
       if (stab > 4096) {
         const data = AbilityById[ability];
         const source = data?.volatileStab || data?.stabBoost ? `${abName(data)} ` : '';

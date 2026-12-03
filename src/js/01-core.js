@@ -315,14 +315,32 @@ function selectedTypes(side) {
   return types.length ? types.slice(0, 2) : (p?.types || []);
 }
 
-function effectiveTypes(side) {
+function weatherForHolder(weather, item) {
+  return item === 'utilityumbrella' && ['Sun','Rain','Harsh Sunshine','Heavy Rain'].includes(weather) ? 'none' : weather;
+}
+
+function fieldTypes(side, field, ab, otherAb) {
+  if (field && ab === 'forecast' && side.pokemonIdx.startsWith('castform')) {
+    const weather = weatherForHolder(effectiveWeather(field, ab, otherAb), effectiveBattleItem(side, ab));
+    if (['Sun', 'Harsh Sunshine'].includes(weather)) return ['Fire'];
+    if (['Rain', 'Heavy Rain'].includes(weather)) return ['Water'];
+    return [weather === 'Snow' ? 'Ice' : 'Normal'];
+  }
+  if (field && ab === 'mimicry') {
+    const type = { Electric: 'Electric', Grassy: 'Grass', Misty: 'Fairy', Psychic: 'Psychic' }[field.terrain];
+    if (type) return [type];
+  }
+  return selectedTypes(side);
+}
+
+function effectiveTypes(side, field, ab = effectiveAbility(side), otherAb = '') {
   const p = PokemonById[side.pokemonIdx];
   if (!p) return [];
   // 테라스탈 활성 시 타입 변경 (테라 스텔라는 원래 타입 유지)
   if (isTeraActive(side) && side.teraType && side.teraType !== 'Stellar') {
     return [side.teraType];
   }
-  return selectedTypes(side);
+  return fieldTypes(side, field, ab, otherAb);
 }
 
 function originalTypes(side) {
@@ -388,8 +406,8 @@ function effectiveWeight(side, ability = effectiveAbility(side)) {
    Grounded (땅에 있는지) 판정
    ════════════════════════════════════════════════════════════ */
 function isGrounded(side, field, abilityOverride = null, itemOverride = null) {
-  const types = effectiveTypes(side);
   const ab = abilityOverride ?? effectiveAbility(side);
+  const types = effectiveTypes(side, field, ab);
   const item = itemOverride ?? effectiveBattleItem(side, ab);
   // 강제 Grounded 조건
   if (field.isGravity || side.forcedGrounded) return true;
@@ -405,17 +423,20 @@ function isGrounded(side, field, abilityOverride = null, itemOverride = null) {
 /* ════════════════════════════════════════════════════════════
    STAB Modifier (테라스탈 반영)
    ════════════════════════════════════════════════════════════ */
-function getStabMod(side, moveType, ab = effectiveAbility(side)) {
+function proteanCanActivate(side, ab, move) {
+  return !!abilityData(ab).volatileStab && !side.proteanUsed && !isTeraActive(side)
+    && move?.id !== 'struggle' && !move?.flags?.futuremove && !move?.callsMove;
+}
+
+function getStabMod(side, moveType, ab = effectiveAbility(side), field, otherAb, move) {
   const abData = abilityData(ab);
-  const origTypes = originalTypes(side);
+  const origTypes = fieldTypes(side, field, ab, otherAb);
   const isOriginal = origTypes.includes(moveType);
   const teraActive = isTeraActive(side);
   const isTera = teraActive && side.teraType === moveType;
   const isTeraStellar = teraActive && side.teraType === 'Stellar';
 
-  // 리베로/프로틴: 사용 기술 타입으로 변환 → STAB 항상 발동
-  // (Gen 9에서는 한 턴 1회 제한, 우리는 단발 계산이라 항상 발동 가정)
-  const hasVolatileStab = !!abData.volatileStab;
+  const hasVolatileStab = proteanCanActivate(side, ab, move);
   const hasAdaptability = abData.stabBoost === 'adaptability';
 
   // 테라 스텔라: 원래 타입이면 STAB 2.0×, 아니면 1.5× 부여
@@ -448,8 +469,8 @@ function getMoveEffectiveness(move, moveType, atkSide, defSide, field, abilityCt
 
 function resolveMoveEffectiveness(move, moveType, atkSide, defSide, field, abilityCtx = null, itemCtx = null, immunityNotes = null) {
   let blockingAbility = null;
-  const defTypes = field.offensivePowerOnly ? field.powerTargetTypes : effectiveTypes(defSide);
   const ctx = abilityCtx || battleAbilityContext(atkSide, defSide);
+  const defTypes = field.offensivePowerOnly ? field.powerTargetTypes : effectiveTypes(defSide, field, ctx.defAb, ctx.atkAb);
   const atkAb = ctx.atkAb;
   const defAb = ctx.defAb;
   const defItem = itemCtx?.defItem ?? effectiveBattleItem(defSide, defAb);
@@ -565,4 +586,4 @@ function bind01Core() {
   }
 }
 
-export { compareKoreanNames, resolveMoveEffectiveness, moveHitCountRange, validMoveHitCount, readEmbeddedGameData, GAME_DATA, POKEMON, MOVES, ABILITIES, ITEMS, NATURE_DATA, TYPE_CHART_DATA, RULES, PokemonById, MoveById, AbilityById, ItemById, escapeHTML, renderTrustedHTML, debounce, pokeRound, MOD, chainMods, OF16, OF32, FALLBACK_TYPE_CHART, TYPE_CHART, typeEff, toId, POKEMON_SPRITE_BASE_URL, pokemonSpriteUrlById, pokemonSpriteUrl, pokemonSpriteFallbackUrl, handlePokemonSpriteError, pokemonSpriteSlot, TYPE_KO, BATTLE_TYPES, STATS, STAT_LABEL, RANK_STATS, FALLBACK_NATURES, NATURE_KO, NATURES, NATURE_BY_ID, calcMaxHp, calcStats, applyBoost, isTeraEnabled, isTeraActive, selectedTypes, effectiveTypes, originalTypes, effectiveAbility, effectiveItem, NEUTRALIZING_GAS_EXEMPT_ABILITIES, MOLD_BREAKER_IGNORED_ABILITIES, abilityData, hasNeutralizingGas, suppressAbilityForGas, battleAbilityContext, effectiveBattleItem, effectiveWeather, effectiveWeight, isGrounded, getStabMod, getMoveEffectiveness, pkName, mvName, abName, itName, sideHpPct, sideIsFullHp, bind01CoreBound, bind01Core };
+export { weatherForHolder, proteanCanActivate, compareKoreanNames, resolveMoveEffectiveness, moveHitCountRange, validMoveHitCount, readEmbeddedGameData, GAME_DATA, POKEMON, MOVES, ABILITIES, ITEMS, NATURE_DATA, TYPE_CHART_DATA, RULES, PokemonById, MoveById, AbilityById, ItemById, escapeHTML, renderTrustedHTML, debounce, pokeRound, MOD, chainMods, OF16, OF32, FALLBACK_TYPE_CHART, TYPE_CHART, typeEff, toId, POKEMON_SPRITE_BASE_URL, pokemonSpriteUrlById, pokemonSpriteUrl, pokemonSpriteFallbackUrl, handlePokemonSpriteError, pokemonSpriteSlot, TYPE_KO, BATTLE_TYPES, STATS, STAT_LABEL, RANK_STATS, FALLBACK_NATURES, NATURE_KO, NATURES, NATURE_BY_ID, calcMaxHp, calcStats, applyBoost, isTeraEnabled, isTeraActive, selectedTypes, effectiveTypes, originalTypes, effectiveAbility, effectiveItem, NEUTRALIZING_GAS_EXEMPT_ABILITIES, MOLD_BREAKER_IGNORED_ABILITIES, abilityData, hasNeutralizingGas, suppressAbilityForGas, battleAbilityContext, effectiveBattleItem, effectiveWeather, effectiveWeight, isGrounded, getStabMod, getMoveEffectiveness, pkName, mvName, abName, itName, sideHpPct, sideIsFullHp, bind01CoreBound, bind01Core };

@@ -1,5 +1,6 @@
 {
   "bpMods": [
+    { "field": "allySteelySpirit", "gameType": "Doubles", "types": ["Steel"], "mod": "x1_5", "label": "아군 강철정신×1.5" },
     { "field": "allyBattery", "gameType": "Doubles", "category": "Special", "mod": "x1_3", "label": "아군 배터리×1.3" },
     { "field": "allyPowerSpot", "gameType": "Doubles", "mod": "x1_3", "label": "아군 파워스폿×1.3" },
     { "terrain": "Electric", "types": ["Electric"], "attackerGrounded": true, "mod": "x1_3", "label": "일렉트릭필드×1.3" },

@@ -170,6 +170,14 @@ function appendActiveEntryFieldMeta(meta) {
   }
 }
 
+function applyTraceEntry(side, other) {
+  if (battleAbilityContext(side, other).atkAb !== 'trace' || side.item === 'abilityshield') return '';
+  const copied = side.traceAbility || other.ability;
+  if (!copied || copied === 'noability' || !AbilityById[copied] || AbilityById[copied].noTrace) return '';
+  side.ability = copied;
+  return copied;
+}
+
 function applyDerivedEntryRankEffects(calcState, meta) {
   for (const sideKey of ['atk', 'def']) {
     const side = calcState[sideKey];
@@ -242,6 +250,15 @@ function applyEntryEffectsToCalcState(calcState) {
   const meta = emptyEntryMeta();
   if (!autoEntryEffects) return meta;
 
+  for (const key of ['atk', 'def']) {
+    const copied = applyTraceEntry(calcState[key], calcState[otherCalcSideKey(key)]);
+    if (!copied) continue;
+    meta.logs.push(sideEntryLabel(key) + ' 트레이스 · ' + displayName(AbilityById[copied]));
+    for (const fieldKey of AUTO_ENTRY_FIELD_KEYS) {
+      const value = ENTRY_EFFECTS[copied]?.[fieldKey];
+      if (value && calcState.field[fieldKey] === 'none') calcState.field[fieldKey] = value;
+    }
+  }
   appendActiveEntryFieldMeta(meta);
   applyDerivedEntryRankEffects(calcState, meta);
   applyContinuousAbilityEffects(calcState, meta);

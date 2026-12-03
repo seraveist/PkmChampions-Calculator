@@ -49,6 +49,11 @@ function rememberBerry(side, id, ability) {
 }
 
 function prepareDamageSide(side, other, field) {
+  if (field.gameType === 'Doubles' && side.pokemonIdx === 'dondozo' && side.commanderActive && !side.commanderApplied) {
+    side = { ...side, ranks: { ...side.ranks }, commanderApplied: true };
+    for (const stat of ['atk', 'def', 'spa', 'spd', 'spe']) applyHitRank(side, stat, 2, '사령탑');
+    recordHitEvent(side, '사령탑 · 다섯 능력 랭크 상승');
+  }
   const seeded = activateTerrainSeed(side,other,field);
   const {atkAb,defAb} = battleAbilityContext(seeded,other);
   if (!ItemById[seeded.item]?.isBerry) return seeded;
@@ -108,7 +113,7 @@ function applyCertainStatus(side, code, field, ability, otherAbility) {
   if (!code || (side.status && side.status !== 'none') || battleHp(side) <= 0 ||
       ['purifyingsalt','comatose'].includes(ability) || (field.terrain === 'Misty' && isGrounded(side,field,ability)) ||
       (ability === 'leafguard' && ['Sun','Harsh Sunshine'].includes(effectiveWeather(field,ability,otherAbility)))) return;
-  const types = effectiveTypes(side);
+  const types = effectiveTypes(side, field, ability, otherAbility);
   if (code === 'brn' && !types.includes('Fire') && !['waterveil','waterbubble','thermalexchange'].includes(ability)) side.status = 'Burn';
   if (code === 'par' && !types.includes('Electric') && ability !== 'limber') side.status = 'Paralysis';
   if (['psn','tox'].includes(code) && (otherAbility === 'corrosion' || !types.some(t=>['Steel','Poison'].includes(t))) &&

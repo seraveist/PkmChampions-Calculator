@@ -1,0 +1,12 @@
+{
+  "moves": {
+    "orderup": {
+      "desc": "While its commanding Tatsugiri is active, the user gains one stat stage after hitting: Attack for Curly Form, Defense for Droopy Form, or Speed for Stretchy Form."
+    }
+  },
+  "abilities": {
+    "flashfire": {
+      "desc": "While this Ability is active, incoming Fire-type moves are absorbed. Once activated, the holder's Fire-type attacks remain strengthened by 50% until it leaves the field, including after Mega Evolution or losing the Ability."
+    }
+  }
+}

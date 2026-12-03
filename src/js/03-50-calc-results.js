@@ -74,7 +74,7 @@ function renderCalcAppliedConditions(calcState) {
     weather && weather !== 'none' ? calcFieldOptionLabel('weather', weather) : '날씨 보정 없음',
     f.terrain && f.terrain !== 'none' ? calcFieldOptionLabel('terrain', f.terrain) : '필드 없음'];
   if (f.weather !== 'none' && weather !== f.weather) labels.push('날씨 효과 무시');
-  for (const [key, label] of Object.entries({ trickRoom: '트릭룸', isGravity: '중력', defReflect: '리플렉터', defLightScreen: '빛의장막', atkHelpingHand: '도우미', allyBattery: '배터리', allyPowerSpot: '파워스폿', allyFriendGuard: '프렌드가드', ruinSword: '재앙의검', ruinTablet: '재앙의목간', ruinBeads: '재앙의구슬', ruinVessel: '재앙의그릇' })) if (f[key]) labels.push(label);
+  for (const [key, label] of Object.entries({ trickRoom: '트릭룸', isGravity: '중력', defReflect: '리플렉터', defLightScreen: '빛의장막', atkHelpingHand: '도우미', allySteelySpirit: '아군 강철정신', allyBattery: '배터리', allyPowerSpot: '파워스폿', allyFriendGuard: '프렌드가드', ruinSword: '재앙의검', ruinTablet: '재앙의목간', ruinBeads: '재앙의구슬', ruinVessel: '재앙의그릇' })) if (f[key]) labels.push(label);
   if (f.gameType === 'Doubles') labels.push(f.spreadTargets === 'single' ? '광역기 대상 1마리' : '광역기 여러 대상');
   for (const key of ['atk', 'def']) {
     const side = calcState[key], role = key === 'atk' ? '공격측' : '수비측';

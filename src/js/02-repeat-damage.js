@@ -25,7 +25,7 @@ function repeatCondition(move, a) {
 
 function needsHitState(a, d, move, field, context) {
   const ability = AbilityById[context?.defAbility], item = ItemById[context?.defItem];
-  return ability?.damageBlock || ability?.koSurvival || item?.koSurvival || item?.id === 'focusband' || move.selfBoosts || move.targetHitBoosts
+  return (move.id === 'orderup' && a.commanderActive && field.gameType === 'Doubles') || a.electricCharged || context?.defAbility === 'colorchange' || ability?.damageBlock || ability?.koSurvival || item?.koSurvival || item?.id === 'focusband' || move.selfBoosts || move.targetHitBoosts
     || move.hitStatus || move.bindsTarget || ['syrupbomb','healblock'].includes(move.hitVolatile)
     || (['userWasHitDouble','targetWasHitDouble'].includes(move.variableBpKind) && (a.wasHit || d.wasHit))
     || (move.variableBpKind === 'lastMoveFailedDouble' && a.lastMoveFailed && !move.manualBp)
@@ -137,6 +137,8 @@ function repeatDamageKo(a, d, move, field, result) {
   }
   const metric = { possibleTurn, guaranteedTurn, oneMoveKoChance:cumulative[0] || 0, cumulative, impossible:!active.length && !possibleTurn };
   const notes = [];
+  if (move.bindsTarget && !immune && result.koContext?.defAbility !== 'magicguard')
+    notes.push('조이기 턴 종료 피해 포함');
   if (exitChance > 0) {
     notes.push([...exitNames].join('·')+'로 교체');
     const withoutReserve = repeatDamageKo(atkExit ? {...a,noReserve:true} : a,

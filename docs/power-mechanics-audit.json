@@ -205,7 +205,7 @@
     {
       "id": "battlebond",
       "name": "유대변화",
-      "policy": "특성 억제·접지·진입 등 보조 규칙",
+      "policy": "첫 직접 KO 후 상대가 남아 있으면 공격·특공·스피드 +1",
       "mechanicKeys": [
         "gasExempt"
       ],
@@ -333,7 +333,7 @@
     {
       "id": "colorchange",
       "name": "변색",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "policy": "피격 기술이 끝난 뒤 방어 타입 변경",
       "mechanicKeys": [],
       "hooks": [
         "onAfterMoveSecondary"
@@ -354,7 +354,7 @@
     {
       "id": "commander",
       "name": "사령탑",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "policy": "더블 필드 입력: 어써러셔의 5개 랭크 +2, 싸리용이 살아 있으면 한판내기로 모습별 랭크 +1",
       "mechanicKeys": [],
       "hooks": [
         "onAnySwitchIn",
@@ -398,7 +398,7 @@
     },
     {
       "id": "costar",
-      "name": "협동",
+      "name": "협연",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
       "mechanicKeys": [],
       "hooks": [
@@ -583,7 +583,7 @@
       "name": "용의턱",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "bpBoosts"
+        "attackStatBoosts"
       ],
       "hooks": [
         "onModifyAtk",
@@ -676,7 +676,7 @@
     {
       "id": "electromorphosis",
       "name": "전기로바꾸기",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "policy": "피격 후 충전, 다음 전기 기술에 소비",
       "mechanicKeys": [],
       "hooks": [
         "onDamagingHit"
@@ -788,15 +788,14 @@
     {
       "id": "flashfire",
       "name": "타오르는불꽃",
-      "policy": "무효·차단은 카드 안내, 피해 산출 계속; 직접 보정은 입력 조건에 따라 적용",
+      "policy": "무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 특성 변경 후에도 유지; 직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
         "moldBreakerIgnored",
         "immunities",
         "attackStatBoosts"
       ],
       "hooks": [
-        "onTryHit",
-        "onEnd"
+        "onTryHit"
       ]
     },
     {
@@ -840,7 +839,7 @@
     {
       "id": "forecast",
       "name": "기분파",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "policy": "날씨에 따른 캐스퐁 타입 변경",
       "mechanicKeys": [],
       "hooks": [
         "onStart",
@@ -1121,7 +1120,7 @@
       "name": "의욕",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "attackStatBoosts"
+        "directAttackMod"
       ],
       "hooks": [
         "onModifyAtk",
@@ -1360,7 +1359,7 @@
     {
       "id": "libero",
       "name": "리베로",
-      "policy": "특성 억제·접지·진입 등 보조 규칙",
+      "policy": "등장 후 첫 타입 변경과 현재 타입 유지",
       "mechanicKeys": [
         "volatileStab"
       ],
@@ -1538,7 +1537,7 @@
     {
       "id": "mimicry",
       "name": "의태",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "policy": "필드에 따른 타입 변경",
       "mechanicKeys": [],
       "hooks": [
         "onStart",
@@ -1715,8 +1714,7 @@
       "name": "노말스킨",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "typeChange",
-        "bpBoosts"
+        "typeChange"
       ],
       "hooks": [
         "onModifyType",
@@ -2006,7 +2004,7 @@
     {
       "id": "protean",
       "name": "변환자재",
-      "policy": "특성 억제·접지·진입 등 보조 규칙",
+      "policy": "등장 후 첫 타입 변경과 현재 타입 유지",
       "mechanicKeys": [
         "volatileStab"
       ],
@@ -2588,6 +2586,15 @@
       ]
     },
     {
+      "id": "specialorder",
+      "name": "특상",
+      "policy": "메가싸리용 등장 시 특공 +1",
+      "mechanicKeys": [],
+      "hooks": [
+        "onStart"
+      ]
+    },
+    {
       "id": "spicyspray",
       "name": "하바네로분출",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
@@ -2686,7 +2693,7 @@
     {
       "id": "steelyspirit",
       "name": "강철정신",
-      "policy": "자신 강철 보정; 추가 아군 중첩 미지원; 직접 보정은 입력 조건에 따라 적용",
+      "policy": "더블 필드 입력: 강철정신 보유 아군; 직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
         "bpBoosts"
       ],
@@ -3049,7 +3056,7 @@
     {
       "id": "trace",
       "name": "트레이스",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "policy": "자동 등장 시 상대 특성 복사",
       "mechanicKeys": [],
       "hooks": [
         "onStart",
@@ -3061,7 +3068,7 @@
       "name": "트랜지스터",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "bpBoosts"
+        "attackStatBoosts"
       ],
       "hooks": [
         "onModifyAtk",
@@ -3295,7 +3302,7 @@
     {
       "id": "windpower",
       "name": "풍력발전",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
+      "policy": "바람 기술 피격 후 충전",
       "mechanicKeys": [],
       "hooks": [
         "onDamagingHit",

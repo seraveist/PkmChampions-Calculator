@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTsModule, applyModOverrides } from './ts-loader.mjs';
-import { championsRoster } from './champions-roster.mjs';
+import { rosterAbilityIds, championsRoster } from './champions-roster.mjs';
 import { PS_FILES, PS_REF, PS_REPOSITORY } from './ps-data-source.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -70,6 +70,7 @@ const source = {
   items: applyModOverrides(readBase('items.ts', 'Items'), readChamp('items.ts', 'Items')),
 };
 const roster = championsRoster(source.pokemon, readChamp('formats-data.ts', 'FormatsData'));
+const rosterAbilities = rosterAbilityIds(source.pokemon, roster);
 const entryEffects = readJson(path.join(DATA, 'overrides', 'entry-effects.json'), { effects: {}, blockers: {} });
 const formGroupsRaw = readJson(path.join(DATA, 'overrides', 'form-groups.json'), {});
 const formGroups = [];
@@ -135,7 +136,8 @@ for (const { id } of finalData.pokemon) {
 for (const kind of ['moves', 'abilities', 'items']) {
   for (const [id, entry] of Object.entries(source[kind])) {
     if (!entry?.name) continue;
-    if (!isAvailable(entry) && finalSets[kind].has(id)) {
+    const rosterAbility = kind === 'abilities' && entry.isNonstandard === 'Future' && rosterAbilities.has(id);
+    if (!isAvailable(entry) && !rosterAbility && finalSets[kind].has(id)) {
       fail(`${kind}.${id} should be filtered out (${entry.isNonstandard})`);
     }
   }

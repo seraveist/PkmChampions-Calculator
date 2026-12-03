@@ -54,7 +54,7 @@ function rcDamageCacheKey(a, d, move, field) {
     move.variableBpKind === 'lastMoveFailedDouble' && !!a.lastMoveFailed,
     move.variableBpKind === 'userWasHitDouble' && a.wasHit, move.variableBpKind === 'targetWasHitDouble' && d.wasHit,
     move.fixedDamageKind === 'receivedDamage' ? [a.receivedDamage, a.receivedDamageCategory] : null, a.fickleBeamMode, a.stockpileCount,
-    a.boosterEnergyState, a.flashFireActive, a.unburdenActive, a.slowStartActive, a.fallenAllies,
+    a.boosterEnergyState, a.flashFireActive, !!a.proteanUsed, !!a.electricCharged, a.unburdenActive, a.slowStartActive, a.fallenAllies,
     d.boosterEnergyState, d.damageBlockActive, d.disguiseBroken, d.healBlock, a.hangry, a.tailwind, d.tailwind, a.paradoxActive, d.paradoxActive,
     a.timesAttacked, a.forcedGrounded, d.forcedGrounded, a.metronomeUses, a.types, d.types, !!a.glaiveRushExposed, !!d.glaiveRushExposed, a.tera, d.tera, a.teraType, d.teraType, field]);
 }

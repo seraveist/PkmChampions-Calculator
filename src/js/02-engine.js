@@ -1,4 +1,4 @@
-import { AbilityById, ItemById, MOD, MOLD_BREAKER_IGNORED_ABILITIES, OF16, OF32, PokemonById, RULES, STAT_LABEL, TYPE_KO, applyBoost, battleAbilityContext, calcStats, chainMods, effectiveAbility, effectiveBattleItem, effectiveItem, effectiveTypes, effectiveWeather, effectiveWeight, resolveMoveEffectiveness, getStabMod, isGrounded, isTeraActive, pokeRound, sideHpPct, sideIsFullHp, toId, typeEff } from './01-core.js';
+import { weatherForHolder, AbilityById, ItemById, MOD, MOLD_BREAKER_IGNORED_ABILITIES, OF16, OF32, PokemonById, RULES, STAT_LABEL, TYPE_KO, applyBoost, battleAbilityContext, calcStats, chainMods, effectiveAbility, effectiveBattleItem, effectiveItem, effectiveTypes, effectiveWeather, effectiveWeight, resolveMoveEffectiveness, getStabMod, isGrounded, isTeraActive, pokeRound, sideHpPct, sideIsFullHp, toId, typeEff } from './01-core.js';
 
 /* ════════════════════════════════════════════════════════════
  * 02-engine.js — 계산 엔진: 가변 BP, calculateDamage, 진입 위험, simulateKO/hkoLabel, 속도
@@ -87,6 +87,7 @@ function fieldRuleApplies(rule, ctx) {
   if (rule.types && !rule.types.includes(ctx.moveType)) return false;
   if (rule.category && rule.category !== ctx.category) return false;
   if (rule.moveFlag && !moveHasRuleFlag(ctx.move, rule.moveFlag)) return false;
+  if (rule.field === 'allySteelySpirit' && ctx.abilityCtx?.gasActive) return false;
   if (rule.attackerGrounded && !isGrounded(ctx.atkSide, ctx.field, ctx.atkAb, ctx.atkItem)) return false;
   if (rule.defenderGrounded && !isGrounded(ctx.defSide, ctx.field, ctx.defAb, ctx.defItem)) return false;
   if (rule.skipWhen && ctx[rule.skipWhen]) return false;
@@ -249,14 +250,14 @@ function canRemovePowerItem(side) {
     [base, target].some(id => toId(id) === pokemon.id || toId(id) === toId(pokemon.base)));
 }
 
-function fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, defAbilityData) {
+function fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, defAbilityData, defTypes = effectiveTypes(defSide)) {
   const atkHp = sideCurrentHp(atkStats.hp, atkSide);
   const defHp = sideCurrentHp(defStats.hp, defSide);
 
   if (move.damage === 'level') return RULES.level || 50;
   if (typeof move.damage === 'number') return move.damage;
   if (move.ohko) {
-    if (typeof move.ohko === 'string' && effectiveTypes(defSide).includes(move.ohko)) return 0;
+    if (typeof move.ohko === 'string' && defTypes.includes(move.ohko)) return 0;
     return defAbilityData?.ohkoBlock ? 0 : defStats.hp;
   }
 
@@ -457,7 +458,7 @@ function computeVariableBp(move, atkSide, defSide, field, atkStats, defStats) {
     }
     case 'weatherBall': {
       // 날씨가 있으면 BP 100 (타입은 calculateDamage 에서 별도 처리)
-      const w = weather;
+      const w = weatherForHolder(weather, atkItem);
       if (w && w !== 'none') return 100;
       return baseBp;
     }
@@ -559,7 +560,7 @@ function makeDamageContext(atkSide, defSide, move, field) {
     defItemData: defItem ? ItemById[defItem] : null,
     weather: effectiveWeather(field, atkAb, defAb),
     itemCtx: { atkItem, defItem },
-    defTypes: effectiveTypes(defSide),
+    defTypes: effectiveTypes(defSide, field, rawDefAb, atkAb),
     atkStats: calcStats(atkSide),
     defStats: calcStats(defSide),
     moveType: move.type,
@@ -574,6 +575,16 @@ function makeDamageContext(atkSide, defSide, move, field) {
     defStat: 0,
     baseDmg: 0,
   };
+}
+
+const FIXED_TYPE_MOVES = new Set(['judgment', 'multiattack', 'naturalgift', 'revelationdance', 'technoblast', 'terrainpulse', 'weatherball']);
+
+function abilityMoveTypeChange(move, moveType, ability) {
+  const change = ability?.typeChange;
+  if (!change || move.manualType || (change.from && change.from !== moveType) || (change.flag && !move.flags?.[change.flag])) return null;
+  if ((change.from || ability.id === 'normalize') && FIXED_TYPE_MOVES.has(move.id)) return null;
+  if (ability.id === 'normalize' && ['hiddenpower','struggle'].includes(move.id)) return null;
+  return change;
 }
 
 function resolveDamagePreludeStage(ctx) {
@@ -591,7 +602,7 @@ function resolveDamagePreludeStage(ctx) {
 
   // Weather Ball: 날씨에 따라 타입 변경 (BP는 computeVariableBp 에서 처리됨)
   if (!move.manualType && move.typeChangeKind === 'weatherBall') {
-    const wt = weather;
+    const wt = weatherForHolder(weather, atkItem);
     if (wt === 'Sun' || wt === 'Harsh Sunshine') moveType = 'Fire';
     else if (wt === 'Rain' || wt === 'Heavy Rain') moveType = 'Water';
     else if (wt === 'Sand') moveType = 'Rock';
@@ -615,13 +626,11 @@ function resolveDamagePreludeStage(ctx) {
   }
   if (!move.manualType && move.id === 'aurawheel') moveType = (atkSide.hangry ?? (atkP.id === 'morpekohangry')) ? 'Dark' : 'Electric';
   let typeChangeMod = null;
-  const abilityTypeChange = atkAbilityData?.typeChange;
-  if (!move.manualType && abilityTypeChange && (!abilityTypeChange.flag || move.flags?.[abilityTypeChange.flag])) {
-    if (!abilityTypeChange.from || moveType === abilityTypeChange.from) {
-      moveType = abilityTypeChange.type;
-      typeChangeMod = abilityTypeChange.mod || null;
-      mods.push(atkAbilityData.koName || atkAbilityData.name);
-    }
+  const abilityTypeChange = abilityMoveTypeChange(move, moveType, atkAbilityData);
+  if (abilityTypeChange) {
+    moveType = abilityTypeChange.type;
+    typeChangeMod = abilityTypeChange.mod || null;
+    mods.push(atkAbilityData.koName || atkAbilityData.name);
   }
 
   // Tera Blast: 테라스탈 시 공격 > 특공이면 물리
@@ -715,10 +724,10 @@ function calculateBasePowerStage(ctx) {
   // ═══════════════════════════════════════
   // STAGE 1: BP modifiers
   // ═══════════════════════════════════════
-  if (ctx.immunityNotes && typeof move.ohko === 'string' && effectiveTypes(defSide).includes(move.ohko)) {
+  if (ctx.immunityNotes && typeof move.ohko === 'string' && ctx.defTypes.includes(move.ohko)) {
     ctx.immunityNotes.push(`${displayType(move.ohko)} 타입: 일격기 무효`);
   }
-  const fixedDamage = fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, ctx.immunityNotes ? null : defAbilityData);
+  const fixedDamage = fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, ctx.immunityNotes ? null : defAbilityData, ctx.defTypes);
   if (fixedDamage !== null) {
     const result = fixedDamageResult(fixedDamage, move, moveType, category, defStats, ['고정 대미지']);
     if (ctx.immunityNotes && fixedDamage === 0 && typeof move.ohko === 'string') result.typeImmune = true;
@@ -727,13 +736,17 @@ function calculateBasePowerStage(ctx) {
   if (bp === 0) return finishDamageStage(null);
 
   const bpMods = [];
+  if (atkSide.electricCharged && moveType === 'Electric') {
+    bpMods.push(8192);
+    mods.push('충전×2');
+  }
 
   applyAbilityRuleMods(ctx.defAbilityData?.defensiveBpMods, ctx, bpMods, displayName(ctx.defAbilityData));
   applyAbilityRuleMods(atkAbilityData?.bpBoosts, ctx, bpMods, atkAbilityData?.koName || atkAbilityData?.name || atkAb);
   if (typeChangeMod) bpMods.push(typeChangeMod);  // Aerilate 등
 
   const auraBreakActive = atkAbilityData?.reversesAura || defAbilityData?.reversesAura;
-  for (const abilityData of [atkAbilityData, defAbilityData]) {
+  for (const abilityData of new Set([atkAbilityData, defAbilityData])) {
     const aura = abilityData?.aura;
     if (!aura || aura.type !== moveType) continue;
     const mod = auraBreakActive ? aura.reversedMod : aura.mod;
@@ -819,7 +832,15 @@ function calculateAttackStage(ctx) {
   atkStat = applyBoost(atkStat, atkBoost);
   if (atkBoost !== 0) mods.push(`공격랭크${atkBoost > 0 ? '+' : ''}${atkBoost}`);
 
+  // Hustle modifies the integer stat before the chained attack multipliers.
+  if (isPhysical && atkAbilityData?.directAttackMod) {
+    const mod = mechanicMod(atkAbilityData.directAttackMod);
+    atkStat = pokeRound(atkStat * mod / 4096);
+    mods.push(formatModLabel(displayName(atkAbilityData), mod));
+  }
   const atkMods = [];
+  if (atkSide.flashFireActive && atkAb !== 'flashfire')
+    applyAbilityRuleMods(AbilityById.flashfire.attackStatBoosts, ctx, atkMods, displayName(AbilityById.flashfire));
 
   applyAbilityRuleMods(atkAbilityData?.attackStatBoosts, ctx, atkMods, atkAbilityData?.koName || atkAbilityData?.name || atkAb);
   applyAbilityRuleMods(defAbilityData?.defensiveAttackMods, ctx, atkMods, defAbilityData?.koName || defAbilityData?.name || defAb);
@@ -1057,7 +1078,7 @@ function calculateFinalDamageStage(ctx) {
   // ═══════════════════════════════════════
   // STAGE 5: Final modifiers & 16 rolls
   // ═══════════════════════════════════════
-  const stabMod = getStabMod(atkSide, moveType, atkAb);
+  const stabMod = getStabMod(atkSide, moveType, atkAb, field, ctx.abilityCtx.defAb, move);
   // STAB ×1.5는 카드 헤더의 '자속' 마크로 표시하므로 mods 추적 생략
   if (stabMod === 8192) mods.push('테라 매칭 STAB×2');
   else if (stabMod === 9216) mods.push('다능 STAB×2.25');
@@ -1588,7 +1609,7 @@ function calcHazardDamage(defSide, field, koContext = null) {
   const hp = calcStats(defSide).hp;
   // 스텔스록: 바위 약점 비율 ×기본 1/8
   if (field.defStealthRock) {
-    const types = effectiveTypes(defSide);
+    const types = effectiveTypes(defSide, field, koContext?.defAbility ?? defSide.ability, koContext?.atkAbility);
     const eff = typeEff('Rock', types); // 0/0.25/0.5/1/2/4 중 하나
     if (eff > 0) total += Math.floor(hp * eff / 8);
   }
@@ -1851,4 +1872,4 @@ function firstMover(movePri, atkSpe, defSpe) {
   return "tie";
 }
 
-export { prepareDamageAttacker, breaksDamageScreens, BERRY_BLOCKING_ABILITIES, MECHANIC_MODS, mechanicMod, formatCalcMultiplier, formatModLabel, displayName, displayType, normalizeParadoxItemState, sideParadoxItemActive, asArray, fieldMechanics, moveHasRuleFlag, fieldRuleApplies, applyFieldRuleMods, firstMatchingFieldRule, conditionListIncludes, pokemonMatchesCondition, statBoostApplies, fractionValue, categoryMatches, statusMatches, sideCurrentHp, sideIsPinch, battleMaxFallenAllies, battleFallenAllies, abilityRuleApplies, applyAbilityRuleMods, damageBlockApplies, normalizedStatus, isBurnStatus, isPoisonStatus, isToxicStatus, attackerBlocksBerries, canRemovePowerItem, fixedDamageAmount, flingItemForMove, specialMoveInputIssue, fixedDamageResult, computeVariableBp, finishDamageStage, makeDamageContext, resolveDamagePreludeStage, calculateBasePowerStage, calculateAttackStage, activeParadoxBoost, highestBattleStat, calculateDefenseStage, calculateBaseDamageStage, calculateFinalDamageStage, resolveMultiHitVariants, sampleMultiHitCounts, calculateDamage, isSpreadDamage, powerMoveField, calculatePowerDamage, koRecoveryOptions, recoverPowerHit, recoverFlungBerry, beatUpParticipants, powerAttackProfile, makePowerAttackModel, resolvePowerMoveUse, simulatePowerKo, attachKoContext, calcHazardDamage, simulateKO, koRollWeights, simulateMoveKoDistribution, simulateOneMoveKoChance, withKoMetric, hkoLabel, effectiveSpeed, firstMover };
+export { abilityMoveTypeChange, prepareDamageAttacker, breaksDamageScreens, BERRY_BLOCKING_ABILITIES, MECHANIC_MODS, mechanicMod, formatCalcMultiplier, formatModLabel, displayName, displayType, normalizeParadoxItemState, sideParadoxItemActive, asArray, fieldMechanics, moveHasRuleFlag, fieldRuleApplies, applyFieldRuleMods, firstMatchingFieldRule, conditionListIncludes, pokemonMatchesCondition, statBoostApplies, fractionValue, categoryMatches, statusMatches, sideCurrentHp, sideIsPinch, battleMaxFallenAllies, battleFallenAllies, abilityRuleApplies, applyAbilityRuleMods, damageBlockApplies, normalizedStatus, isBurnStatus, isPoisonStatus, isToxicStatus, attackerBlocksBerries, canRemovePowerItem, fixedDamageAmount, flingItemForMove, specialMoveInputIssue, fixedDamageResult, computeVariableBp, finishDamageStage, makeDamageContext, resolveDamagePreludeStage, calculateBasePowerStage, calculateAttackStage, activeParadoxBoost, highestBattleStat, calculateDefenseStage, calculateBaseDamageStage, calculateFinalDamageStage, resolveMultiHitVariants, sampleMultiHitCounts, calculateDamage, isSpreadDamage, powerMoveField, calculatePowerDamage, koRecoveryOptions, recoverPowerHit, recoverFlungBerry, beatUpParticipants, powerAttackProfile, makePowerAttackModel, resolvePowerMoveUse, simulatePowerKo, attachKoContext, calcHazardDamage, simulateKO, koRollWeights, simulateMoveKoDistribution, simulateOneMoveKoChance, withKoMetric, hkoLabel, effectiveSpeed, firstMover };
