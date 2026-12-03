@@ -89,10 +89,12 @@ function inCalculator(api, c) {
 }
 function reference(Battle, c) {
   const b = new Battle({
-    formatid: c.double ? 'gen9championsdoubles' : 'gen9championsou',
+    formatid: c.double ? 'gen9championsdoublesou' : 'gen9championsou',
     seed: [2, 3, 4, 5],
   });
   try {
+    assert.equal(b.dex.currentMod, 'champions', 'reference must load the Champions battle mechanics');
+    assert.equal(b.gameType, c.double ? 'doubles' : 'singles');
     const fill = { species: 'Vaporeon', ability: 'Water Absorb', level: 50, moves: ['protect'] };
     const team = (s) => (c.double ? [s, fill] : [s]);
     b.setPlayer('p1', { name: 'Attacker', team: team(side(c, 'a')) });
