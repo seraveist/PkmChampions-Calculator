@@ -49,6 +49,11 @@ function rememberBerry(side, id, ability) {
 }
 
 function prepareDamageSide(side, other, field) {
+  if (field.gameType === 'Doubles' && side.pokemonIdx === 'dondozo' && side.commanderActive && !side.commanderApplied) {
+    side = { ...side, ranks: { ...side.ranks }, commanderApplied: true };
+    for (const stat of ['atk', 'def', 'spa', 'spd', 'spe']) applyHitRank(side, stat, 2, '사령탑');
+    recordHitEvent(side, '사령탑 · 다섯 능력 랭크 상승');
+  }
   const seeded = activateTerrainSeed(side,other,field);
   const {atkAb,defAb} = battleAbilityContext(seeded,other);
   if (!ItemById[seeded.item]?.isBerry) return seeded;

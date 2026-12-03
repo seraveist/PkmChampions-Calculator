@@ -27,7 +27,7 @@ function movePowerNeedsTarget(move, side, field, ability) {
     || ability?.bpBoosts?.some(rule => rule.movesSecond);
   if (needsOrder && (!side.moveOrder || side.moveOrder === 'auto')) return true;
   if (ability?.criticalOnTargetStatus && !move.willCrit && !field.isCritical) return true;
-  if (ability?.id === 'rivalry' || (autoEntryEffects && ENTRY_EFFECTS[ability?.id]?.download)) return true;
+  if ((autoEntryEffects && ability?.id === 'trace') || ability?.id === 'rivalry' || (autoEntryEffects && ENTRY_EFFECTS[ability?.id]?.download)) return true;
   return false;
 }
 
@@ -83,7 +83,7 @@ function estimateMovePower(source, move, target = state.def, suppliedField = nul
       calculateAttackStage(ctx);
       firstBp ??= ctx.bp;
       atkStat = ctx.atkStat;
-      let power = ctx.atkStat * ctx.bp * getStabMod(hitSide, ctx.moveType, ctx.atkAb) / 4096;
+      let power = ctx.atkStat * ctx.bp * getStabMod(hitSide, ctx.moveType, ctx.atkAb, field, ctx.defAb, move) / 4096;
       const mods = [];
       applyAbilityRuleMods(ctx.atkAbilityData?.finalDamageBoosts, ctx, mods, '');
       const boost = ctx.atkItemData?.finalDamageBoost;

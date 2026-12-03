@@ -153,6 +153,17 @@ function powerUiOpenSideSettings(key) {
     html += flag('forcedGrounded','떨어뜨리기 등으로 이미 접지됨');
   if(AbilityById[side.ability]?.damageBlock?.pokemon?.includes(p.id)) html+=flag('disguiseBroken', side.ability === 'iceface' ? '이미 아이스페이스가 깨짐' : '이미 탈이 깨짐');
   if(flags[side.ability]) html+=flag(...flags[side.ability]);
+  if (p.mega && side.ability !== 'flashfire' && (side.flashFireActive || Object.values(PokemonById[p.base?.toLowerCase()]?.ab || {}).includes('Flash Fire')))
+    html+=flag('flashFireActive','메가진화 전 타오르는불꽃 발동');
+  if (AbilityById[side.ability]?.volatileStab || side.ability === 'trace') html+=flag('proteanUsed','변환자재·리베로 사용 완료 (현재 타입 지정)');
+  if (side.electricCharged || ['electromorphosis','windpower','trace'].includes(side.ability) || p.ls?.includes('charge'))
+    html+=flag('electricCharged','충전됨 · 다음 전기 기술');
+  if (state.field.gameType === 'Doubles' && p.id === 'dondozo') html+=flag('commanderActive','사령탑 발동 (입력 랭크에 +2)');
+  if (side.ability === 'trace') {
+    const choices = Object.values(AbilityById).filter(a => !a.noTrace && a.id !== 'noability')
+      .map(a => [a.id, a.koName || a.name]).sort((a,b) => a[1].localeCompare(b[1], 'ko'));
+    html+=field('traceAbility','트레이스 복사 대상',[['','현재 상대 특성'],...choices],side.traceAbility || '');
+  }
   if(side.ability==='rivalry') html+=field('rivalryGender','투쟁심',[['none','미적용'],['same','동성'],['opposite','이성']],side.rivalryGender || 'none');
   if(AbilityById[side.ability]?.paradoxBoost) html+=flag('paradoxActive','부스트에너지 발동 유지');
   if(AbilityById[side.ability]?.supremeOverlord) html+=RotomUI.field('쓰러진 아군',RotomUI.number({'data-setting-side':key,'data-setting-field':'fallenAllies',min:0,max:battleMaxFallenAllies(state.field),value:side.fallenAllies || 0}));

@@ -1,4 +1,4 @@
-import { AbilityById, ItemById, PokemonById, abName, battleAbilityContext, calcMaxHp, effectiveBattleItem, effectiveWeather, isGrounded, itName, mvName, } from './01-core.js';
+import { TYPE_KO, AbilityById, ItemById, PokemonById, abName, battleAbilityContext, calcMaxHp, effectiveBattleItem, effectiveWeather, effectiveTypes, proteanCanActivate, isGrounded, itName, mvName, } from './01-core.js';
 import { calculateDamage, damageBlockApplies, breaksDamageScreens, fractionValue, isPoisonStatus, koRecoveryOptions, koRollWeights, makePowerAttackModel, recoverFlungBerry, recoverPowerHit } from './02-engine.js';
 
 import { sourceMoveFailure, withBattleHp, battleHp, recordHitEvent, applyHitRank, activateTerrainSeed, rememberBerry, prepareDamageSide, berryCures, updateHeldBerry, eligibleContact, suppressedSecondary, targetSecondaryAllowed, applyTargetDrop, applyCertainStatus, transferHitItem } from './02-damage-events.js';
@@ -13,8 +13,17 @@ function contactDamagePerHit(move, hit, maxHp, hasDefItem) {
   return skin + helmet;
 }
 
+function battleAbilityForStatus(a, d, move) {
+  const { atkAb, defAb } = battleAbilityContext(a, d);
+  const change = AbilityById[atkAb]?.typeChange;
+  const moveType = move?.type || '';
+  const converts = change && !move?.manualType && (!change.from || change.from === moveType)
+    && (!change.flag || move?.flags?.[change.flag]);
+  return { atkAbility: atkAb, defAbility: defAb, moveType: converts ? change.type : moveType };
+}
+
 function actualHitOutcomes(a, d, move, field) {
-  if (!move || move.cat === 'Status') return [{ hp: battleHp(d), broken: !!d.disguiseBroken, item: d.item, chance: 1, damage: 0, lastDamage: 0, hits: 0, category: '', moveType: '' }];
+  if (!move || move.cat === 'Status') return [{ ...battleAbilityForStatus(a, d, move), hp: battleHp(d), broken: !!d.disguiseBroken, item: d.item, chance: 1, damage: 0, lastDamage: 0, hits: 0, category: '' }];
   const hitField = { ...field, damagePurpose: 'observed', resolveHitState: true, singleHitCalculation: true, powerHitIndex: 0 };
   const first = calculateDamage(a, d, move, hitField);
   if (!first) return [];
@@ -86,8 +95,17 @@ function actualHitOutcomes(a, d, move, field) {
   return out;
 }
 
-function afterDamagingHit(attacker, defender, move, hit) {
+function afterDamagingHit(attacker, defender, move, hit, field) {
   if (!hit.damage) return attacker;
+  if (hit.hp > 0 && hit.defAbility === 'colorchange' && !defender.tera && !suppressedSecondary(move, hit)
+      && hit.moveType && !effectiveTypes(defender, field, hit.defAbility, hit.atkAbility).includes(hit.moveType)) {
+    defender.types = [hit.moveType];
+    recordHitEvent(defender, '변색 · ' + TYPE_KO[hit.moveType]);
+  }
+  if (hit.hp > 0 && (hit.defAbility === 'electromorphosis' || (hit.defAbility === 'windpower' && move.flags?.wind))) {
+    defender.electricCharged = true;
+    recordHitEvent(defender, '충전');
+  }
   if (hit.defAbility === 'justified' && hit.moveType === 'Dark') applyHitRank(defender,'atk',hit.hits,'정의의마음');
   if (hit.berserk && hit.hp > 0) applyHitRank(defender,'spa',1,'발끈');
   if (eligibleContact(move,hit)) {
@@ -124,6 +142,14 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
       recordHitEvent(defender, '타오르는불꽃 · 불꽃 기술 강화');
     }
     let attacker = { ...a, ranks: { ...a.ranks } };
+    if (hit.moveType && proteanCanActivate(a, hit.atkAbility, move)
+        && effectiveTypes(a, field, hit.atkAbility, hit.defAbility).join() !== hit.moveType) {
+      attacker.types = [hit.moveType];
+      attacker.proteanUsed = true;
+      recordHitEvent(attacker, abName(AbilityById[hit.atkAbility]) + ' · ' + TYPE_KO[hit.moveType]);
+    }
+    if (move?.id === 'charge') attacker.electricCharged = true;
+    else if (hit.moveType === 'Electric') attacker.electricCharged = false;
     if (a.pokemonIdx === 'aegislash' && a.ability === 'stancechange' && move?.cat !== 'Status') attacker.pokemonIdx = 'aegislashblade';
     if (['meteorbeam','electroshot'].includes(move?.id)) applyHitRank(attacker,'spa',1,mvName(move));
     const nextField = { ...field };
@@ -183,7 +209,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
       if (move.id === 'throatchop' && !defender.soundBlockTurns) defender.soundBlockTurns = 2;
       if (move.hitVolatile === 'flinch' && hit.defAbility !== 'innerfocus') defender.flinched = true;
     }
-    attacker = afterDamagingHit(attacker,defender,move,hit);
+    attacker = afterDamagingHit(attacker,defender,move,hit,field);
     if (hit.effectiveness === 0 && ['supercellslam','highjumpkick','jumpkick','axekick'].includes(move?.id) && hit.atkAbility !== 'magicguard')
       attacker = withBattleHp(attacker,battleHp(attacker)-Math.max(1,Math.floor(calcMaxHp(attacker)/2)));
     if (ItemById[d.item]?.isBerry && !hit.item && !['knockoff','incinerate'].includes(move?.id)) rememberBerry(defender,d.item,hit.defAbility);
@@ -258,7 +284,7 @@ function finishDamageTurn(side, opposingSide, field) {
   const { atkAb: ability, defAb: otherAbility } = battleAbilityContext(side, opposingSide);
   const itemId = effectiveBattleItem(side, ability), item = ItemById[itemId] || {};
   const weather = effectiveWeather(field, ability, otherAbility);
-  const types = side.tera ? [side.teraType] : side.types || PokemonById[side.pokemonIdx]?.types || [];
+  const types = effectiveTypes(side, field, ability, otherAbility);
   const heal = fraction => { if (hp > 0 && !side.healBlock) hp = Math.min(max, hp + Math.max(1, Math.floor(max * fraction))); };
   const hurt = fraction => {
     if (ability === 'magicguard') return;
@@ -303,7 +329,7 @@ function finishDamageTurn(side, opposingSide, field) {
 // participant's spread, chosen conditions and original form do not branch.
 function hitStateKey(side) {
   return [battleHp(side), side.pokemonIdx, side.ability, side.item, side.status, side.types, side.ranks,
-    !!side.disguiseBroken, !!side.flashFireActive, side.hangry, !!side.unburdenActive, !!side.saltCure, side.healBlock || 0,
+    !!side.proteanUsed, !!side.electricCharged, !!side.disguiseBroken, !!side.flashFireActive, side.hangry, !!side.unburdenActive, !!side.saltCure, side.healBlock || 0,
     !!side.forcedGrounded, !!side.wasHit, side.timesAttacked || 0, side.toxicTurns || 0,
     side.boundTurns || 0,side.boundTurns ? side.boundDivisor : 0,side.syrupTurns || 0,side.cudTurns || 0,side.cudBerry || '',side.soundBlockTurns || 0,!!side.flinched,!!side.ateBerry,
     side.stockpileCount || 0, !!side.lastMoveFailed, !!side.glaiveRushExposed, side.metronomeUses || 0];

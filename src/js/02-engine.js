@@ -249,14 +249,14 @@ function canRemovePowerItem(side) {
     [base, target].some(id => toId(id) === pokemon.id || toId(id) === toId(pokemon.base)));
 }
 
-function fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, defAbilityData) {
+function fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, defAbilityData, defTypes = effectiveTypes(defSide)) {
   const atkHp = sideCurrentHp(atkStats.hp, atkSide);
   const defHp = sideCurrentHp(defStats.hp, defSide);
 
   if (move.damage === 'level') return RULES.level || 50;
   if (typeof move.damage === 'number') return move.damage;
   if (move.ohko) {
-    if (typeof move.ohko === 'string' && effectiveTypes(defSide).includes(move.ohko)) return 0;
+    if (typeof move.ohko === 'string' && defTypes.includes(move.ohko)) return 0;
     return defAbilityData?.ohkoBlock ? 0 : defStats.hp;
   }
 
@@ -559,7 +559,7 @@ function makeDamageContext(atkSide, defSide, move, field) {
     defItemData: defItem ? ItemById[defItem] : null,
     weather: effectiveWeather(field, atkAb, defAb),
     itemCtx: { atkItem, defItem },
-    defTypes: effectiveTypes(defSide),
+    defTypes: effectiveTypes(defSide, field, rawDefAb, atkAb),
     atkStats: calcStats(atkSide),
     defStats: calcStats(defSide),
     moveType: move.type,
@@ -575,6 +575,8 @@ function makeDamageContext(atkSide, defSide, move, field) {
     baseDmg: 0,
   };
 }
+
+const FIXED_TYPE_MOVES = new Set(['judgment', 'multiattack', 'naturalgift', 'revelationdance', 'technoblast', 'terrainpulse', 'weatherball']);
 
 function resolveDamagePreludeStage(ctx) {
   const {
@@ -616,7 +618,8 @@ function resolveDamagePreludeStage(ctx) {
   if (!move.manualType && move.id === 'aurawheel') moveType = (atkSide.hangry ?? (atkP.id === 'morpekohangry')) ? 'Dark' : 'Electric';
   let typeChangeMod = null;
   const abilityTypeChange = atkAbilityData?.typeChange;
-  if (!move.manualType && abilityTypeChange && (!abilityTypeChange.flag || move.flags?.[abilityTypeChange.flag])) {
+  if (!move.manualType && abilityTypeChange && !(abilityTypeChange.from && FIXED_TYPE_MOVES.has(move.id))
+      && (!abilityTypeChange.flag || move.flags?.[abilityTypeChange.flag])) {
     if (!abilityTypeChange.from || moveType === abilityTypeChange.from) {
       moveType = abilityTypeChange.type;
       typeChangeMod = abilityTypeChange.mod || null;
@@ -715,10 +718,10 @@ function calculateBasePowerStage(ctx) {
   // ═══════════════════════════════════════
   // STAGE 1: BP modifiers
   // ═══════════════════════════════════════
-  if (ctx.immunityNotes && typeof move.ohko === 'string' && effectiveTypes(defSide).includes(move.ohko)) {
+  if (ctx.immunityNotes && typeof move.ohko === 'string' && ctx.defTypes.includes(move.ohko)) {
     ctx.immunityNotes.push(`${displayType(move.ohko)} 타입: 일격기 무효`);
   }
-  const fixedDamage = fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, ctx.immunityNotes ? null : defAbilityData);
+  const fixedDamage = fixedDamageAmount(move, atkSide, defSide, atkStats, defStats, ctx.immunityNotes ? null : defAbilityData, ctx.defTypes);
   if (fixedDamage !== null) {
     const result = fixedDamageResult(fixedDamage, move, moveType, category, defStats, ['고정 대미지']);
     if (ctx.immunityNotes && fixedDamage === 0 && typeof move.ohko === 'string') result.typeImmune = true;
@@ -727,13 +730,17 @@ function calculateBasePowerStage(ctx) {
   if (bp === 0) return finishDamageStage(null);
 
   const bpMods = [];
+  if (atkSide.electricCharged && moveType === 'Electric') {
+    bpMods.push(8192);
+    mods.push('충전×2');
+  }
 
   applyAbilityRuleMods(ctx.defAbilityData?.defensiveBpMods, ctx, bpMods, displayName(ctx.defAbilityData));
   applyAbilityRuleMods(atkAbilityData?.bpBoosts, ctx, bpMods, atkAbilityData?.koName || atkAbilityData?.name || atkAb);
   if (typeChangeMod) bpMods.push(typeChangeMod);  // Aerilate 등
 
   const auraBreakActive = atkAbilityData?.reversesAura || defAbilityData?.reversesAura;
-  for (const abilityData of [atkAbilityData, defAbilityData]) {
+  for (const abilityData of new Set([atkAbilityData, defAbilityData])) {
     const aura = abilityData?.aura;
     if (!aura || aura.type !== moveType) continue;
     const mod = auraBreakActive ? aura.reversedMod : aura.mod;
@@ -819,7 +826,15 @@ function calculateAttackStage(ctx) {
   atkStat = applyBoost(atkStat, atkBoost);
   if (atkBoost !== 0) mods.push(`공격랭크${atkBoost > 0 ? '+' : ''}${atkBoost}`);
 
+  // Hustle modifies the integer stat before the chained attack multipliers.
+  if (isPhysical && atkAbilityData?.directAttackMod) {
+    const mod = mechanicMod(atkAbilityData.directAttackMod);
+    atkStat = pokeRound(atkStat * mod / 4096);
+    mods.push(formatModLabel(displayName(atkAbilityData), mod));
+  }
   const atkMods = [];
+  if (atkSide.flashFireActive && atkP.mega && atkAb !== 'flashfire')
+    applyAbilityRuleMods(AbilityById.flashfire.attackStatBoosts, ctx, atkMods, displayName(AbilityById.flashfire));
 
   applyAbilityRuleMods(atkAbilityData?.attackStatBoosts, ctx, atkMods, atkAbilityData?.koName || atkAbilityData?.name || atkAb);
   applyAbilityRuleMods(defAbilityData?.defensiveAttackMods, ctx, atkMods, defAbilityData?.koName || defAbilityData?.name || defAb);
@@ -1057,7 +1072,7 @@ function calculateFinalDamageStage(ctx) {
   // ═══════════════════════════════════════
   // STAGE 5: Final modifiers & 16 rolls
   // ═══════════════════════════════════════
-  const stabMod = getStabMod(atkSide, moveType, atkAb);
+  const stabMod = getStabMod(atkSide, moveType, atkAb, field, ctx.abilityCtx.defAb, move);
   // STAB ×1.5는 카드 헤더의 '자속' 마크로 표시하므로 mods 추적 생략
   if (stabMod === 8192) mods.push('테라 매칭 STAB×2');
   else if (stabMod === 9216) mods.push('다능 STAB×2.25');
@@ -1588,7 +1603,7 @@ function calcHazardDamage(defSide, field, koContext = null) {
   const hp = calcStats(defSide).hp;
   // 스텔스록: 바위 약점 비율 ×기본 1/8
   if (field.defStealthRock) {
-    const types = effectiveTypes(defSide);
+    const types = effectiveTypes(defSide, field, koContext?.defAbility ?? defSide.ability, koContext?.atkAbility);
     const eff = typeEff('Rock', types); // 0/0.25/0.5/1/2/4 중 하나
     if (eff > 0) total += Math.floor(hp * eff / 8);
   }

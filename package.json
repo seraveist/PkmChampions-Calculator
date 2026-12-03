@@ -32,7 +32,7 @@
     "data:validate": "node scripts/validate-data.mjs && node scripts/champions-roster-golden.mjs && node scripts/korean-cache-golden.mjs && node scripts/sync-patch-golden.mjs",
     "dex:smoke": "node scripts/dex-ui-smoke.mjs && node scripts/dex-state.mjs",
     "dex:browser": "npm run build:pages && node scripts/dex-browser.mjs --public --ad-free --require-browser",
-    "damage:golden": "node scripts/damage-golden.mjs",
+    "damage:golden": "node scripts/damage-golden.mjs && node scripts/md-ability-golden.mjs",
     "reverse:golden": "node scripts/reverse-golden.mjs && node scripts/reverse-exchange-golden.mjs",
     "coverage:matrix": "node scripts/coverage-matrix.mjs",
     "coverage:check": "node scripts/coverage-matrix.mjs --check",
@@ -58,7 +58,8 @@
     "modules:browser": "npm run build:pages && node scripts/modules-browser.mjs --public",
     "party:safety": "node scripts/party-storage-golden.mjs",
     "power:audit:check": "node scripts/power-mechanics-audit.mjs --check",
-    "damage:reference": "node scripts/damage-reference.mjs"
+    "damage:reference": "node scripts/damage-reference.mjs",
+    "pretest": "npm run build && npm run coverage:matrix && npm run power:audit && node scripts/emit-md-build-delta.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.12.1",
