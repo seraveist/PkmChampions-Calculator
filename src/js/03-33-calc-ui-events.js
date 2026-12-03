@@ -2,7 +2,7 @@ import { autoEntryFieldState } from './03-40-calc-entry-effects.js';
 import { renderToolTypePills } from './03-11-calc-shared-render.js';
 import { RotomUI } from './01-10-rotom-ui.js';
 import { toolStatApplyPointValue } from './01-20-html-structure.js';
-import { AbilityById, BATTLE_TYPES, MoveById, NATURE_BY_ID, PokemonById, TYPE_KO, effectiveTypes, battleAbilityContext, toId, applyBoost, calcStats, escapeHTML, mvName, pkName, renderTrustedHTML } from './01-core.js';
+import { AbilityById, BATTLE_TYPES, MoveById, NATURE_BY_ID, PokemonById, TYPE_KO, effectiveTypes, battleAbilityContext, applyBoost, calcStats, escapeHTML, mvName, pkName, renderTrustedHTML } from './01-core.js';
 import { battleMaxFallenAllies, sideCurrentHp } from './02-engine.js';
 import { CALC_TERRAIN_OPTIONS, CALC_WEATHER_OPTIONS, applyPokemonFormToCalcSide, autoEntryEffects, calcFieldOptionLabel, calcFormGroupForPokemon, calcPokemonFormLabel, hpPercentInputValue, resetSideTypes, setSideCurrentHp, setSideHpPct, setSideType, state } from './03-10-calc-state.js';
 import { wireCalcCombobox } from './03-22-calc-combobox-events.js';
@@ -162,12 +162,20 @@ function powerUiOpenSideSettings(key) {
     html += flag('forcedGrounded','떨어뜨리기 등으로 이미 접지됨');
   if(AbilityById[side.ability]?.damageBlock?.pokemon?.includes(p.id)) html+=flag('disguiseBroken', side.ability === 'iceface' ? '이미 아이스페이스가 깨짐' : '이미 탈이 깨짐');
   if(flags[side.ability]) html+=flag(...flags[side.ability]);
-  if (p.mega && side.ability !== 'flashfire' && (side.flashFireActive || Object.values(PokemonById[toId(p.base)]?.ab || {}).includes('Flash Fire')))
-    html+=flag('flashFireActive','메가진화 전 타오르는불꽃 발동');
+  if (side.ability !== 'flashfire')
+    html+=flag('flashFireActive','타오르는불꽃으로 얻은 불꽃 강화 유지');
+  if (p.id === 'greninjabond' && side.ability === 'battlebond')
+    html+=flag('bondTriggered','이번 배틀에서 유대변화 사용 완료');
+  const opponent = state[key === 'atk' ? 'def' : 'atk'];
+  if (opponent.ability === 'battlebond') html+=flag('noReserve','마지막 포켓몬');
   if (AbilityById[side.ability]?.volatileStab || side.ability === 'trace') html+=flag('proteanUsed','변환자재·리베로 사용 완료 (현재 타입 지정)');
   if (side.electricCharged || ['electromorphosis','windpower','trace'].includes(side.ability) || p.ls?.includes('charge'))
     html+=flag('electricCharged','충전됨 · 다음 전기 기술');
-  if (state.field.gameType === 'Doubles' && p.id === 'dondozo') html+=flag('commanderActive','사령탑 발동 (입력 랭크에 +2)');
+  if (state.field.gameType === 'Doubles' && p.id === 'dondozo') {
+    html+=flag('commanderActive','사령탑 발동 (입력 랭크에 +2)');
+    if (side.commanderActive) html+=field('commanderForm','사령탑 싸리용',
+      [['curly','젖힌 모습 · 공격'],['droopy','늘어진 모습 · 방어'],['stretchy','뻗은 모습 · 스피드'],['fainted','기절함']],side.commanderForm || 'curly');
+  }
   if (side.ability === 'trace') {
     const choices = Object.values(AbilityById).filter(a => !a.noTrace && a.id !== 'noability')
       .map(a => [a.id, a.koName || a.name]).sort((a,b) => a[1].localeCompare(b[1], 'ko'));
@@ -255,7 +263,7 @@ function bind0333CalcUiEvents() {
     else if(d.settingField==='currentHp') setSideCurrentHp(side,t.value);
     else if(d.settingField) side[d.settingField]=t.type==='checkbox' ? t.checked : t.type==='number' ? Number(t.value) : t.value;
     renderSide(key);powerUiRefresh();
-    if(d.settingField==='form' || d.settingField?.startsWith('type')) {
+    if(d.settingField==='form' || d.settingField==='commanderActive' || d.settingField?.startsWith('type')) {
       const field=d.settingField;
       powerUiOpenSideSettings(key);
       document.querySelector(`#calc-side-settings [data-setting-field="${field || 'type0'}"]`)?.focus({preventScroll:true});

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTsModule, applyModOverrides } from './ts-loader.mjs';
-import { championsRoster, battleOnlyBaseIds, showdownSpecies } from './champions-roster.mjs';
+import { rosterAbilityIds, championsRoster, battleOnlyBaseIds, showdownSpecies } from './champions-roster.mjs';
 
 // Windows 호환: file:// URL → 네이티브 경로 변환을 fileURLToPath 로 처리.
 // (URL.pathname 만 사용하면 Windows 에서 'C:\C:\...' 처럼 드라이브가 중복된다)
@@ -168,6 +168,7 @@ export function buildGameData() {
   const mergedLearnsets = applyModOverrides(Learnsets, champLearnsets);
   // The group list only decorates forms already supported by Showdown.
   const roster = championsRoster(mergedPokedex, champFormatsData);
+  const rosterAbilities = rosterAbilityIds(mergedPokedex, roster);
   const formGroups = normalizeFormGroups(readJsonFile(path.join(OVERRIDES, 'form-groups.json'), {}))
     .map(group => ({ ...group, forms: group.forms.filter(id => roster.has(id)) }))
     .filter(group => group.forms.length > 1 && group.forms.includes(group.key));
@@ -176,6 +177,7 @@ export function buildGameData() {
   const itemMechanics = readJsonFile(path.join(OVERRIDES, 'item-mechanics.json'), {});
   const abilityMechanics = readJsonFile(path.join(OVERRIDES, 'ability-mechanics.json'), {});
   const fieldMechanics = readJsonFile(path.join(OVERRIDES, 'field-mechanics.json'), {});
+  const textOverrides = readJsonFile(path.join(OVERRIDES, 'champions-descriptions.json'), {});
   const entryEffects = readJsonFile(path.join(OVERRIDES, 'entry-effects.json'), { effects: {}, blockers: {} });
   const pokemonSpriteOverrides = readJsonFile(path.join(OVERRIDES, 'pokemon-sprites.json'), { spriteIds: {} });
   const pokemonSpriteIds = pokemonSpriteOverrides.spriteIds || {};
@@ -183,12 +185,12 @@ export function buildGameData() {
   // 설명 우선순위: 모드 오버라이드 → 베이스 text/ → 빈 문자열
   // text/ 항목엔 desc(긴 설명) 와 shortDesc(짧은 설명) 가 모두 존재. shortDesc 우선.
   function pickText(modEntry, textEntry) {
-    return modEntry?.shortDesc || modEntry?.desc
+    return textEntry?.champions?.shortDesc || textEntry?.champions?.desc || modEntry?.shortDesc || modEntry?.desc
       || textEntry?.shortDesc || textEntry?.desc
       || '';
   }
   function pickLongText(modEntry, textEntry) {
-    return modEntry?.desc || textEntry?.desc
+    return textEntry?.champions?.desc || textEntry?.champions?.shortDesc || modEntry?.desc || textEntry?.desc
       || modEntry?.shortDesc || textEntry?.shortDesc
       || '';
   }
@@ -247,8 +249,9 @@ export function buildGameData() {
     if (!m || !m.name) continue;
     if (!isAvailable(m)) continue;
     if (m.category === 'Status' || (typeof m.basePower === 'number' && m.basePower > 0) || m.category === 'Physical' || m.category === 'Special') {
-      const enShort = pickText(m, MovesText[id]);
-      const enLong = pickLongText(m, MovesText[id]);
+      const text = { ...MovesText[id], champions: { ...textOverrides.moves?.[id], ...MovesText[id]?.champions } };
+      const enShort = pickText(m, text);
+      const enLong = pickLongText(m, text);
       const ko = koDescMoves[id];
       const mechanicFlags = moveMechanicFlags(id, m, moveMechanics);
       const certain = [m.secondary, ...(m.secondaries || [])].filter(effect => effect && (effect.chance ?? 100) === 100);
@@ -309,9 +312,10 @@ export function buildGameData() {
   const finalAbilities = [];
   for (const [id, a] of Object.entries(mergedAbilities)) {
     if (!a || !a.name) continue;
-    if (!isAvailable(a)) continue;
-    const enShort = pickText(a, AbilitiesText[id]);
-    const enLong = pickLongText(a, AbilitiesText[id]);
+    if (!isAvailable(a) && !(a.isNonstandard === 'Future' && rosterAbilities.has(id))) continue;
+    const text = { ...AbilitiesText[id], champions: { ...textOverrides.abilities?.[id], ...AbilitiesText[id]?.champions } };
+    const enShort = pickText(a, text);
+    const enLong = pickLongText(a, text);
     const ko = koDescAbilities[id];
     const mechanics = abilityMechanics[id] || {};
     finalAbilities.push({

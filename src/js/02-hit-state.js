@@ -217,6 +217,10 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
     }
     if (hit.damage > 0 && hit.defAbility === 'spicyspray' && (!a.status || a.status === 'none') && !(a.tera ? [a.teraType] : a.types || PokemonById[a.pokemonIdx]?.types || []).includes('Fire')
         && !['waterveil','waterbubble','thermalexchange'].includes(hit.atkAbility) && !(field.terrain === 'Misty' && isGrounded(a,field))) attacker.status = 'Burn';
+    if (hit.hits > 0 && move?.id === 'orderup' && field.gameType === 'Doubles' && attacker.pokemonIdx === 'dondozo' && attacker.commanderActive) {
+      const stat = { curly:'atk', droopy:'def', stretchy:'spe' }[attacker.commanderForm || 'curly'];
+      if (stat) applyHitRank(attacker,stat,1,mvName(move),hit.atkAbility);
+    }
     if (hit.defAbility === 'opportunist' && battleHp(defender)>0) {
       for (const stat of Object.keys(attacker.ranks)) {
         const delta = attacker.ranks[stat] - (a.ranks[stat] || 0);
@@ -264,6 +268,11 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
     if (nextField.terrain !== field.terrain) {
       attacker = activateTerrainSeed(attacker,defender,nextField);
       defender = activateTerrainSeed(defender,attacker,nextField);
+    }
+    if (hit.damage > 0 && hit.hp === 0 && !d.noReserve && battleHp(attacker) > 0 && !attacker.bondTriggered
+        && attacker.pokemonIdx === 'greninjabond' && active.atkAb === 'battlebond') {
+      for (const stat of ['atk','spa','spe']) applyHitRank(attacker,stat,1,'유대변화');
+      attacker.bondTriggered = true;
     }
     return { a: attacker, d: defender, field: nextField, chance: hit.chance, damage: hit.damage, landed: hit.hits > 0, exitThresholdCrossed: !!hit.exitThresholdCrossed };
   }).flatMap(path => {
@@ -327,7 +336,7 @@ function finishDamageTurn(side, opposingSide, field) {
 // participant's spread, chosen conditions and original form do not branch.
 function hitStateKey(side) {
   return [battleHp(side), side.pokemonIdx, side.ability, side.item, side.status, side.types, side.ranks,
-    !!side.proteanUsed, !!side.electricCharged, !!side.disguiseBroken, !!side.flashFireActive, side.hangry, !!side.unburdenActive, !!side.saltCure, side.healBlock || 0,
+    !!side.bondTriggered, !!side.commanderActive, side.commanderForm || '', !!side.proteanUsed, !!side.electricCharged, !!side.disguiseBroken, !!side.flashFireActive, side.hangry, !!side.unburdenActive, !!side.saltCure, side.healBlock || 0,
     !!side.forcedGrounded, !!side.wasHit, side.timesAttacked || 0, side.toxicTurns || 0,
     side.boundTurns || 0,side.boundTurns ? side.boundDivisor : 0,side.syrupTurns || 0,side.cudTurns || 0,side.cudBerry || '',side.soundBlockTurns || 0,!!side.flinched,!!side.ateBerry,
     side.stockpileCount || 0, !!side.lastMoveFailed, !!side.glaiveRushExposed, side.metronomeUses || 0];

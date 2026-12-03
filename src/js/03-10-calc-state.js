@@ -38,6 +38,8 @@ function makeSideState(defaultIdx = '') {
     proteanUsed: false,
     electricCharged: false,
     commanderActive: false,
+    commanderForm: 'curly',
+    bondTriggered: false,
     traceAbility: '',
     unburdenActive: false,
     slowStartActive: true,
@@ -445,6 +447,8 @@ function applyPokemonToCalcSide(sideKey, pokemonId, options = {}) {
     side.electricCharged = false;
     side.proteanUsed = false;
     side.commanderActive = false;
+    side.commanderForm = 'curly';
+    side.bondTriggered = false;
     side.traceAbility = '';
   }
   side.pokemonIdx = pokemonId;
@@ -689,6 +693,8 @@ function resetSideManualValues(sideKey) {
   side.proteanUsed = false;
   side.electricCharged = false;
   side.commanderActive = false;
+  side.commanderForm = 'curly';
+  side.bondTriggered = false;
   side.traceAbility = '';
   side.unburdenActive = false;
   side.slowStartActive = true;

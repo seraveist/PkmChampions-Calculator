@@ -118,4 +118,47 @@ assert.equal(spent.proteanUsed,true);
 assert.deepEqual(spent.types,['Psychic']);
 assert.deepEqual(advanceDamageMove(spent,state.atk,MoveById.pyroball,singles)[0].a.types,['Psychic']);
 
-console.log('M-D ability checks passed (20 matchups, 320 damage rolls).');
+const { normalizePartyPresetMember } = await import('../src/js/04-00-party-presets-state.js');
+const target = side({p:'snorlax',ab:'immunity'});
+state.def = target;
+state.field = singles;
+for (const p of ['tatsugiricurlymega','tatsugiridroopymega','tatsugiristretchymega']) {
+  const saved = normalizePartyPresetMember({pokemon:p,ability:'commander'});
+  assert.equal(saved.ability,'specialorder',p);
+  state.atk = side({p,ab:saved.ability});
+  state.atk.moves = ['dragonpulse'];
+  assert.equal(makeCalcState().atk.ranks.spa,1,p);
+  const { result } = powerUiCalculateSlot(0);
+  assert.deepEqual([result.damages[0],result.damages.at(-1)], [85,102],p);
+  assert.equal(state.atk.ranks.spa,0,p);
+}
+for (const [pokemon,ability,expected] of [['heatranmega','flashfire','watercompaction'],
+  ['heatran','flamebody','flamebody'],['heatran','','']]) {
+  assert.equal(normalizePartyPresetMember({pokemon,ability}).ability,expected,pokemon);
+}
+for (const [form,stat] of [['curly','atk'],['droopy','def'],['stretchy','spe'],['fainted',null]]) {
+  const host = prepareDamageSide({...side({p:'dondozo',ab:'unaware'}),commanderActive:true,commanderForm:form},target,doubles);
+  const after = advanceDamageMove(host,target,MoveById.orderup,doubles)[0].a;
+  for (const k of ['atk','def','spa','spd','spe']) assert.equal(after.ranks[k],k===stat?3:2,form+'/'+k);
+  assert.equal(advanceDamageMove(host,target,MoveById.orderup,singles)[0].a.ranks.atk,2);
+}
+const zangoose = side({p:'zangoose',ab:'toxicboost'});
+for (const status of ['Poison','Toxic']) {
+  const rolls = calculateDamage({...zangoose,status},target,MoveById.slash,singles).damages;
+  assert.deepEqual([rolls[0],rolls.at(-1)],[144,169],status);
+}
+const greninja = side({p:'greninjabond',ab:'battlebond'});
+const weakened = {...target,hpPct:0.01,fullHP:false};
+const attack = (a,d) => advanceDamageMove(a,d,MoveById.surf,singles)[0].a;
+const boosted = attack(greninja,weakened);
+assert.equal(boosted.bondTriggered,true);
+for (const k of ['atk','spa','spe']) assert.equal(attack(boosted,weakened).ranks[k],1,k);
+assert.equal(attack(greninja,{...weakened,noReserve:true}).bondTriggered,false);
+assert.equal(attack(greninja,target).bondTriggered,false);
+const houndoom = side({p:'houndoom',ab:'flashfire'});
+const charged = advanceDamageMove(target,houndoom,MoveById.flamethrower,singles)[0].d;
+const changed = {...charged,ability:'earlybird'};
+assert.deepEqual(calculateDamage(changed,target,MoveById.flamethrower,singles).damages,
+  calculateDamage(charged,target,MoveById.flamethrower,singles).damages);
+assert.ok(advanceDamageMove(target,changed,MoveById.flamethrower,singles)[0].damage > 0);
+console.log('M-D ability checks passed (20 reference matchups, 320 rolls and weekly sync regressions).');

@@ -100,7 +100,7 @@
   "rockypayload": { "bpBoosts": [{ "types": ["Rock"], "mod": "x1_5" }] },
   "sheerforce": { "bpBoosts": [{ "secondary": true, "mod": "x1_3" }] },
   "flareboost": { "bpBoosts": [{ "status": "burn", "category": "Special", "mod": "x1_5" }] },
-  "toxicboost": { "bpBoosts": [{ "status": "poison", "category": "Physical", "mod": "x1_5" }] },
+  "toxicboost": { "bpBoosts": [{ "status": "poison", "category": "Physical", "mod": "x2_0" }] },
   "sandforce": { "bpBoosts": [{ "weather": "Sand", "types": ["Rock", "Ground", "Steel"], "mod": "x1_3" }] },
   "analytic": { "bpBoosts": [{ "movesSecond": true, "mod": "x1_3" }] },
   "darkaura": { "aura": { "type": "Dark", "mod": 5448, "reversedMod": "x0_75" } },

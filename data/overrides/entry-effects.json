@@ -1,5 +1,6 @@
 {
   "effects": {
+    "specialorder": { "selfBoost": { "spa": 1 }, "label": "특상 · 특공 +1" },
     "drought": { "weather": "Sun", "label": "진입 시 쾌청" },
     "orichalcumpulse": { "weather": "Sun", "label": "진입 시 쾌청 + 공격 ×1.33" },
     "drizzle": { "weather": "Rain", "label": "진입 시 비" },

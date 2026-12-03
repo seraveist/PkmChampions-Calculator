@@ -839,7 +839,7 @@ function calculateAttackStage(ctx) {
     mods.push(formatModLabel(displayName(atkAbilityData), mod));
   }
   const atkMods = [];
-  if (atkSide.flashFireActive && atkP.mega && atkAb !== 'flashfire')
+  if (atkSide.flashFireActive && atkAb !== 'flashfire')
     applyAbilityRuleMods(AbilityById.flashfire.attackStatBoosts, ctx, atkMods, displayName(AbilityById.flashfire));
 
   applyAbilityRuleMods(atkAbilityData?.attackStatBoosts, ctx, atkMods, atkAbilityData?.koName || atkAbilityData?.name || atkAb);

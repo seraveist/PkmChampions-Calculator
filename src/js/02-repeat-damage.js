@@ -25,7 +25,7 @@ function repeatCondition(move, a) {
 
 function needsHitState(a, d, move, field, context) {
   const ability = AbilityById[context?.defAbility], item = ItemById[context?.defItem];
-  return a.electricCharged || context?.defAbility === 'colorchange' || ability?.damageBlock || ability?.koSurvival || item?.koSurvival || item?.id === 'focusband' || move.selfBoosts || move.targetHitBoosts
+  return (move.id === 'orderup' && a.commanderActive && field.gameType === 'Doubles') || a.electricCharged || context?.defAbility === 'colorchange' || ability?.damageBlock || ability?.koSurvival || item?.koSurvival || item?.id === 'focusband' || move.selfBoosts || move.targetHitBoosts
     || move.hitStatus || move.bindsTarget || ['syrupbomb','healblock'].includes(move.hitVolatile)
     || (['userWasHitDouble','targetWasHitDouble'].includes(move.variableBpKind) && (a.wasHit || d.wasHit))
     || (move.variableBpKind === 'lastMoveFailedDouble' && a.lastMoveFailed && !move.manualBp)

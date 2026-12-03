@@ -1,4 +1,4 @@
-import { AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STATS } from './01-core.js';
+import { AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STATS, toId } from './01-core.js';
 
 
 /* Party presets: state and persistence. */
@@ -161,10 +161,14 @@ function normalizePartyPresetEvs(source = {}) {
 
 function normalizePartyPresetMember(member = {}) {
   const evs = normalizePartyPresetEvs(member.evs);
+  const pokemon = PokemonById[member.pokemon];
+  const slots = Object.values(pokemon?.ab || {}).map(toId);
+  const saved = member.ability;
+  const ability = saved && AbilityById[saved] ? (slots.includes(saved) ? saved : slots[0] || '') : '';
   const moves = Array.from({ length: 4 }, (_, index) => member.moves?.[index] || '');
   return {
     pokemon: PokemonById[member.pokemon] ? member.pokemon : '',
-    ability: member.ability && AbilityById[member.ability] ? member.ability : '',
+    ability,
     item: member.item && ItemById[member.item] ? member.item : '',
     nature: NATURE_BY_ID[member.nature] ? member.nature : 'hardy',
     evs,

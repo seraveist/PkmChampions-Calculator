@@ -12,6 +12,15 @@ export function showdownId(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+// A released Champions form can reference a signature ability still tagged Future in the base game.
+export function rosterAbilityIds(pokedex, roster) {
+  const ids = new Set();
+  for (const id of roster.keys()) {
+    for (const name of Object.values(showdownSpecies(pokedex, id).abilities || {})) ids.add(showdownId(name));
+  }
+  return ids;
+}
+
 export function battleOnlyBaseIds(pokemon) {
   const bases = pokemon?.battleOnly;
   return (Array.isArray(bases) ? bases : [bases]).map(showdownId).filter(Boolean);
