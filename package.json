@@ -58,8 +58,7 @@
     "modules:browser": "npm run build:pages && node scripts/modules-browser.mjs --public",
     "party:safety": "node scripts/party-storage-golden.mjs",
     "power:audit:check": "node scripts/power-mechanics-audit.mjs --check",
-    "damage:reference": "node scripts/damage-reference.mjs",
-    "pretest": "npm run build && npm run coverage:matrix && npm run power:audit && node scripts/emit-md-build-delta.mjs"
+    "damage:reference": "node scripts/damage-reference.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.12.1",

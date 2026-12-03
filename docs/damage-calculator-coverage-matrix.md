@@ -79,11 +79,11 @@
 | 가변 위력 | 분함의발구르기 (stompingtantrum) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
 | 가변 위력 | 어시스트파워 (storedpower) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
 | 가변 위력 | 열불내기 (temperflare) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
-| 가변 위력 | 대지의파동 (terrainpulse) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
+| 가변 위력 | 대지의파동 (terrainpulse) | 지원 감지 | mechanics, built-data, code | computeVariableBp()에서 처리 |
 | 가변 위력 | 트리플악셀 (tripleaxel) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
 | 가변 위력 | 베놈쇼크 (venoshock) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
 | 가변 위력 | 해수스파우팅 (waterspout) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
-| 가변 위력 | 웨더볼 (weatherball) | 지원 감지 | mechanics, built-data | computeVariableBp()에서 처리 |
+| 가변 위력 | 웨더볼 (weatherball) | 지원 감지 | mechanics, built-data, code | computeVariableBp()에서 처리 |
 | 고정/비표준 대미지 | 앙갚음 (comeuppance) | 지원 감지 | mechanics, built-data | 받은 HP 피해량 및 물리·특수 입력으로 산출 |
 | 고정/비표준 대미지 | 카운터 (counter) | 지원 감지 | mechanics, built-data | 받은 HP 피해량 및 물리·특수 입력으로 산출 |
 | 고정/비표준 대미지 | 죽기살기 (endeavor) | 지원 감지 | mechanics, built-data | fixedDamageAmount()에서 처리 |
@@ -102,8 +102,8 @@
 | 공격/방어 스탯 예외 | 사이코쇼크 (psyshock) | 지원 감지 | built-data | 방어측 방어, 대상 공격, 또는 공격측 방어를 사용 |
 | 상성 예외 | 플라잉프레스 (flyingpress) | 지원 감지 | mechanics, built-data | getMoveEffectiveness()에서 처리 |
 | 상성 예외 | 프리즈드라이 (freezedry) | 지원 감지 | mechanics, built-data | getMoveEffectiveness()에서 처리 |
-| 타입/분류 변경 | 대지의파동 (terrainpulse) | 지원 감지 | mechanics, built-data | prelude stage에서 타입 또는 분류 결정 |
-| 타입/분류 변경 | 웨더볼 (weatherball) | 지원 감지 | mechanics, built-data | prelude stage에서 타입 또는 분류 결정 |
+| 타입/분류 변경 | 대지의파동 (terrainpulse) | 지원 감지 | mechanics, built-data, code | prelude stage에서 타입 또는 분류 결정 |
+| 타입/분류 변경 | 웨더볼 (weatherball) | 지원 감지 | mechanics, built-data, code | prelude stage에서 타입 또는 분류 결정 |
 
 ## 특성 매트릭스
 
@@ -116,7 +116,7 @@
 | 공격/BP/방어 보정 | 풀모피 (grasspelt) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 근성 (guts) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 천하장사 (hugepower) | 지원 감지 | mechanics, built-data |  |
-| 공격/BP/방어 보정 | 의욕 (hustle) | 지원 감지 | mechanics, built-data |  |
+| 공격/BP/방어 보정 | 의욕 (hustle) | 지원 감지 | mechanics |  |
 | 공격/BP/방어 보정 | 철주먹 (ironfist) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 이상한비늘 (marvelscale) | 지원 감지 | mechanics, built-data |  |
 | 공격/BP/방어 보정 | 메가런처 (megalauncher) | 지원 감지 | mechanics, built-data |  |
