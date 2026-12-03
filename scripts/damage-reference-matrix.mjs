@@ -6,7 +6,7 @@ const ev = (points = 0, stat = 'atk') => ({
   [stat]: points,
 });
 const modes = { none: '', Rain: 'raindance', Sand: 'sandstorm', Sun: 'sunnyday', Snow: 'snowscape' };
-const statuses = { Burn: 'brn', Paralysis: 'par' };
+const statuses = { Burn: 'brn', Paralysis: 'par', Poison: 'psn', Toxic: 'tox' };
 const getRange = (a) => [Math.min(...a), Math.max(...a)];
 function side(c, which) {
   const [species, ability] = c[which].split('/');
@@ -168,7 +168,9 @@ function koReference(rolls, hp, item) {
   return { possible, guaranteed, cumulative };
 }
 export function checkDamageMatrix(api, Battle) {
-  const cases = [];
+  const cases = ['Poison', 'Toxic'].map(aStatus => ({
+    group: 'toxic-boost', a: 'zangoose/toxicboost', d: 'snorlax/immunity', move: 'slash', aStatus,
+  }));
   const templates = [
     ['garchomp/roughskin', 'snorlax/immunity', 'earthquake'],
     ['garchomp/roughskin', 'snorlax/immunity', 'dragonclaw'],

@@ -373,6 +373,36 @@ if (flag >= 0) {
       test.name + ' / Showdown HP support',
     );
   }
+  for (const [base, megaId] of [['Tatsugiri','tatsugiricurlymega'], ['Tatsugiri-Droopy','tatsugiridroopymega'],
+    ['Tatsugiri-Stretchy','tatsugiristretchymega']]) {
+    const battle = new Battle({ formatid: 'gen9championsou', seed: [3,4,5,6] });
+    try {
+      const defender = makeSide('snorlax','immunity');
+      battle.setPlayer('p1', { name:'Attacker', team:[{
+        species:base, ability:'Commander', item:'Tatsugirinite', nature:'Hardy', level:50, moves:['dragonpulse'],
+      }] });
+      battle.setPlayer('p2', { name:'Defender', team:[set(defender,'protect')] });
+      if (battle.requestState === 'teampreview') battle.makeChoices('team 1','team 1');
+      const a = battle.p1.active[0], d = battle.p2.active[0];
+      assert.ok(battle.actions.runMegaEvo(a),base);
+      assert.equal(a.species.id,megaId);
+      assert.equal(a.ability,'specialorder');
+      assert.equal(a.boosts.spa,1);
+      const source = makeSide(megaId,'specialorder',{item:'tatsugirinite',moves:['dragonpulse']});
+      Object.assign(api.state,{atk:source,def:defender,field:field({})});
+      const actual = Array.from(api.powerUiCalculateSlot(0).result.damages);
+      const expected = [];
+      for (let roll=85;roll<=100;roll++) {
+        const move = battle.dex.getActiveMove('dragonpulse');
+        move.willCrit = false;
+        battle.randomizer = base => Math.floor(base * roll / 100);
+        expected.push(battle.actions.getDamage(a,d,move));
+      }
+      assert.deepEqual(actual,expected,megaId+' / Showdown Dragon Pulse');
+    } finally {
+      battle.destroy();
+    }
+  }
   checkDamageMatrix(api, Battle);
   checkStateReference(api, Battle);
   console.log(

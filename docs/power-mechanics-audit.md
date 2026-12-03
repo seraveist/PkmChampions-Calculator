@@ -4,7 +4,7 @@
 
 생성: `node scripts/power-mechanics-audit.mjs`
 
-## 특성 317개
+## 특성 318개
 
 | ID | 이름 | 계산기 처리 | 구현 규칙 | 원본 이벤트 |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@
 | ballfetch | 볼줍기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | battery | 배터리 | 더블 필드 입력: 공격 아군 배터리 | — | onAllyBasePower |
 | battlearmor | 전투무장 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, blocksCritical | — |
-| battlebond | 유대변화 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onSourceAfterFaint, onModifyMove |
+| battlebond | 유대변화 | 첫 직접 KO 후 상대가 남아 있으면 공격·특공·스피드 +1 | gasExempt | onSourceAfterFaint, onModifyMove |
 | beadsofruin | 재앙의구슬 | 직접 보정은 입력 조건에 따라 적용 | ruinExemption | onStart, onAnyModifySpD |
 | beastboost | 비스트부스트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceAfterFaint |
 | berserk | 발끈 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamage, onTryEatItem, onAfterMoveSecondary |
@@ -41,12 +41,12 @@
 | cloudnine | 날씨부정 | 특성 억제·접지·진입 등 보조 규칙 | suppressesWeather | onSwitchIn, onStart, onEnd |
 | colorchange | 변색 | 피격 기술이 끝난 뒤 방어 타입 변경 | — | onAfterMoveSecondary |
 | comatose | 절대안깸 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onStart, onSetStatus |
-| commander | 사령탑 | 더블 필드 입력: 사령탑이 발동한 어써러셔의 5개 랭크 +2 | — | onAnySwitchIn, onStart, onUpdate |
+| commander | 사령탑 | 더블 필드 입력: 어써러셔의 5개 랭크 +2, 싸리용이 살아 있으면 한판내기로 모습별 랭크 +1 | — | onAnySwitchIn, onStart, onUpdate |
 | competitive | 승기 | 위협 자동 적용에 특공 상승 반응 포함 | — | onAfterEachBoost |
 | compoundeyes | 복안 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceModifyAccuracy |
 | contrary | 심술꾸러기 | 위협·그로우펀치의 자동 랭크 변화 반전 | — | onChangeBoost |
 | corrosion | 부식 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
-| costar | 협동 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
+| costar | 협연 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | cottondown | 솜털 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | cudchew | 반추 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onEatItem, onResidual |
 | curiousmedicine | 기묘한약 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
@@ -84,7 +84,7 @@
 | firemane | 불꽃의갈기 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk, onModifySpA |
 | flamebody | 불꽃몸 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | flareboost | 열폭주 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onBasePower |
-| flashfire | 타오르는불꽃 | 무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 메가진화 후에도 유지; 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, immunities, attackStatBoosts | onTryHit, onEnd |
+| flashfire | 타오르는불꽃 | 무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 특성 변경 후에도 유지; 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, immunities, attackStatBoosts | onTryHit |
 | flowergift | 플라워기프트 | 체리꼬 자신 보정; 다른 아군에 주는 보정은 별도 필드 입력 미지원; 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts, defenseStatBoosts | onStart, onWeatherChange, onAllyModifyAtk, onAllyModifySpD |
 | flowerveil | 플라워베일 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAllyTryBoost, onAllySetStatus, onAllyTryAddVolatile |
 | fluffy | 복슬복슬 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
@@ -253,6 +253,7 @@
 | soulheart | 소울하트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAnyFaint |
 | soundproof | 방음 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit, onAllyTryHitSide |
 | speedboost | 가속 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
+| specialorder | 특상 | 메가싸리용 등장 시 특공 +1 | — | onStart |
 | spicyspray | 하바네로분출 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | stakeout | 잠복 | 교체 조건 수동 입력; 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk, onModifySpA |
 | stall | 시간벌기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |

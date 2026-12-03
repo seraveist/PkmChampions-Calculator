@@ -205,7 +205,7 @@
     {
       "id": "battlebond",
       "name": "유대변화",
-      "policy": "특성 억제·접지·진입 등 보조 규칙",
+      "policy": "첫 직접 KO 후 상대가 남아 있으면 공격·특공·스피드 +1",
       "mechanicKeys": [
         "gasExempt"
       ],
@@ -354,7 +354,7 @@
     {
       "id": "commander",
       "name": "사령탑",
-      "policy": "더블 필드 입력: 사령탑이 발동한 어써러셔의 5개 랭크 +2",
+      "policy": "더블 필드 입력: 어써러셔의 5개 랭크 +2, 싸리용이 살아 있으면 한판내기로 모습별 랭크 +1",
       "mechanicKeys": [],
       "hooks": [
         "onAnySwitchIn",
@@ -398,7 +398,7 @@
     },
     {
       "id": "costar",
-      "name": "협동",
+      "name": "협연",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
       "mechanicKeys": [],
       "hooks": [
@@ -788,15 +788,14 @@
     {
       "id": "flashfire",
       "name": "타오르는불꽃",
-      "policy": "무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 메가진화 후에도 유지; 직접 보정은 입력 조건에 따라 적용",
+      "policy": "무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 특성 변경 후에도 유지; 직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
         "moldBreakerIgnored",
         "immunities",
         "attackStatBoosts"
       ],
       "hooks": [
-        "onTryHit",
-        "onEnd"
+        "onTryHit"
       ]
     },
     {
@@ -2584,6 +2583,15 @@
       "mechanicKeys": [],
       "hooks": [
         "onResidual"
+      ]
+    },
+    {
+      "id": "specialorder",
+      "name": "특상",
+      "policy": "메가싸리용 등장 시 특공 +1",
+      "mechanicKeys": [],
+      "hooks": [
+        "onStart"
       ]
     },
     {
