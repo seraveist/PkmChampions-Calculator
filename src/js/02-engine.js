@@ -1,4 +1,4 @@
-import { AbilityById, ItemById, MOD, MOLD_BREAKER_IGNORED_ABILITIES, OF16, OF32, PokemonById, RULES, STAT_LABEL, TYPE_KO, applyBoost, battleAbilityContext, calcStats, chainMods, effectiveAbility, effectiveBattleItem, effectiveItem, effectiveTypes, effectiveWeather, effectiveWeight, resolveMoveEffectiveness, getStabMod, isGrounded, isTeraActive, pokeRound, sideHpPct, sideIsFullHp, toId, typeEff } from './01-core.js';
+import { weatherForHolder, AbilityById, ItemById, MOD, MOLD_BREAKER_IGNORED_ABILITIES, OF16, OF32, PokemonById, RULES, STAT_LABEL, TYPE_KO, applyBoost, battleAbilityContext, calcStats, chainMods, effectiveAbility, effectiveBattleItem, effectiveItem, effectiveTypes, effectiveWeather, effectiveWeight, resolveMoveEffectiveness, getStabMod, isGrounded, isTeraActive, pokeRound, sideHpPct, sideIsFullHp, toId, typeEff } from './01-core.js';
 
 /* ════════════════════════════════════════════════════════════
  * 02-engine.js — 계산 엔진: 가변 BP, calculateDamage, 진입 위험, simulateKO/hkoLabel, 속도
@@ -87,6 +87,7 @@ function fieldRuleApplies(rule, ctx) {
   if (rule.types && !rule.types.includes(ctx.moveType)) return false;
   if (rule.category && rule.category !== ctx.category) return false;
   if (rule.moveFlag && !moveHasRuleFlag(ctx.move, rule.moveFlag)) return false;
+  if (rule.field === 'allySteelySpirit' && ctx.abilityCtx?.gasActive) return false;
   if (rule.attackerGrounded && !isGrounded(ctx.atkSide, ctx.field, ctx.atkAb, ctx.atkItem)) return false;
   if (rule.defenderGrounded && !isGrounded(ctx.defSide, ctx.field, ctx.defAb, ctx.defItem)) return false;
   if (rule.skipWhen && ctx[rule.skipWhen]) return false;
@@ -457,7 +458,7 @@ function computeVariableBp(move, atkSide, defSide, field, atkStats, defStats) {
     }
     case 'weatherBall': {
       // 날씨가 있으면 BP 100 (타입은 calculateDamage 에서 별도 처리)
-      const w = weather;
+      const w = weatherForHolder(weather, atkItem);
       if (w && w !== 'none') return 100;
       return baseBp;
     }
@@ -578,6 +579,14 @@ function makeDamageContext(atkSide, defSide, move, field) {
 
 const FIXED_TYPE_MOVES = new Set(['judgment', 'multiattack', 'naturalgift', 'revelationdance', 'technoblast', 'terrainpulse', 'weatherball']);
 
+function abilityMoveTypeChange(move, moveType, ability) {
+  const change = ability?.typeChange;
+  if (!change || move.manualType || (change.from && change.from !== moveType) || (change.flag && !move.flags?.[change.flag])) return null;
+  if ((change.from || ability.id === 'normalize') && FIXED_TYPE_MOVES.has(move.id)) return null;
+  if (ability.id === 'normalize' && ['hiddenpower','struggle'].includes(move.id)) return null;
+  return change;
+}
+
 function resolveDamagePreludeStage(ctx) {
   const {
     atkSide, defSide, move, field, mods,
@@ -593,7 +602,7 @@ function resolveDamagePreludeStage(ctx) {
 
   // Weather Ball: 날씨에 따라 타입 변경 (BP는 computeVariableBp 에서 처리됨)
   if (!move.manualType && move.typeChangeKind === 'weatherBall') {
-    const wt = weather;
+    const wt = weatherForHolder(weather, atkItem);
     if (wt === 'Sun' || wt === 'Harsh Sunshine') moveType = 'Fire';
     else if (wt === 'Rain' || wt === 'Heavy Rain') moveType = 'Water';
     else if (wt === 'Sand') moveType = 'Rock';
@@ -617,14 +626,11 @@ function resolveDamagePreludeStage(ctx) {
   }
   if (!move.manualType && move.id === 'aurawheel') moveType = (atkSide.hangry ?? (atkP.id === 'morpekohangry')) ? 'Dark' : 'Electric';
   let typeChangeMod = null;
-  const abilityTypeChange = atkAbilityData?.typeChange;
-  if (!move.manualType && abilityTypeChange && !(abilityTypeChange.from && FIXED_TYPE_MOVES.has(move.id))
-      && (!abilityTypeChange.flag || move.flags?.[abilityTypeChange.flag])) {
-    if (!abilityTypeChange.from || moveType === abilityTypeChange.from) {
-      moveType = abilityTypeChange.type;
-      typeChangeMod = abilityTypeChange.mod || null;
-      mods.push(atkAbilityData.koName || atkAbilityData.name);
-    }
+  const abilityTypeChange = abilityMoveTypeChange(move, moveType, atkAbilityData);
+  if (abilityTypeChange) {
+    moveType = abilityTypeChange.type;
+    typeChangeMod = abilityTypeChange.mod || null;
+    mods.push(atkAbilityData.koName || atkAbilityData.name);
   }
 
   // Tera Blast: 테라스탈 시 공격 > 특공이면 물리
@@ -1866,4 +1872,4 @@ function firstMover(movePri, atkSpe, defSpe) {
   return "tie";
 }
 
-export { prepareDamageAttacker, breaksDamageScreens, BERRY_BLOCKING_ABILITIES, MECHANIC_MODS, mechanicMod, formatCalcMultiplier, formatModLabel, displayName, displayType, normalizeParadoxItemState, sideParadoxItemActive, asArray, fieldMechanics, moveHasRuleFlag, fieldRuleApplies, applyFieldRuleMods, firstMatchingFieldRule, conditionListIncludes, pokemonMatchesCondition, statBoostApplies, fractionValue, categoryMatches, statusMatches, sideCurrentHp, sideIsPinch, battleMaxFallenAllies, battleFallenAllies, abilityRuleApplies, applyAbilityRuleMods, damageBlockApplies, normalizedStatus, isBurnStatus, isPoisonStatus, isToxicStatus, attackerBlocksBerries, canRemovePowerItem, fixedDamageAmount, flingItemForMove, specialMoveInputIssue, fixedDamageResult, computeVariableBp, finishDamageStage, makeDamageContext, resolveDamagePreludeStage, calculateBasePowerStage, calculateAttackStage, activeParadoxBoost, highestBattleStat, calculateDefenseStage, calculateBaseDamageStage, calculateFinalDamageStage, resolveMultiHitVariants, sampleMultiHitCounts, calculateDamage, isSpreadDamage, powerMoveField, calculatePowerDamage, koRecoveryOptions, recoverPowerHit, recoverFlungBerry, beatUpParticipants, powerAttackProfile, makePowerAttackModel, resolvePowerMoveUse, simulatePowerKo, attachKoContext, calcHazardDamage, simulateKO, koRollWeights, simulateMoveKoDistribution, simulateOneMoveKoChance, withKoMetric, hkoLabel, effectiveSpeed, firstMover };
+export { abilityMoveTypeChange, prepareDamageAttacker, breaksDamageScreens, BERRY_BLOCKING_ABILITIES, MECHANIC_MODS, mechanicMod, formatCalcMultiplier, formatModLabel, displayName, displayType, normalizeParadoxItemState, sideParadoxItemActive, asArray, fieldMechanics, moveHasRuleFlag, fieldRuleApplies, applyFieldRuleMods, firstMatchingFieldRule, conditionListIncludes, pokemonMatchesCondition, statBoostApplies, fractionValue, categoryMatches, statusMatches, sideCurrentHp, sideIsPinch, battleMaxFallenAllies, battleFallenAllies, abilityRuleApplies, applyAbilityRuleMods, damageBlockApplies, normalizedStatus, isBurnStatus, isPoisonStatus, isToxicStatus, attackerBlocksBerries, canRemovePowerItem, fixedDamageAmount, flingItemForMove, specialMoveInputIssue, fixedDamageResult, computeVariableBp, finishDamageStage, makeDamageContext, resolveDamagePreludeStage, calculateBasePowerStage, calculateAttackStage, activeParadoxBoost, highestBattleStat, calculateDefenseStage, calculateBaseDamageStage, calculateFinalDamageStage, resolveMultiHitVariants, sampleMultiHitCounts, calculateDamage, isSpreadDamage, powerMoveField, calculatePowerDamage, koRecoveryOptions, recoverPowerHit, recoverFlungBerry, beatUpParticipants, powerAttackProfile, makePowerAttackModel, resolvePowerMoveUse, simulatePowerKo, attachKoContext, calcHazardDamage, simulateKO, koRollWeights, simulateMoveKoDistribution, simulateOneMoveKoChance, withKoMetric, hkoLabel, effectiveSpeed, firstMover };

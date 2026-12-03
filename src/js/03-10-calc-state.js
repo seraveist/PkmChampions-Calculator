@@ -68,6 +68,7 @@ function makeFieldState(overrides = {}) {
     defReflect: false,
     defLightScreen: false,
     atkHelpingHand: false,
+    allySteelySpirit: false,
     ruinSword: false,
     ruinTablet: false,
     ruinBeads: false,

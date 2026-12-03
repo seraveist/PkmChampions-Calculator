@@ -315,12 +315,15 @@ function selectedTypes(side) {
   return types.length ? types.slice(0, 2) : (p?.types || []);
 }
 
+function weatherForHolder(weather, item) {
+  return item === 'utilityumbrella' && ['Sun','Rain','Harsh Sunshine','Heavy Rain'].includes(weather) ? 'none' : weather;
+}
+
 function fieldTypes(side, field, ab, otherAb) {
   if (field && ab === 'forecast' && side.pokemonIdx.startsWith('castform')) {
-    const weather = effectiveWeather(field, ab, otherAb);
-    const umbrella = effectiveBattleItem(side, ab) === 'utilityumbrella';
-    if (!umbrella && ['Sun', 'Harsh Sunshine'].includes(weather)) return ['Fire'];
-    if (!umbrella && ['Rain', 'Heavy Rain'].includes(weather)) return ['Water'];
+    const weather = weatherForHolder(effectiveWeather(field, ab, otherAb), effectiveBattleItem(side, ab));
+    if (['Sun', 'Harsh Sunshine'].includes(weather)) return ['Fire'];
+    if (['Rain', 'Heavy Rain'].includes(weather)) return ['Water'];
     return [weather === 'Snow' ? 'Ice' : 'Normal'];
   }
   if (field && ab === 'mimicry') {
@@ -583,4 +586,4 @@ function bind01Core() {
   }
 }
 
-export { proteanCanActivate, compareKoreanNames, resolveMoveEffectiveness, moveHitCountRange, validMoveHitCount, readEmbeddedGameData, GAME_DATA, POKEMON, MOVES, ABILITIES, ITEMS, NATURE_DATA, TYPE_CHART_DATA, RULES, PokemonById, MoveById, AbilityById, ItemById, escapeHTML, renderTrustedHTML, debounce, pokeRound, MOD, chainMods, OF16, OF32, FALLBACK_TYPE_CHART, TYPE_CHART, typeEff, toId, POKEMON_SPRITE_BASE_URL, pokemonSpriteUrlById, pokemonSpriteUrl, pokemonSpriteFallbackUrl, handlePokemonSpriteError, pokemonSpriteSlot, TYPE_KO, BATTLE_TYPES, STATS, STAT_LABEL, RANK_STATS, FALLBACK_NATURES, NATURE_KO, NATURES, NATURE_BY_ID, calcMaxHp, calcStats, applyBoost, isTeraEnabled, isTeraActive, selectedTypes, effectiveTypes, originalTypes, effectiveAbility, effectiveItem, NEUTRALIZING_GAS_EXEMPT_ABILITIES, MOLD_BREAKER_IGNORED_ABILITIES, abilityData, hasNeutralizingGas, suppressAbilityForGas, battleAbilityContext, effectiveBattleItem, effectiveWeather, effectiveWeight, isGrounded, getStabMod, getMoveEffectiveness, pkName, mvName, abName, itName, sideHpPct, sideIsFullHp, bind01CoreBound, bind01Core };
+export { weatherForHolder, proteanCanActivate, compareKoreanNames, resolveMoveEffectiveness, moveHitCountRange, validMoveHitCount, readEmbeddedGameData, GAME_DATA, POKEMON, MOVES, ABILITIES, ITEMS, NATURE_DATA, TYPE_CHART_DATA, RULES, PokemonById, MoveById, AbilityById, ItemById, escapeHTML, renderTrustedHTML, debounce, pokeRound, MOD, chainMods, OF16, OF32, FALLBACK_TYPE_CHART, TYPE_CHART, typeEff, toId, POKEMON_SPRITE_BASE_URL, pokemonSpriteUrlById, pokemonSpriteUrl, pokemonSpriteFallbackUrl, handlePokemonSpriteError, pokemonSpriteSlot, TYPE_KO, BATTLE_TYPES, STATS, STAT_LABEL, RANK_STATS, FALLBACK_NATURES, NATURE_KO, NATURES, NATURE_BY_ID, calcMaxHp, calcStats, applyBoost, isTeraEnabled, isTeraActive, selectedTypes, effectiveTypes, originalTypes, effectiveAbility, effectiveItem, NEUTRALIZING_GAS_EXEMPT_ABILITIES, MOLD_BREAKER_IGNORED_ABILITIES, abilityData, hasNeutralizingGas, suppressAbilityForGas, battleAbilityContext, effectiveBattleItem, effectiveWeather, effectiveWeight, isGrounded, getStabMod, getMoveEffectiveness, pkName, mvName, abName, itName, sideHpPct, sideIsFullHp, bind01CoreBound, bind01Core };

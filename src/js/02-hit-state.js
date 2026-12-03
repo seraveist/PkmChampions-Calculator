@@ -1,5 +1,5 @@
 import { TYPE_KO, AbilityById, ItemById, PokemonById, abName, battleAbilityContext, calcMaxHp, effectiveBattleItem, effectiveWeather, effectiveTypes, proteanCanActivate, isGrounded, itName, mvName, } from './01-core.js';
-import { calculateDamage, damageBlockApplies, breaksDamageScreens, fractionValue, isPoisonStatus, koRecoveryOptions, koRollWeights, makePowerAttackModel, recoverFlungBerry, recoverPowerHit } from './02-engine.js';
+import { abilityMoveTypeChange, calculateDamage, damageBlockApplies, breaksDamageScreens, fractionValue, isPoisonStatus, koRecoveryOptions, koRollWeights, makePowerAttackModel, recoverFlungBerry, recoverPowerHit } from './02-engine.js';
 
 import { sourceMoveFailure, withBattleHp, battleHp, recordHitEvent, applyHitRank, activateTerrainSeed, rememberBerry, prepareDamageSide, berryCures, updateHeldBerry, eligibleContact, suppressedSecondary, targetSecondaryAllowed, applyTargetDrop, applyCertainStatus, transferHitItem } from './02-damage-events.js';
 
@@ -15,11 +15,9 @@ function contactDamagePerHit(move, hit, maxHp, hasDefItem) {
 
 function battleAbilityForStatus(a, d, move) {
   const { atkAb, defAb } = battleAbilityContext(a, d);
-  const change = AbilityById[atkAb]?.typeChange;
   const moveType = move?.type || '';
-  const converts = change && !move?.manualType && (!change.from || change.from === moveType)
-    && (!change.flag || move?.flags?.[change.flag]);
-  return { atkAbility: atkAb, defAbility: defAb, moveType: converts ? change.type : moveType };
+  const change = move && abilityMoveTypeChange(move, moveType, AbilityById[atkAb]);
+  return { atkAbility: atkAb, defAbility: defAb, moveType: change?.type || moveType };
 }
 
 function actualHitOutcomes(a, d, move, field) {

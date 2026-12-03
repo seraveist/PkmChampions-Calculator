@@ -115,6 +115,8 @@ function rcSideConditions(side) {
   return {
     disguiseBroken: !!side.disguiseBroken, forcedGrounded: !!side.forcedGrounded, tailwind: !!side.tailwind,
     flashFireActive: !!side.flashFireActive, timesAttacked: Number(side.timesAttacked) || 0, stockpileCount: Number(side.stockpileCount) || 0,
+    proteanUsed: !!side.proteanUsed, electricCharged: !!side.electricCharged,
+    ...(side.types?.length ? { types: [...side.types] } : {}),
     fickleBeamMode: side.fickleBeamMode || 'auto',
   };
 }

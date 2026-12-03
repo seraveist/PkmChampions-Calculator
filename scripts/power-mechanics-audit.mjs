@@ -5,9 +5,14 @@ import {loadTsModule,applyModOverrides} from './ts-loader.mjs';
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const html=fs.readFileSync(path.join(root,'pokemon-champions-calculator-v3.html'),'utf8');
 const data=kind=>JSON.parse(html.match(new RegExp(`<script id="data-${kind}" type="application/json">([\\s\\S]*?)<\\/script>`))[1]);
-const allyFields={battery:'공격 아군 배터리',powerspot:'공격 아군 파워스폿',friendguard:'수비 아군 프렌드가드'};
-const external={flowergift:'체리꼬 자신 보정; 다른 아군에 주는 보정은 별도 필드 입력 미지원',steelyspirit:'자신 강철 보정; 추가 아군 중첩 미지원',plus:'아군 조건 수동 입력',minus:'아군 조건 수동 입력',rivalry:'성별 조건 수동 입력',stakeout:'교체 조건 수동 입력',slowstart:'활성 기간 수동 입력'};
-const runtimePolicies={damp:'자폭 계열 기술 차단은 카드 안내, 피해 산출 계속',armortail:'선제 기술 차단은 카드 안내, 피해 산출 계속',dazzling:'선제 기술 차단은 카드 안내, 피해 산출 계속',queenlymajesty:'선제 기술 차단은 카드 안내, 피해 산출 계속',cheekpouch:'회복·반감열매 섭취 때 최대 HP 1/3 추가 회복',stamina:'같은 기술의 후속 타격에 방어 상승 반영',weakarmor:'같은 물리 기술의 후속 타격에 방어 하락·스피드 상승 반영',watercompaction:'같은 물 기술의 후속 타격에 방어 상승 반영',mummy:'접촉 후 후속 타격의 공격측 특성 변경',lingeringaroma:'접촉 후 후속 타격의 공격측 특성 변경',wanderingspirit:'접촉 후 후속 타격의 특성 교환',sandspit:'후속 타격에 모래바람 반영',seedsower:'후속 타격에 그래스필드 반영',defiant:'위협 자동 적용에 공격 상승 반응 포함',competitive:'위협 자동 적용에 특공 상승 반응 포함',contrary:'위협·그로우펀치의 자동 랭크 변화 반전',simple:'위협·그로우펀치의 자동 랭크 변화 2배',rattled:'위협 반응 스피드 상승',guarddog:'위협 반응 공격 상승'};
+const allyFields={steelyspirit:'강철정신 보유 아군', commander:'사령탑이 발동한 어써러셔의 5개 랭크 +2', battery:'공격 아군 배터리',powerspot:'공격 아군 파워스폿',friendguard:'수비 아군 프렌드가드'};
+const external={flowergift:'체리꼬 자신 보정; 다른 아군에 주는 보정은 별도 필드 입력 미지원',plus:'아군 조건 수동 입력',minus:'아군 조건 수동 입력',rivalry:'성별 조건 수동 입력',stakeout:'교체 조건 수동 입력',slowstart:'활성 기간 수동 입력'};
+const runtimePolicies={
+  colorchange:'피격 기술이 끝난 뒤 방어 타입 변경', mimicry:'필드에 따른 타입 변경', forecast:'날씨에 따른 캐스퐁 타입 변경',
+  protean:'등장 후 첫 타입 변경과 현재 타입 유지', libero:'등장 후 첫 타입 변경과 현재 타입 유지',
+  electromorphosis:'피격 후 충전, 다음 전기 기술에 소비', windpower:'바람 기술 피격 후 충전',
+  flashfire:'발동한 불꽃 강화는 메가진화 후에도 유지', trace:'자동 등장 시 상대 특성 복사',
+  damp:'자폭 계열 기술 차단은 카드 안내, 피해 산출 계속',armortail:'선제 기술 차단은 카드 안내, 피해 산출 계속',dazzling:'선제 기술 차단은 카드 안내, 피해 산출 계속',queenlymajesty:'선제 기술 차단은 카드 안내, 피해 산출 계속',cheekpouch:'회복·반감열매 섭취 때 최대 HP 1/3 추가 회복',stamina:'같은 기술의 후속 타격에 방어 상승 반영',weakarmor:'같은 물리 기술의 후속 타격에 방어 하락·스피드 상승 반영',watercompaction:'같은 물 기술의 후속 타격에 방어 상승 반영',mummy:'접촉 후 후속 타격의 공격측 특성 변경',lingeringaroma:'접촉 후 후속 타격의 공격측 특성 변경',wanderingspirit:'접촉 후 후속 타격의 특성 교환',sandspit:'후속 타격에 모래바람 반영',seedsower:'후속 타격에 그래스필드 반영',defiant:'위협 자동 적용에 공격 상승 반응 포함',competitive:'위협 자동 적용에 특공 상승 반응 포함',contrary:'위협·그로우펀치의 자동 랭크 변화 반전',simple:'위협·그로우펀치의 자동 랭크 변화 2배',rattled:'위협 반응 스피드 상승',guarddog:'위협 반응 공격 상승'};
 const lines=['# 결정력 계산기 특성·도구 전수 분류','','현재 빌드에 포함된 모든 ID의 규칙과 원본 이벤트를 대조하는 목록이다. 규칙 존재는 모든 기술·환경 조합의 정확성 검증을 뜻하지 않는다. 정책과 검증 한계는 [수정 검토서](damage-purpose-review.md)를 참고한다.','','생성: `node scripts/power-mechanics-audit.mjs`'];
 const rows={};
 for(const [kind,name] of [['abilities','Abilities'],['items','Items']]){

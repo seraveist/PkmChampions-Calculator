@@ -113,7 +113,7 @@ function applyCertainStatus(side, code, field, ability, otherAbility) {
   if (!code || (side.status && side.status !== 'none') || battleHp(side) <= 0 ||
       ['purifyingsalt','comatose'].includes(ability) || (field.terrain === 'Misty' && isGrounded(side,field,ability)) ||
       (ability === 'leafguard' && ['Sun','Harsh Sunshine'].includes(effectiveWeather(field,ability,otherAbility)))) return;
-  const types = effectiveTypes(side);
+  const types = effectiveTypes(side, field, ability, otherAbility);
   if (code === 'brn' && !types.includes('Fire') && !['waterveil','waterbubble','thermalexchange'].includes(ability)) side.status = 'Burn';
   if (code === 'par' && !types.includes('Electric') && ability !== 'limber') side.status = 'Paralysis';
   if (['psn','tox'].includes(code) && (otherAbility === 'corrosion' || !types.some(t=>['Steel','Poison'].includes(t))) &&

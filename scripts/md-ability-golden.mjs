@@ -6,10 +6,10 @@ import { buildGameData } from './build-game-data.mjs';
 const data = buildGameData();
 globalThis.document = { getElementById(id) { return { textContent: JSON.stringify(data[id.slice(5)]) }; } };
 globalThis.window = {};
-const { MoveById } = await import('../src/js/01-core.js');
+const { MoveById, effectiveTypes } = await import('../src/js/01-core.js');
 const { makeSideState, makeFieldState, state, applyPokemonToCalcSide } = await import('../src/js/03-10-calc-state.js');
 const { calculateDamage, powerMoveField } = await import('../src/js/02-engine.js');
-const { advanceDamageMove } = await import('../src/js/02-hit-state.js');
+const { advanceDamageMove, prepareDamageSide } = await import('../src/js/02-hit-state.js');
 const { makeCalcState } = await import('../src/js/03-40-calc-entry-effects.js');
 const { powerUiCalculateSlot } = await import('../src/js/03-32-calc-ui.js');
 
@@ -77,4 +77,45 @@ for (const [name, source, target, id, field, setup, rolls] of fixtures) {
     assert.equal(+(ko.metric.cumulative[turn-1]*100).toFixed(1), pct, name);
   }
 }
+// Original screenshot, with no Special Defense investment on Primarina.
+state.atk = side(fixtures[0][1]);
+state.def = side({ ...fixtures[0][2], evs: { hp: 32 } });
+state.field = makeFieldState();
+state.atk.moves = ['thundercage', 'electroball', 'thunderbolt'];
+for (const [slot, bp, low, high, twoHitChance] of [[0,80,90,108,1],[1,80,90,108,0.890625],[2,90,102,120,1]]) {
+  const { result, ko } = powerUiCalculateSlot(slot);
+  assert.deepEqual([result.bp,result.damages[0],result.damages.at(-1),ko.metric.cumulative[1]],
+    [bp,low,high,twoHitChance], state.atk.moves[slot]);
+  if (slot === 0) assert.match(ko.sub,/조이기/);
+}
+
+const commander = { ...side({p:'dondozo', ab:'unaware'}), commanderActive:true };
+commander.ranks.atk = 5;
+const singles = makeFieldState();
+const doubles = makeFieldState({gameType:'Doubles'});
+const applied = prepareDamageSide(commander,state.def,doubles);
+assert.deepEqual([commander.ranks.atk,applied.ranks.atk,applied.ranks.def], [5,6,2]);
+assert.equal(prepareDamageSide(applied,state.def,doubles).ranks.def,2);
+assert.equal(prepareDamageSide(commander,state.def,singles).ranks.def,0);
+
+const forecast = side({p:'castform',ab:'forecast',item:'utilityumbrella'});
+assert.deepEqual(effectiveTypes(forecast,{weather:'Sun'}), ['Normal']);
+assert.deepEqual(effectiveTypes(forecast,{weather:'Snow'}), ['Ice']);
+assert.equal(calculateDamage(forecast,state.def,MoveById.weatherball,makeFieldState({weather:'Sun'})).bp,50);
+assert.deepEqual(effectiveTypes({...forecast,item:''},{weather:'Rain'},'forecast','cloudnine'),['Normal']);
+
+state.atk = side({p:'gardevoir',ab:'trace'});
+state.def = side({p:'gardevoir',ab:'trace'});
+assert.equal(makeCalcState().atk.ability,'trace');
+state.def = side({p:'weezing',ab:'neutralizinggas'});
+assert.equal(makeCalcState().atk.ability,'trace');
+
+const fresh = side({p:'cinderace',ab:'libero'});
+const unchanged = advanceDamageMove(fresh,state.atk,MoveById.pyroball,singles)[0].a;
+assert.equal(unchanged.proteanUsed,false);
+const spent = advanceDamageMove(unchanged,state.atk,MoveById.agility,singles)[0].a;
+assert.equal(spent.proteanUsed,true);
+assert.deepEqual(spent.types,['Psychic']);
+assert.deepEqual(advanceDamageMove(spent,state.atk,MoveById.pyroball,singles)[0].a.types,['Psychic']);
+
 console.log('M-D ability checks passed (20 matchups, 320 damage rolls).');

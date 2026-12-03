@@ -83,7 +83,7 @@
   "pixilate": { "typeChange": { "from": "Normal", "type": "Fairy", "mod": 4915 } },
   "galvanize": { "typeChange": { "from": "Normal", "type": "Electric", "mod": 4915 } },
   "dragonize": { "typeChange": { "from": "Normal", "type": "Dragon", "mod": 4915 } },
-  "normalize": { "typeChange": { "type": "Normal" }, "bpBoosts": [{ "mod": "x1_2" }] },
+  "normalize": { "typeChange": { "type": "Normal", "mod": 4915 } },
 
   "technician": { "bpBoosts": [{ "maxBp": 60, "mod": "x1_5" }] },
   "toughclaws": { "bpBoosts": [{ "flag": "contact", "mod": "x1_3" }] },

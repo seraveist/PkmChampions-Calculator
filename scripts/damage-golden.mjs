@@ -1599,7 +1599,7 @@ if (api.RULES.teraDisabled !== true) {
 
 assertDeepEqual(
   api.RULES.fieldMechanics?.bpMods?.map(rule => rule.label),
-  ['아군 배터리×1.3', '아군 파워스폿×1.3', '일렉트릭필드×1.3', '그래스필드×1.3', '사이코필드×1.3', '미스트필드 드래곤×0.5', '그래스필드 지진×0.5', '도우미×1.5'],
+  ['아군 강철정신×1.5', '아군 배터리×1.3', '아군 파워스폿×1.3', '일렉트릭필드×1.3', '그래스필드×1.3', '사이코필드×1.3', '미스트필드 드래곤×0.5', '그래스필드 지진×0.5', '도우미×1.5'],
   'field mechanics bp mod data is bundled',
 );
 assertDeepEqual(
