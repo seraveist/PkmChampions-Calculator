@@ -14,7 +14,7 @@ const INTIMIDATE_BLOCKERS = RULES.entryEffectBlockers?.intimidate || [];
 
 // 결정력은 공격측 입력만 사용한다. 상대 기본 타입은 색안경·달인의띠 등의 조건 판정용이다.
 const TARGET_DEPENDENT_POWER_KINDS = new Set([
-  'gyroBall', 'electroBall', 'weightRatio', 'targetWeight', 'targetHp100',
+  'gyroBall', 'electroBall', 'weightRatio', 'targetWeight', 'targetHpScaled',
   'targetStatusDouble', 'targetPoisonDouble', 'knockOff', 'targetWasHitDouble',
   'electricTerrainTargetGroundedDouble', 'requiresTargetItem',
 ]);

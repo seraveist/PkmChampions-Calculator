@@ -52,6 +52,8 @@ function rcDamageCacheKey(a, d, move, field) {
     aNumbers, dNumbers,
     a.hpPct, d.hpPct, a.ability, d.ability, a.item, d.item, a.ranks, d.ranks, a.status, d.status,
     move.variableBpKind === 'lastMoveFailedDouble' && !!a.lastMoveFailed,
+    move.variableBpKind === 'userStatLoweredDouble' && !!a.statsLoweredThisTurn,
+    move.variableBpKind === 'roundFollowup' && !!a.roundFollowup,
     move.variableBpKind === 'userWasHitDouble' && a.wasHit, move.variableBpKind === 'targetWasHitDouble' && d.wasHit,
     move.fixedDamageKind === 'receivedDamage' ? [a.receivedDamage, a.receivedDamageCategory] : null, a.fickleBeamMode, a.stockpileCount,
     a.boosterEnergyState, a.flashFireActive, !!a.proteanUsed, !!a.electricCharged, a.unburdenActive, a.slowStartActive, a.fallenAllies,

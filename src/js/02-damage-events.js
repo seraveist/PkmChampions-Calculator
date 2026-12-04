@@ -1,4 +1,5 @@
-import { AbilityById, ItemById, abName, battleAbilityContext, calcMaxHp, effectiveBattleItem, effectiveTypes, effectiveWeather, isGrounded, itName, sideHpPct } from './01-core.js';
+import { recordHitEvent, applyHitRank } from './02-rank-events.js';
+import { ItemById, battleAbilityContext, calcMaxHp, effectiveBattleItem, effectiveTypes, effectiveWeather, isGrounded, itName, sideHpPct } from './01-core.js';
 import { attackerBlocksBerries, canRemovePowerItem, koRecoveryOptions, recoverPowerHit } from './02-engine.js';
 
 function withBattleHp(side, hp) {
@@ -10,18 +11,6 @@ function withBattleHp(side, hp) {
 function battleHp(side) {
   const fraction = sideHpPct(side);
   return fraction > 0 ? Math.max(1, Math.floor(calcMaxHp(side) * fraction + 1e-9)) : 0;
-}
-
-function recordHitEvent(side, text) {
-  side.stateEvents = [...(side.stateEvents || []), text];
-}
-
-function applyHitRank(side, stat, amount, source, ability = side.ability) {
-  const multiplier = ability === 'contrary' ? -1 : ability === 'simple' ? 2 : 1;
-  const before = side.ranks[stat] || 0;
-  side.ranks[stat] = Math.max(-6, Math.min(6, before + amount * multiplier));
-  const delta = side.ranks[stat] - before;
-  if (delta) recordHitEvent(side, `${source} · ${{atk:'공격',def:'방어',spa:'특공',spd:'특방',spe:'스피드'}[stat]} ${delta > 0 ? '+' : ''}${delta}`);
 }
 
 const seedStats = {
@@ -92,23 +81,6 @@ function eligibleContact(move, hit) {
     !(hit.atkItem === 'punchingglove' && move.flags?.punch);
 }
 
-function suppressedSecondary(move, hit) {
-  return !!(move?.sec && hit.atkAbility === 'sheerforce');
-}
-
-function targetSecondaryAllowed(move, hit) {
-  return !suppressedSecondary(move, hit) && hit.defAbility !== 'shielddust' && hit.defItem !== 'covertcloak';
-}
-
-function applyTargetDrop(side, stat, amount, name, ability, item) {
-  if (amount < 0 && (['clearbody','whitesmoke','fullmetalbody'].includes(ability) || item === 'clearamulet' ||
-      (stat === 'atk' && ability === 'hypercutter') || (stat === 'def' && ability === 'bigpecks'))) return;
-  const previous = side.ranks[stat] || 0;
-  applyHitRank(side,stat,amount,name,ability);
-  if (side.ranks[stat] < previous && ['competitive','defiant'].includes(ability))
-    applyHitRank(side,ability === 'competitive' ? 'spa' : 'atk',2,abName(AbilityById[ability]),ability);
-}
-
 function applyCertainStatus(side, code, field, ability, otherAbility) {
   if (!code || (side.status && side.status !== 'none') || battleHp(side) <= 0 ||
       ['purifyingsalt','comatose'].includes(ability) || (field.terrain === 'Misty' && isGrounded(side,field,ability)) ||
@@ -138,4 +110,4 @@ function transferHitItem(from, to) {
   recordHitEvent(to,itName(ItemById[moved])+' · 획득');
 }
 
-export { sourceMoveFailure, withBattleHp, battleHp, recordHitEvent, applyHitRank, activateTerrainSeed, rememberBerry, prepareDamageSide, berryCures, updateHeldBerry, eligibleContact, suppressedSecondary, targetSecondaryAllowed, applyTargetDrop, applyCertainStatus, transferHitItem };
+export { sourceMoveFailure, withBattleHp, battleHp, activateTerrainSeed, rememberBerry, prepareDamageSide, berryCures, updateHeldBerry, eligibleContact, applyCertainStatus, transferHitItem };

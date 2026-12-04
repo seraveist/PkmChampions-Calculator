@@ -28,6 +28,8 @@ function needsHitState(a, d, move, field, context) {
   return (move.id === 'orderup' && a.commanderActive && field.gameType === 'Doubles') || a.electricCharged || context?.defAbility === 'colorchange' || ability?.damageBlock || ability?.koSurvival || item?.koSurvival || item?.id === 'focusband' || move.selfBoosts || move.targetHitBoosts
     || move.hitStatus || move.bindsTarget || ['syrupbomb','healblock'].includes(move.hitVolatile)
     || (['userWasHitDouble','targetWasHitDouble'].includes(move.variableBpKind) && (a.wasHit || d.wasHit))
+    || (move.variableBpKind === 'userStatLoweredDouble' && a.statsLoweredThisTurn)
+    || (move.variableBpKind === 'roundFollowup' && a.roundFollowup)
     || (move.variableBpKind === 'lastMoveFailedDouble' && a.lastMoveFailed && !move.manualBp)
     || move.flags?.charge || move.flags?.recharge || ['futuresight','doomdesire','icespinner'].includes(move.id) || move.recoil || move.drain || move.selfdestruct || repeatLimit(move) || move.ohko
     || ['steelbeam','chloroblast','saltcure','psychicnoise','electroshot','meteorbeam','aurawheel'].includes(move.id)

@@ -25,6 +25,8 @@ function makeSideState(defaultIdx = '') {
     fullHP: true,
     lastMoveFailed: false,
     wasHit: false,
+    statsLoweredThisTurn: false,
+    roundFollowup: false,
     moveOrder: 'auto',
     beatUpParty: [],
     moveHitCounts: [null, null, null, null],
@@ -443,6 +445,8 @@ function applyPokemonToCalcSide(sideKey, pokemonId, options = {}) {
 
   const evolving = changed && pokemon.mega && toId(pokemon.base) === side.pokemonIdx;
   if (changed && !evolving) {
+    side.statsLoweredThisTurn = false;
+    side.roundFollowup = false;
     side.flashFireActive = false;
     side.electricCharged = false;
     side.proteanUsed = false;
@@ -681,6 +685,8 @@ function resetSideManualValues(sideKey) {
   side.ranks = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
   side.lastMoveFailed = false;
   side.wasHit = false;
+  side.statsLoweredThisTurn = false;
+  side.roundFollowup = false;
   side.moveOrder = 'auto';
   side.beatUpParty = [];
   side.fallenAllies = 0;

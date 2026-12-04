@@ -49,6 +49,7 @@ function loadCalcApi() {
     readFileSync(path.join(ROOT, 'src', 'js', '01-10-rotom-ui.js'), 'utf8'),
     readFileSync(path.join(ROOT, 'src', 'js', '02-engine.js'), 'utf8'),
     readFileSync(path.join(ROOT, 'src', 'js', '02-damage-events.js'), 'utf8'),
+    readFileSync(path.join(ROOT, 'src', 'js', '02-rank-events.js'), 'utf8'),
     `
       globalThis.__calcApi = {
         PokemonById, MoveById, AbilityById, ItemById, RULES,

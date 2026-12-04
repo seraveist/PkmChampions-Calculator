@@ -36,6 +36,8 @@ function powerUiMoveSettingsMarkup(slot) {
   if (m.variableBpKind === 'fickleBeam') html += select('fickleBeamMode','강화',[['auto','확률 반영'],['normal','일반'],['boosted','강화']],s.fickleBeamMode);
   if (m.variableBpKind === 'fallenAllies' || AbilityById[s.ability]?.supremeOverlord) html += number('fallenAllies','쓰러진 아군',s.fallenAllies,0,battleMaxFallenAllies(state.field));
   if (['userMovesFirstDouble','userMovesSecondDouble'].includes(m.variableBpKind) || AbilityById[s.ability]?.bpBoosts?.some(rule => rule.movesSecond)) html += select('moveOrder','행동 순서',[['auto','자동'],['first','선공'],['second','후공']],s.moveOrder);
+  if (m.variableBpKind === 'userStatLoweredDouble') html += flag('statsLoweredThisTurn','이번 턴에 내 능력 랭크가 내려감');
+  if (m.variableBpKind === 'roundFollowup') html += flag('roundFollowup','이번 턴 다른 포켓몬의 돌림노래에 이어 사용');
   if (m.variableBpKind === 'userWasHitDouble') html += flag('wasHit','이번 턴 먼저 피해를 받음');
   if (m.variableBpKind === 'targetWasHitDouble') html += flag('wasHit','상대가 이미 피해를 받음','def-condition',state.def.wasHit);
   if (m.variableBpKind === 'lastMoveFailedDouble') html += flag('lastMoveFailed','직전 기술 실패');

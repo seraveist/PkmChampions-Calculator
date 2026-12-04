@@ -27,6 +27,37 @@ export async function readDamageUiFlow() {
     query('#calc-move-settings '+selector).click();
     query('#calc-move-settings').close();
   };
+  select('def','pokemonIdx','잠만보','snorlax');
+  select('atk','pokemonIdx','레지드래고','regidrago');
+  editEv('atk','hp',1);
+  select('atk','moves.0','드래곤에너지','dragonenergy');
+  change(query('[data-calc-hp="atk"]'),50);
+  result.halfEnergy = card();
+  change(query('[data-calc-hp="atk"]'),100);
+  editEv('atk','hp',0);
+  select('atk','pokemonIdx','레지기가스','regigigas');
+  select('atk','moves.0','묵사발','crushgrip');
+  editEv('def','hp',1);
+  change(query('[data-calc-hp="def"]'),50);
+  result.halfGrip = card();
+  change(query('[data-calc-hp="def"]'),100);
+  editEv('def','hp',0);
+  select('atk','pokemonIdx','마기라스','tyranitar');
+  select('atk','moves.0','분풀이','lashout');
+  change(query('[data-calc-side="atk"] [data-calc-rank="atk"]'),-1);
+  toggleMoveSetting('[data-condition="statsLoweredThisTurn"]');
+  result.boostedLash = card();
+  toggleMoveSetting('[data-condition="statsLoweredThisTurn"]');
+  result.ordinaryLash = card();
+  change(query('[data-calc-side="atk"] [data-calc-rank="atk"]'),0);
+  select('atk','pokemonIdx','누리레느','primarina');
+  select('atk','moves.0','돌림노래','round');
+  change(query('#gameType'),'Doubles');
+  toggleMoveSetting('[data-condition="roundFollowup"]');
+  result.followupRound = card();
+  toggleMoveSetting('[data-condition="roundFollowup"]');
+  result.firstRound = card();
+  change(query('#gameType'),'Singles');
   select('atk','pokemonIdx','거대코뿌리','rhyperior');
   select('def','pokemonIdx','잠만보','snorlax');
   select('atk','moves.0','분함의발구르기','stompingtantrum');
@@ -123,6 +154,12 @@ export async function readDamageUiFlow() {
 }
 
 export function checkDamageUiFlow(r) {
+  assert.equal(r.halfEnergy.hp, '58–70 HP');
+  assert.equal(r.halfGrip.hp, '36–43 HP');
+  assert.equal(r.boostedLash.hp, '102–121 HP');
+  assert.equal(r.ordinaryLash.hp, '51–61 HP');
+  assert.equal(r.followupRound.hp, '51–61 HP');
+  assert.equal(r.firstRound.hp, '26–31 HP');
   assert.equal(r.afterFailure.hp,'126–148 HP');
   assert.equal(r.afterFailure.ko,'확정 3타');
   assert.equal(r.ordinaryUse.hp,'63–75 HP');

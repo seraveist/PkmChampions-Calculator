@@ -20,7 +20,7 @@ function rcNextObservedState(side, role) {
   const controls = role === 'my' ? rcNextMyRanks() : rcNextOpponentRanks();
   const ranks = { ...side.ranks };
   for (const stat of ['atk','def','spa','spd','spe']) ranks[stat] = Math.max(-6, Math.min(6, (ranks[stat] || 0) + (controls[stat] || 0) - (initial?.[stat] || 0)));
-  return { ...side, ranks, wasHit: false, receivedDamage: null, fickleBeamMode: 'auto' };
+  return { ...side, ranks, wasHit: false, statsLoweredThisTurn: false, roundFollowup: false, receivedDamage: null, fickleBeamMode: 'auto' };
 }
 
 function rcMemberList(c) { return c.members || [c]; }
