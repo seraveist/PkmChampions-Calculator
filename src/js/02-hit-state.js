@@ -1,7 +1,8 @@
 import { TYPE_KO, AbilityById, ItemById, PokemonById, abName, battleAbilityContext, calcMaxHp, effectiveBattleItem, effectiveWeather, effectiveTypes, proteanCanActivate, isGrounded, itName, mvName, } from './01-core.js';
 import { abilityMoveTypeChange, calculateDamage, damageBlockApplies, breaksDamageScreens, fractionValue, isPoisonStatus, koRecoveryOptions, koRollWeights, makePowerAttackModel, recoverFlungBerry, recoverPowerHit } from './02-engine.js';
 
-import { sourceMoveFailure, withBattleHp, battleHp, recordHitEvent, applyHitRank, activateTerrainSeed, rememberBerry, prepareDamageSide, berryCures, updateHeldBerry, eligibleContact, suppressedSecondary, targetSecondaryAllowed, applyTargetDrop, applyCertainStatus, transferHitItem } from './02-damage-events.js';
+import { sourceMoveFailure, withBattleHp, battleHp, activateTerrainSeed, rememberBerry, prepareDamageSide, berryCures, updateHeldBerry, eligibleContact, applyCertainStatus, transferHitItem } from './02-damage-events.js';
+import { recordHitEvent, applyHitRank, suppressedSecondary, targetSecondaryAllowed, applyTargetDrop, restoreWhiteHerb, applyGuaranteedTargetDrops } from './02-rank-events.js';
 
 function contactDamagePerHit(move, hit, maxHp, hasDefItem) {
   const { atkAbility, defAbility, atkItem, defItem } = hit.koContext;
@@ -146,6 +147,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
       attacker.proteanUsed = true;
       recordHitEvent(attacker, abName(AbilityById[hit.atkAbility]) + ' · ' + TYPE_KO[hit.moveType]);
     }
+    if (move?.id === 'round') defender.roundFollowup = true;
     if (move?.id === 'charge') attacker.electricCharged = true;
     else if (hit.moveType === 'Electric') attacker.electricCharged = false;
     if (a.pokemonIdx === 'aegislash' && a.ability === 'stancechange' && move?.cat !== 'Status') attacker.pokemonIdx = 'aegislashblade';
@@ -196,10 +198,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
       if (['smackdown','thousandarrows'].includes(move?.id)) defender.forcedGrounded = true;
     }
     const secondaryAllowed = targetSecondaryAllowed(move,hit);
-    if (hit.hits > 0 && secondaryAllowed && move?.targetHitBoosts &&
-        !['clearbody','whitesmoke','fullmetalbody'].includes(hit.defAbility) && hit.defItem !== 'clearamulet') {
-      for (const [stat, amount] of Object.entries(move.targetHitBoosts)) applyTargetDrop(defender, stat, amount, mvName(move),hit.defAbility,hit.defItem);
-    }
+    applyGuaranteedTargetDrops(defender, move, hit, hit.hits);
     if (hit.hits && secondaryAllowed) {
       applyCertainStatus(defender,move.hitStatus,nextField,hit.defAbility,hit.atkAbility);
       if (move.hitVolatile === 'healblock' && !defender.healBlock && hit.defAbility !== 'aromaveil') defender.healBlock = 2;
@@ -228,10 +227,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
       }
     }
     for (const side of [attacker, defender]) {
-      if (effectiveBattleItem(side) === 'whiteherb' && Object.values(side.ranks).some(value => value < 0)) {
-        for (const stat of Object.keys(side.ranks)) side.ranks[stat] = Math.max(0, side.ranks[stat]);
-        side.item = '';
-      }
+      restoreWhiteHerb(side, effectiveBattleItem(side));
     }
     if (hit.damage > 0 && move?.id === 'saltcure') defender.saltCure = true;
 
@@ -329,6 +325,9 @@ function finishDamageTurn(side, opposingSide, field) {
   if (ability === 'hungerswitch') side.hangry = !(side.hangry ?? (side.pokemonIdx === 'morpekohangry'));
   if (hp !== battleHp(side)) recordHitEvent(side, `턴 종료 HP ${hp > battleHp(side) ? '+' : ''}${hp - battleHp(side)}`);
   if (hp > 0 && ability === 'speedboost') applyHitRank(side, 'spe', 1, '가속');
+  // These flags expire after all residual effects and before the next action turn.
+  side.statsLoweredThisTurn = false;
+  side.roundFollowup = false;
   return withBattleHp(side, hp);
 }
 
@@ -337,7 +336,7 @@ function finishDamageTurn(side, opposingSide, field) {
 function hitStateKey(side) {
   return [battleHp(side), side.pokemonIdx, side.ability, side.item, side.status, side.types, side.ranks,
     !!side.bondTriggered, !!side.commanderActive, side.commanderForm || '', !!side.proteanUsed, !!side.electricCharged, !!side.disguiseBroken, !!side.flashFireActive, side.hangry, !!side.unburdenActive, !!side.saltCure, side.healBlock || 0,
-    !!side.forcedGrounded, !!side.wasHit, side.timesAttacked || 0, side.toxicTurns || 0,
+    !!side.forcedGrounded, !!side.wasHit, !!side.statsLoweredThisTurn, !!side.roundFollowup, side.timesAttacked || 0, side.toxicTurns || 0,
     side.boundTurns || 0,side.boundTurns ? side.boundDivisor : 0,side.syrupTurns || 0,side.cudTurns || 0,side.cudBerry || '',side.soundBlockTurns || 0,!!side.flinched,!!side.ateBerry,
     side.stockpileCount || 0, !!side.lastMoveFailed, !!side.glaiveRushExposed, side.metronomeUses || 0];
 }

@@ -1,4 +1,5 @@
 import { weatherForHolder, AbilityById, ItemById, MOD, MOLD_BREAKER_IGNORED_ABILITIES, OF16, OF32, PokemonById, RULES, STAT_LABEL, TYPE_KO, applyBoost, battleAbilityContext, calcStats, chainMods, effectiveAbility, effectiveBattleItem, effectiveItem, effectiveTypes, effectiveWeather, effectiveWeight, resolveMoveEffectiveness, getStabMod, isGrounded, isTeraActive, pokeRound, sideHpPct, sideIsFullHp, toId, typeEff } from './01-core.js';
+import { applyGuaranteedTargetDrops } from './02-rank-events.js';
 
 /* ════════════════════════════════════════════════════════════
  * 02-engine.js — 계산 엔진: 가변 BP, calculateDamage, 진입 위험, simulateKO/hkoLabel, 속도
@@ -379,9 +380,8 @@ function computeVariableBp(move, atkSide, defSide, field, atkStats, defStats) {
       return 20;
     }
     case 'userHp150': {
-      // 150 × HP / maxHP. 기본 가정: 풀피
-      const hp = sideCurrentHp(atkStats.hp, atkSide) / atkStats.hp;
-      return Math.max(1, Math.floor(150 * hp));
+      const hp = sideCurrentHp(atkStats.hp, atkSide);
+      return Math.max(1, Math.floor(baseBp * hp / atkStats.hp));
     }
     case 'lowHpFlail': {
       // 48분의 X 단위 비례
@@ -394,9 +394,10 @@ function computeVariableBp(move, atkSide, defSide, field, atkStats, defStats) {
       if (p < 33) return 40;
       return 20;
     }
-    case 'targetHp100': {
+    case 'targetHpScaled': {
       const hp = sideCurrentHp(defStats.hp, defSide);
-      return Math.floor(Math.floor((10000 * Math.floor(hp * 4096 / defStats.hp) + 2047) / 4096) / 100) || 1;
+      const fraction = Math.floor(hp * 4096 / defStats.hp);
+      return Math.max(1, Math.floor((move.fullHpPower * 100 * fraction + 2047) / (4096 * 100)));
     }
     case 'targetStatusDouble': {
       // 대상이 상태이상이면 ×2
@@ -426,6 +427,8 @@ function computeVariableBp(move, atkSide, defSide, field, atkStats, defStats) {
       // 사용자가 나중에 행동하면 ×2
       return field.atkMovesSecond ? baseBp * 2 : baseBp;
     }
+    case 'roundFollowup':
+      return atkSide.roundFollowup ? baseBp * 2 : baseBp;
     case 'userWasHitDouble':
       return atkSide.wasHit ? baseBp * 2 : baseBp;
     case 'targetWasHitDouble':
@@ -736,6 +739,10 @@ function calculateBasePowerStage(ctx) {
   if (bp === 0) return finishDamageStage(null);
 
   const bpMods = [];
+  if (!move.manualBp && move.variableBpKind === 'userStatLoweredDouble' && atkSide.statsLoweredThisTurn) {
+    bpMods.push(8192);
+    mods.push('이번 턴 능력 하락×2');
+  }
   if (atkSide.electricCharged && moveType === 'Electric') {
     bpMods.push(8192);
     mods.push('충전×2');
@@ -1438,7 +1445,7 @@ function makePowerAttackModel(attacker, defender, move, field, firstResult) {
   if (consumesAttackItem) hitChanges.push('노말주얼 첫 기술에만 적용 · 이후 소비 상태');
   if (hasMultipleHits && ['stamina', 'weakarmor', 'watercompaction'].includes(context.defAbility)) hitChanges.push(`${displayName(AbilityById[context.defAbility])} 타격별 반영`);
   if (hasMultipleHits && move.id === 'poweruppunch') hitChanges.push('그로우펀치 타격별 공격 상승');
-  const needsExactHp = move.variableBpKind === 'targetHp100' || ['targetHalfHp', 'targetMinusSourceHp'].includes(move.fixedDamageKind);
+  const needsExactHp = move.variableBpKind === 'targetHpScaled' || ['targetHalfHp', 'targetMinusSourceHp'].includes(move.fixedDamageKind);
   const model = {
     kind: isBeatUp ? 'beatUp' : parent ? 'parentalBond' : move.mh ? 'multiHit' : 'singleHit',
     variants, maxHp, hitChanges, consumesAttackItem,
@@ -1477,6 +1484,7 @@ function makePowerAttackModel(attacker, defender, move, field, firstResult) {
           if (['mummy', 'lingeringaroma'].includes(defensive) && !ability?.noOverwrite) atk.ability = defensive;
           if (defensive === 'wanderingspirit' && !ability?.noAbilitySwap) { atk.ability = defensive; def.ability = context.atkAbility; }
         }
+        applyGuaranteedTargetDrops(def, move, context, index);
         if (defensive === 'seedsower') hitField.terrain = 'Grassy';
         if (defensive === 'sandspit') hitField.weather = 'Sand';
       }

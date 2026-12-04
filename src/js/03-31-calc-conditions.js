@@ -28,7 +28,12 @@ function renderCalcMoveConditions(sideKey, side) {
   if (moves.some(m => ['userMovesFirstDouble', 'userMovesSecondDouble'].includes(m.variableBpKind)) || AbilityById[side.ability]?.bpBoosts?.some(rule => rule.movesSecond)) {
     controls.push(select('행동 순서 (자동: 같은 우선도 가정)', 'data-action="conditionMode" data-field="moveOrder"', [['auto', '스피드·트릭룸으로 판단'], ['first', '선공'], ['second', '후공']], side.moveOrder || 'auto'));
   }
-  for (const [kind, field, label] of [['userWasHitDouble', 'wasHit', '이번 턴 먼저 피해를 받음'], ['lastMoveFailedDouble', 'lastMoveFailed', '직전 기술 실패']]) {
+  for (const [kind, field, label] of [
+    ['userWasHitDouble', 'wasHit', '이번 턴 먼저 피해를 받음'],
+    ['lastMoveFailedDouble', 'lastMoveFailed', '직전 기술 실패'],
+    ['userStatLoweredDouble', 'statsLoweredThisTurn', '이번 턴에 내 능력 랭크가 내려감'],
+    ['roundFollowup', 'roundFollowup', '이번 턴 다른 포켓몬의 돌림노래에 이어 사용'],
+  ]) {
     if (moves.some(m => m.variableBpKind === kind)) controls.push(`<label class="checkbox-label ui-check"><input type="checkbox" data-action="conditionFlag" data-side="${sideKey}" data-field="${field}" ${side[field] ? 'checked' : ''}>${label}</label>`);
   }
   const opponent = state[sideKey === 'atk' ? 'def' : 'atk'];

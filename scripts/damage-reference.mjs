@@ -403,6 +403,29 @@ if (flag >= 0) {
       battle.destroy();
     }
   }
+  // White Herb's update follows the whole Parental Bond move in Champions.
+  for (const item of ['', 'whiteherb', 'clearamulet']) {
+    const attacker = api.makeSideState('kangaskhanmega');
+    attacker.item = 'kangaskhanite';
+    const defender = api.makeSideState('regieleki');
+    defender.item = item;
+    defender.evs.hp = 32;
+    const battle = new Battle({formatid:'gen9championsbssregmd',seed:[1,2,3,4]});
+    try {
+      battle.setPlayer('p1',{name:'Attacker',team:[set(attacker,'rocktomb')]});
+      battle.setPlayer('p2',{name:'Defender',team:[set(defender,'agility')]});
+      if (battle.requestState === 'teampreview') battle.makeChoices('team 1','team 1');
+      const user = battle.p1.active[0], target = battle.p2.active[0];
+      battle.actions.runMegaEvo(user);
+      const move = battle.dex.getActiveMove('rocktomb');
+      move.accuracy = true;
+      move.willCrit = false;
+      battle.actions.runMove(move,user,1);
+      const paths = api.advanceDamageMove(attacker,defender,api.MoveById.rocktomb,field());
+      assert.ok(paths.length && paths.every(({d}) => d.ranks.spe === target.boosts.spe &&
+        d.item === target.item && d.statsLoweredThisTurn === target.statsLoweredThisTurn), 'Parental Bond / '+item);
+    } finally { battle.destroy(); }
+  }
   checkDamageMatrix(api, Battle);
   checkStateReference(api, Battle);
   console.log(

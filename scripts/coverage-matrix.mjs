@@ -71,6 +71,7 @@ const codeFiles = [
   'src/js/01-core.js',
   'src/js/02-engine.js',
   'src/js/02-damage-events.js',
+  'src/js/02-rank-events.js',
   'src/js/02-hit-state.js',
   'src/js/02-repeat-damage.js',
 ].map(file => readFileSync(path.join(ROOT, file), 'utf8')).join('\n') + '\n' + readCalcUiSource(ROOT);

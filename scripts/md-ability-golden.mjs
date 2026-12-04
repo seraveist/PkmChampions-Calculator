@@ -8,8 +8,8 @@ globalThis.document = { getElementById(id) { return { textContent: JSON.stringif
 globalThis.window = {};
 const { MoveById, effectiveTypes } = await import('../src/js/01-core.js');
 const { makeSideState, makeFieldState, state, applyPokemonToCalcSide } = await import('../src/js/03-10-calc-state.js');
-const { calculateDamage, powerMoveField } = await import('../src/js/02-engine.js');
-const { advanceDamageMove, prepareDamageSide } = await import('../src/js/02-hit-state.js');
+const { calculateDamage, effectiveSpeed, powerMoveField } = await import('../src/js/02-engine.js');
+const { advanceDamageMove, finishDamageTurn, prepareDamageSide, withBattleHp } = await import('../src/js/02-hit-state.js');
 const { makeCalcState } = await import('../src/js/03-40-calc-entry-effects.js');
 const { powerUiCalculateSlot } = await import('../src/js/03-32-calc-ui.js');
 
@@ -162,3 +162,64 @@ assert.deepEqual(calculateDamage(changed,target,MoveById.flamethrower,singles).d
   calculateDamage(charged,target,MoveById.flamethrower,singles).damages);
 assert.ok(advanceDamageMove(target,changed,MoveById.flamethrower,singles)[0].damage > 0);
 console.log('M-D ability checks passed (20 reference matchups, 320 rolls and weekly sync regressions).');
+
+// Level 50, Hardy, uninvested unless specified. These ranges use the pinned M-D simulator.
+function moveCard(attacker, defender, move, field = singles) {
+  state.atk = { ...attacker, moves: [move] };
+  state.def = defender;
+  state.field = field;
+  return powerUiCalculateSlot(0);
+}
+function checkCard(card, bp, low, high) {
+  assert.deepEqual([card.result.bp, card.result.damages[0], card.result.damages.at(-1)], [bp, low, high]);
+}
+const snorlax = side({p:'snorlax', ab:'immunity'});
+const regidrago = side({p:'regidrago', ab:'dragonsmaw', evs:{hp:1}});
+checkCard(moveCard(regidrago,snorlax,'dragonenergy'),150,118,139);
+const halfEnergy = moveCard(withBattleHp(regidrago,138),snorlax,'dragonenergy');
+checkCard(halfEnergy,75,58,70);
+assert.equal(halfEnergy.ko.metric.cumulative[1],0);
+assert.equal(moveCard(withBattleHp(regidrago,1),snorlax,'dragonenergy').result.bp,1);
+
+const regigigas = side({p:'regigigas', ab:'slowstart'});
+const snorlax236 = side({p:'snorlax', ab:'immunity', evs:{hp:1}});
+checkCard(moveCard(regigigas,snorlax236,'crushgrip'),120,72,85);
+checkCard(moveCard(regigigas,withBattleHp(snorlax236,118),'crushgrip'),60,36,43);
+assert.equal(moveCard(regigigas,withBattleHp(snorlax236,1),'crushgrip').result.bp,1);
+const repeatedGrip = moveCard({...regigigas,slowStartActive:false},snorlax236,'crushgrip');
+checkCard(repeatedGrip,120,144,169);
+assert.equal(repeatedGrip.ko.metric.cumulative[1],0);
+assert.equal(repeatedGrip.movePower.eff,'—');
+
+const tyranitar = side({p:'tyranitar', ab:'unnerve'});
+tyranitar.ranks.atk = -1;
+const intimidated = {...tyranitar,statsLoweredThisTurn:true};
+const lash = moveCard(intimidated,snorlax,'lashout',doubles);
+checkCard(lash,150,102,121);
+assert.equal(lash.ko.metric.cumulative[1],0);
+checkCard(moveCard(finishDamageTurn(intimidated,snorlax,doubles),snorlax,'lashout',doubles),75,51,61);
+
+const primarina = side({p:'primarina', ab:'torrent'});
+checkCard(moveCard(primarina,snorlax,'round',doubles),60,26,31);
+const chorus = moveCard({...primarina,roundFollowup:true},snorlax,'round',doubles);
+checkCard(chorus,120,51,61);
+assert.equal(chorus.ko.metric.cumulative[3],0);
+const firstSinger = advanceDamageMove(snorlax,primarina,MoveById.round,doubles)[0];
+assert.ok(firstSinger.d.roundFollowup);
+assert.equal(finishDamageTurn(firstSinger.d,firstSinger.a,doubles).roundFollowup,false);
+
+const kangaskhan = side({p:'kangaskhanmega', ab:'parentalbond', item:'kangaskhanite'});
+const regieleki = side({p:'regieleki', ab:'transistor', evs:{hp:32}});
+assert.equal(effectiveSpeed(kangaskhan,singles,regieleki),120);
+for (const [item, rank, speed] of [['',-2,110],['whiteherb',0,220],['clearamulet',0,220]]) {
+  const hits = advanceDamageMove(kangaskhan,{...regieleki,item},MoveById.rocktomb,singles);
+  assert.ok(hits.length);
+  for (const hit of hits) {
+    assert.equal(hit.d.ranks.spe,rank,item);
+    assert.equal(effectiveSpeed(hit.d,singles,hit.a),speed,item);
+    assert.equal(hit.d.statsLoweredThisTurn,item !== 'clearamulet',item);
+    assert.equal(hit.d.item,item === 'whiteherb' ? '' : item);
+  }
+}
+assert.ok(advanceDamageMove(kangaskhan,regieleki,MoveById.crunch,singles).every(hit=>hit.d.ranks.def === 0));
+console.log('M-D move checks passed (HP scaling, same-turn conditions, KO and per-hit rank changes).');
