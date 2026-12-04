@@ -42,7 +42,6 @@ function applyGuaranteedTargetDrops(side, move, hit, count) {
     for (const [stat, amount] of Object.entries(move.targetHitBoosts)) {
       applyTargetDrop(side, stat, amount, mvName(move), hit.defAbility, hit.defItem);
     }
-    restoreWhiteHerb(side, hit.defItem);
   }
 }
 

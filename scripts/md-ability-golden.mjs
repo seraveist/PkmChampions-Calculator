@@ -211,13 +211,14 @@ assert.equal(finishDamageTurn(firstSinger.d,firstSinger.a,doubles).roundFollowup
 const kangaskhan = side({p:'kangaskhanmega', ab:'parentalbond', item:'kangaskhanite'});
 const regieleki = side({p:'regieleki', ab:'transistor', evs:{hp:32}});
 assert.equal(effectiveSpeed(kangaskhan,singles,regieleki),120);
-for (const [item, rank, speed] of [['',-2,110],['whiteherb',-1,146],['clearamulet',0,220]]) {
+for (const [item, rank, speed] of [['',-2,110],['whiteherb',0,220],['clearamulet',0,220]]) {
   const hits = advanceDamageMove(kangaskhan,{...regieleki,item},MoveById.rocktomb,singles);
   assert.ok(hits.length);
   for (const hit of hits) {
     assert.equal(hit.d.ranks.spe,rank,item);
     assert.equal(effectiveSpeed(hit.d,singles,hit.a),speed,item);
-    assert.equal(hit.d.statsLoweredThisTurn,rank < 0,item);
+    assert.equal(hit.d.statsLoweredThisTurn,item !== 'clearamulet',item);
+    assert.equal(hit.d.item,item === 'whiteherb' ? '' : item);
   }
 }
 assert.ok(advanceDamageMove(kangaskhan,regieleki,MoveById.crunch,singles).every(hit=>hit.d.ranks.def === 0));
