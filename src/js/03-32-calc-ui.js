@@ -1,7 +1,7 @@
 import { repeatDamageKo } from './02-repeat-damage.js';
 import { RotomUI } from './01-10-rotom-ui.js';
 import { AbilityById, ItemById, MoveById, PokemonById, abName, escapeHTML, getStabMod, mvName } from './01-core.js';
-import { calculatePowerDamage, displayName, formatCalcMultiplier, hkoLabel, powerMoveField } from './02-engine.js';
+import { calculateDamage, calculatePowerDamage, displayName, formatCalcMultiplier, hkoLabel, powerMoveField } from './02-engine.js';
 import { calcMoveConditionIssue, calcMoveWithConditions, isFixedPowerMove, state } from './03-10-calc-state.js';
 import { renderToolTypePills } from './03-11-calc-shared-render.js';
 import { estimateMovePower } from './03-20-calc-combobox.js';
@@ -120,7 +120,11 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
       addNote(calculated.branchNote || '동속 · 기술 설정에서 행동 순서 선택');
     }
     if (ko?.sub) for (const note of ko.sub.split(' · ')) addNote(note);
-    if (ko?.label === '무효' && max > 0) {
+    // Observe the immediate hit independently of residual damage and repeat-KO outcomes.
+    const blocked = max > 0 && result.immunityNotes?.length && calculateDamage(calc.atk, calc.def, move, {
+      ...powerMoveField(calc.atk, calc.def, move, calc.field), damagePurpose: 'observed', resolveHitState: true, singleHitCalculation: true,
+    })?.effectiveness === 0;
+    if (blocked || (max > 0 && ko?.label === '무효')) {
       damage = '<strong class="damage-text">실제 피해 0 HP</strong><small class="damage-basis">차단 전 일반 피해 ' + min + '–' + max + ' HP</small>';
     }
   } else if (issue) addNote(issue);

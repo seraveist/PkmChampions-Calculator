@@ -386,7 +386,11 @@ async function main() {
     check(await client.evaluate("document.getElementById('partyPresetTextDialog').open && document.getElementById('partyPresetTextArea').value.includes('Garchomp')"),'Showdown export retains the stored build');
     await checkAxe(client,'party text dialog');
     await captureScreenshot(client,'party-remodel-text-320');
-    await client.evaluate("closePartyPresetTextDialog();closePartyPresetModal();openPartyPresetPicker('calc:atk')");
+    await client.evaluate("closePartyPresetTextDialog();document.querySelector('.party-preset-clear:not(:disabled)').click()");
+    await waitFor(()=>client.evaluate("!!document.querySelector('[data-undo-cleared-slot]')"));
+    await client.evaluate("document.querySelector('[data-undo-cleared-slot]').click()");
+    check(await client.evaluate("partyPresetData.parties[0].members[0].pokemon==='garchomp' && partyPresetData.parties[0].members[0].evs.hp===32"), 'undo restores the cleared party member and its build');
+    await client.evaluate("closePartyPresetModal();openPartyPresetPicker('calc:atk')");
     await checkAxe(client,'party member load dialog');
     await captureScreenshot(client,'party-remodel-load-320');
     await client.evaluate("document.querySelector('[data-party-picker-slot]').click()");

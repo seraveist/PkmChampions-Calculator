@@ -79,6 +79,7 @@ function loadReverseApi() {
 
   const source = [
     readFileSync(path.join(ROOT, 'src', 'js', '01-core.js'), 'utf8'),
+    readFileSync(path.join(ROOT, 'src', 'js', '01-05-roster.js'), 'utf8'),
     readFileSync(path.join(ROOT, 'src', 'js', '01-10-rotom-ui.js'), 'utf8'),
     readFileSync(path.join(ROOT, 'src', 'js', '01-20-html-structure.js'), 'utf8'),
     readJsGroup(ROOT, '02-'),

@@ -1,7 +1,7 @@
 import { pokemonLearnsMove } from './01-05-roster.js';
 import { setCalcMoveSlot } from './03-09-move-slots.js';
 import { RotomUI, uiStatTable } from './01-10-rotom-ui.js';
-import { ItemById, MoveById, NATURE_BY_ID, PokemonById, itName, pkName, renderTrustedHTML } from './01-core.js';
+import { ItemById, NATURE_BY_ID, PokemonById, itName, pkName, renderTrustedHTML } from './01-core.js';
 import { CALC_STATUS_OPTIONS, applyPokemonToCalcSide, calcAbilityDisplayLabel, calcNatureLabel, hpPercentInputValue, setSideDamageBlockActive, state } from './03-10-calc-state.js';
 import { renderToolPokemonSelectSubframe } from './03-11-calc-shared-render.js';
 import { wireCalcCombobox } from './03-22-calc-combobox-events.js';

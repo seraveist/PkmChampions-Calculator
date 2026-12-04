@@ -433,6 +433,25 @@ async function main() {
     check(await client.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'mobile move list including PP has no page overflow');
     await checkAxe(client,'Dex move list with scope and PP');
     await captureScreenshot(client,'dex-move-list-320');
+    for (const width of [320,390,768,1440]) {
+      await setViewport(client,width,1000);
+      for (const [species, move, power] of [['gengar','nightshade','고정 피해'],['hydrapple','ficklebeam','80/160']]) {
+        const geometry = await client.evaluate(`(() => {
+          openDexDetailPage('pokemon', ${JSON.stringify(species)});
+          const row = document.querySelector('#dexFullPageBody [data-dex-link="move"][data-id="${move}"]');
+          const value = row.querySelector('.picker-move-power'), category = row.querySelector('.picker-move-category');
+          const text = document.createRange(); text.selectNodeContents(value);
+          return { label: value.textContent, right: text.getBoundingClientRect().right, next: category.getBoundingClientRect().left };
+        })()`);
+        check(geometry.label===power && geometry.right<=geometry.next+1, move+' power fits at '+width+'px',JSON.stringify(geometry));
+      }
+      await client.evaluate("closeDexFullPage();document.querySelector('[data-dex=moves]').click();document.getElementById('dexSearch').value='나이트헤드';renderDexContent('나이트헤드')");
+      check(await client.evaluate("(()=>{const cell=document.querySelector('#dexBodyMoves [data-dex-id=nightshade] .dex-power');return cell.textContent==='고정 피해'&&cell.scrollWidth<=cell.clientWidth+1})()"), 'Dex power column fits at '+width+'px');
+    }
+    await client.evaluate("document.querySelector('[data-dex=pokemon]').click();document.getElementById('dexSearch').value='팬텀';renderDexContent('팬텀');document.querySelector('[data-dex-id=gengar] .dex-row-open').click()");
+    check(await client.evaluate("document.activeElement.id==='dexFullPageBack'"), 'Dex detail receives focus');
+    await client.evaluate("document.getElementById('dexFullPageBack').click()");
+    check(await client.evaluate("document.activeElement.closest('[data-dex-id]')?.dataset.dexId==='gengar'"), 'Dex back restores the original row');
     await checkDexTableScrolling({client,check,setViewport,captureScreenshot,checkAxe,report});
     const exceptions=browserErrors.filter(e=>!/(net::ERR|Failed to load resource|favicon|pokeapi|pokemonshowdown)/i.test(e));
     check(!exceptions.length,'no runtime exceptions',exceptions.join(' | '));
