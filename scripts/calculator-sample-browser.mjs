@@ -527,10 +527,13 @@ async function main() {
       sampleSetPokemon('atk','garchomp',true); sampleSetPokemon('def','eelektrossmega');
       sampleRenderSides(); sampleRefresh({fields:true});
       const row=document.querySelector('[data-move-row="0"]');
-      return state.def.ability==='eelevate' && row.querySelector('.damage-basis')?.textContent==='일반 피해'
-        && parseInt(row.querySelector('.damage-raw').textContent,10)>0
+      const ordinary=sampleCalculateSlot(0).result.damages;
+      const range=Math.min(...ordinary)+'–'+Math.max(...ordinary)+' HP';
+      return state.def.ability==='eelevate' && Math.min(...ordinary)>0
+        && row.querySelector('.damage-text')?.textContent==='실제 피해 0 HP'
+        && row.querySelector('.damage-basis')?.textContent==='차단 전 일반 피해 '+range
         && row.querySelector('.ko strong').textContent==='무효' && row.textContent.includes('천정부지');
-    })()`), 'Eelevate keeps ordinary damage visible with its badge and an immune KO result');
+    })()`), 'Eelevate shows zero damage, the pre-immunity range and the immune KO result');
     const details=await verifyCalculatorSampleDetails({client,check,setViewport,captureScreenshot,checkAxe,sleep});
     writeFileSync(path.join(ROOT,'docs/calculator-sample-details-review.json'),JSON.stringify(details,null,2)+'\n');
     const components=await verifyCalculatorSampleComponents({client,check,setViewport,captureScreenshot,checkAxe,sleep});

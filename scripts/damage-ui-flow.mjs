@@ -17,7 +17,8 @@ export async function readDamageUiFlow() {
   };
   const card = () => {
     const row = query('[data-move-row="0"]');
-    return { hp:row.querySelector('.damage-raw')?.textContent, ko:row.querySelector('.ko')?.textContent,
+    return { hp:row.querySelector('.damage-raw')?.textContent, damageText:row.querySelector('.damage-text')?.textContent,
+      ko:row.querySelector('.ko')?.textContent,
       notes:row.querySelector('.move-notes')?.textContent, basis:row.querySelector('.damage-basis')?.textContent || '' };
   };
   const result = {};
@@ -188,10 +189,12 @@ export function checkDamageUiFlow(r) {
   assert.deepEqual(r.hpClamped, r.hpPreset);
   assert.equal(r.overPercent,'100');
   assert.equal(r.minHp,'1');
-  assert.equal(r.immune.basis, '일반 피해');
+  assert.equal(r.immune.damageText, '실제 피해 0 HP');
+  assert.equal(r.immune.basis, '차단 전 일반 피해 80–96 HP');
   assert.equal(r.immune.ko, '무효');
   assert.ok(r.immune.notes.includes('부유'));
-  assert.equal(r.immune.hp, r.gravity.hp);
+  assert.equal(r.gravity.hp, '80–96 HP');
+  assert.equal(r.immune.basis, `차단 전 일반 피해 ${r.gravity.hp}`);
   assert.ok(r.gravity.ko.includes('타'));
   assert.equal(r.reverseGravity, true);
   assert.equal(r.reflectDealt, true);
