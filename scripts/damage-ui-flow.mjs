@@ -29,6 +29,9 @@ export async function readDamageUiFlow() {
     query('#calc-move-settings').close();
   };
   select('def','pokemonIdx','잠만보','snorlax');
+  select('atk','pokemonIdx','팬텀','gengar');
+  select('atk','moves.0','나이트헤드','nightshade');
+  result.nightShadePower = query('[data-move-row="0"] .move-meta > span:last-child').textContent;
   select('atk','pokemonIdx','레지드래고','regidrago');
   editEv('atk','hp',1);
   select('atk','moves.0','드래곤에너지','dragonenergy');
@@ -155,6 +158,7 @@ export async function readDamageUiFlow() {
 }
 
 export function checkDamageUiFlow(r) {
+  assert.equal(r.nightShadePower, '고정 피해');
   assert.equal(r.halfEnergy.hp, '58–70 HP');
   assert.equal(r.halfGrip.hp, '36–43 HP');
   assert.equal(r.boostedLash.hp, '102–121 HP');

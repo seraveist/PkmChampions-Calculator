@@ -1,0 +1,62 @@
+name: Build audit candidate
+on:
+  push:
+    branches: [fix/md-ui-data-audits]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:standalone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: offline-html
+          path: pokemon-champions-calculator-v3.html
+          retention-days: 1
+  record:
+    needs: build
+    if: always() && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-html
+      - name: Record generated HTML blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=pokemon-champions-calculator-v3.html
+          python3 -c 'import base64,json,sys; json.dump({"content":base64.b64encode(open(sys.argv[1],"rb").read()).decode("ascii"),"encoding":"base64"},sys.stdout)' "$file" > "$RUNNER_TEMP/blob.json"
+          recorded=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)
+          test "$(git hash-object "$file")" = "$recorded"
+          echo "$recorded"
+  interactions:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [calculator-remodel-browser, calculator-sample-browser, ui-remodel-final-browser, modules-browser]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '20'
+          cache: npm
+      - run: sudo apt-get update -qq && sudo apt-get install -y fonts-noto-cjk && fc-cache -f
+      - run: npm ci
+      - run: npm run build:pages
+      - run: npm run build:standalone && npm run sample:calculator
+      - run: node "scripts/${{ matrix.suite }}.mjs" --public --ad-free --require-browser --disable-browser-sandbox
+      - if: matrix.suite != 'calculator-sample-browser'
+        run: node "scripts/${{ matrix.suite }}.mjs" --require-browser --disable-browser-sandbox
