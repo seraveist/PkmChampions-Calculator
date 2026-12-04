@@ -22,7 +22,7 @@ function readEmbeddedGameData() {
   };
 }
 const GAME_DATA = typeof PKM_DATA !== 'undefined' ? PKM_DATA : readEmbeddedGameData();
-const POKEMON = GAME_DATA.pokemon;
+const POKEMON = GAME_DATA.pokemon.filter(p => !p.displaySpecies);
 const MOVES = GAME_DATA.moves;
 const ABILITIES = GAME_DATA.abilities;
 const ITEMS = GAME_DATA.items;
@@ -30,7 +30,7 @@ const NATURE_DATA = GAME_DATA.natures;
 const TYPE_CHART_DATA = GAME_DATA.typechart;
 const RULES = GAME_DATA.rules;
 
-const PokemonById   = Object.fromEntries(POKEMON.map(p => [p.id, p]));
+const PokemonById   = Object.fromEntries(GAME_DATA.pokemon.map(p => [p.id, p]));
 const MoveById      = Object.fromEntries(MOVES.map(m => [m.id, m]));
 const AbilityById   = Object.fromEntries(ABILITIES.map(a => [a.id, a]));
 const ItemById      = Object.fromEntries(ITEMS.map(i => [i.id, i]));

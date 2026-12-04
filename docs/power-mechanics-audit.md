@@ -22,18 +22,18 @@
 | asoneglastrier | 혼연일체 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt, blocksBerries | onStart, onEnd, onFoeTryEatItem, onSourceAfterFaint |
 | asonespectrier | 혼연일체 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt, blocksBerries | onStart, onEnd, onFoeTryEatItem, onSourceAfterFaint |
 | aurabreak | 오라브레이크 | 특성 억제·접지·진입 등 보조 규칙 | reversesAura | onStart, onAnyTryPrimaryHit |
-| auraguard | 파동의방호 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
+| auraguard | 파동의방호 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | baddreams | 나이트메어 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
 | ballfetch | 볼줍기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | battery | 배터리 | 더블 필드 입력: 공격 아군 배터리 | — | onAllyBasePower |
-| battlearmor | 전투무장 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, blocksCritical | — |
+| battlearmor | 전투무장 | 직접 보정은 입력 조건에 따라 적용 | blocksCritical | — |
 | battlebond | 유대변화 | 첫 직접 KO 후 상대가 남아 있으면 공격·특공·스피드 +1 | gasExempt | onSourceAfterFaint, onModifyMove |
 | beadsofruin | 재앙의구슬 | 직접 보정은 입력 조건에 따라 적용 | ruinExemption | onStart, onAnyModifySpD |
 | beastboost | 비스트부스트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceAfterFaint |
 | berserk | 발끈 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamage, onTryEatItem, onAfterMoveSecondary |
 | bigpecks | 부풀린가슴 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryBoost |
 | blaze | 맹화 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk, onModifySpA |
-| bulletproof | 방탄 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit |
+| bulletproof | 방탄 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit |
 | cheekpouch | 볼주머니 | 회복·반감열매 섭취 때 최대 HP 1/3 추가 회복 | — | onEatItem |
 | chillingneigh | 백의울음 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceAfterFaint |
 | chlorophyll | 엽록소 | 직접 보정은 입력 조건에 따라 적용; 공통 실효 스피드 계산 | speedStatBoosts | onModifySpe |
@@ -48,7 +48,7 @@
 | corrosion | 부식 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | costar | 협연 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | cottondown | 솜털 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
-| cudchew | 반추 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onEatItem, onResidual |
+| cudchew | 되새김질 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onEatItem, onResidual |
 | curiousmedicine | 기묘한약 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | cursedbody | 저주받은바디 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | cutecharm | 헤롱헤롱바디 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
@@ -61,16 +61,16 @@
 | defiant | 오기 | 위협 자동 적용에 공격 상승 반응 포함 | — | onAfterEachBoost |
 | deltastream | 델타스트림 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onAnySetWeather, onEnd |
 | desolateland | 끝의대지 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onAnySetWeather, onEnd |
-| disguise | 탈 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, gasExempt, damageBlock | onDamage, onCriticalHit, onEffectiveness, onUpdate |
+| disguise | 탈 | 무효·차단은 카드 안내, 피해 산출 계속 | gasExempt, damageBlock | onDamage, onCriticalHit, onEffectiveness, onUpdate |
 | download | 다운로드 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | dragonize | 드래곤스킨 | 직접 보정은 입력 조건에 따라 적용 | typeChange | onModifyType, onBasePower |
 | dragonsmaw | 용의턱 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk, onModifySpA |
 | drizzle | 잔비 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | drought | 가뭄 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
-| dryskin | 건조피부 | 무효·차단은 카드 안내, 피해 산출 계속; 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, immunities, defensiveBpMods | onTryHit, onSourceBasePower, onWeather |
+| dryskin | 건조피부 | 무효·차단은 카드 안내, 피해 산출 계속; 직접 보정은 입력 조건에 따라 적용 | immunities, defensiveBpMods | onTryHit, onSourceBasePower, onWeather |
 | earlybird | 일찍기상 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
-| eartheater | 흙먹기 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit |
-| eelevate | 천정부지 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, grounded, immunities | onSourceAfterFaint |
+| eartheater | 흙먹기 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit |
+| eelevate | 천정부지 | 무효·차단은 카드 안내, 피해 산출 계속 | grounded, immunities | onSourceAfterFaint |
 | effectspore | 포자 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | electricsurge | 일렉트릭메이커 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | electromorphosis | 전기로바꾸기 | 피격 후 충전, 다음 전기 기술에 소비 | — | onDamagingHit |
@@ -80,27 +80,27 @@
 | embodyaspectwellspring | 초상투영 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | emergencyexit | 위기회피 | HP 절반 이하로 내려가 생존하면 교체 가능 여부를 같은 대상 KO에 반영 | switchAtHalfHp | onEmergencyExit |
 | fairyaura | 페어리오라 | 직접 보정은 입력 조건에 따라 적용 | aura | onStart, onAnyBasePower |
-| filter | 필터 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
+| filter | 필터 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | firemane | 불꽃의갈기 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk, onModifySpA |
 | flamebody | 불꽃몸 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | flareboost | 열폭주 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onBasePower |
-| flashfire | 타오르는불꽃 | 무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 특성 변경 후에도 유지; 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, immunities, attackStatBoosts | onTryHit |
+| flashfire | 타오르는불꽃 | 무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 특성 변경 후에도 유지; 직접 보정은 입력 조건에 따라 적용 | immunities, attackStatBoosts | onTryHit |
 | flowergift | 플라워기프트 | 체리꼬 자신 보정; 다른 아군에 주는 보정은 별도 필드 입력 미지원; 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts, defenseStatBoosts | onStart, onWeatherChange, onAllyModifyAtk, onAllyModifySpD |
 | flowerveil | 플라워베일 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAllyTryBoost, onAllySetStatus, onAllyTryAddVolatile |
-| fluffy | 복슬복슬 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
+| fluffy | 복슬복슬 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | forecast | 기분파 | 날씨에 따른 캐스퐁 타입 변경 | — | onStart, onWeatherChange |
 | forewarn | 예지몽 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | friendguard | 프렌드가드 | 더블 필드 입력: 수비 아군 프렌드가드 | — | onAnyModifyDamage |
 | frisk | 통찰 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | fullmetalbody | 메탈프로텍트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryBoost |
-| furcoat | 퍼코트 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defenseStatBoosts | onModifyDef |
+| furcoat | 퍼코트 | 직접 보정은 입력 조건에 따라 적용 | defenseStatBoosts | onModifyDef |
 | galewings | 질풍날개 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyPriority |
 | galvanize | 일렉트릭스킨 | 직접 보정은 입력 조건에 따라 적용 | typeChange | onModifyType, onBasePower |
 | gluttony | 먹보 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onDamage |
 | goodasgold | 황금몸 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryHit |
 | gooey | 미끈미끈 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
 | gorillatactics | 무아지경 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onStart, onBeforeMove, onModifyMove, onModifyAtk, onDisableMove, onEnd |
-| grasspelt | 풀모피 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defenseStatBoosts | onModifyDef |
+| grasspelt | 풀모피 | 직접 보정은 입력 조건에 따라 적용 | defenseStatBoosts | onModifyDef |
 | grassysurge | 그래스메이커 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | grimneigh | 흑의울음 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceAfterFaint |
 | guarddog | 파수견 | 위협 반응 공격 상승 | — | onDragOut, onTryBoost |
@@ -109,8 +109,8 @@
 | hadronengine | 하드론엔진 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onStart, onModifySpA |
 | harvest | 수확 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
 | healer | 치유의마음 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
-| heatproof | 내열 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveAttackMods | onSourceModifyAtk, onSourceModifySpA, onDamage |
-| heavymetal | 헤비메탈 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, weightModifier | onModifyWeight |
+| heatproof | 내열 | 직접 보정은 입력 조건에 따라 적용 | defensiveAttackMods | onSourceModifyAtk, onSourceModifySpA, onDamage |
+| heavymetal | 헤비메탈 | 직접 보정은 입력 조건에 따라 적용 | weightModifier | onModifyWeight |
 | honeygather | 꿀모으기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | hospitality | 대접 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | hugepower | 천하장사 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk |
@@ -119,8 +119,8 @@
 | hydration | 촉촉바디 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
 | hypercutter | 괴력집게 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryBoost |
 | icebody | 아이스바디 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onWeather, onImmunity |
-| iceface | 아이스페이스 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, gasExempt, damageBlock | onStart, onDamage, onCriticalHit, onEffectiveness, onUpdate, onWeatherChange |
-| icescales | 얼음인분 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
+| iceface | 아이스페이스 | 무효·차단은 카드 안내, 피해 산출 계속 | gasExempt, damageBlock | onStart, onDamage, onCriticalHit, onEffectiveness, onUpdate, onWeatherChange |
+| icescales | 얼음인분 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | illuminate | 발광 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryBoost, onModifyMove |
 | illusion | 일루전 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onBeforeSwitchIn, onDamagingHit, onEnd, onFaint |
 | immunity | 면역 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onSetStatus |
@@ -137,10 +137,10 @@
 | keeneye | 날카로운눈 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryBoost, onModifyMove |
 | klutz | 서투름 | 특성 억제·접지·진입 등 보조 규칙 | suppressesItem | onStart |
 | leafguard | 리프가드 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSetStatus, onTryAddVolatile |
-| levitate | 부유 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, grounded, immunities | — |
+| levitate | 부유 | 무효·차단은 카드 안내, 피해 산출 계속 | grounded, immunities | — |
 | libero | 리베로 | 등장 후 첫 타입 변경과 현재 타입 유지 | volatileStab | onPrepareHit |
-| lightmetal | 라이트메탈 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, weightModifier | onModifyWeight |
-| lightningrod | 피뢰침 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit, onAnyRedirectTarget |
+| lightmetal | 라이트메탈 | 직접 보정은 입력 조건에 따라 적용 | weightModifier | onModifyWeight |
+| lightningrod | 피뢰침 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit, onAnyRedirectTarget |
 | limber | 유연 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onSetStatus |
 | lingeringaroma | 배어든냄새 | 접촉 후 후속 타격의 공격측 특성 변경 | — | onDamagingHit |
 | liquidooze | 해감액 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceTryHeal |
@@ -151,7 +151,7 @@
 | magician | 매지션 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAfterMoveSecondarySelf |
 | magmaarmor | 마그마의무장 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onImmunity |
 | magnetpull | 자력 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onFoeTrapPokemon, onFoeMaybeTrapPokemon |
-| marvelscale | 이상한비늘 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defenseStatBoosts | onModifyDef |
+| marvelscale | 이상한비늘 | 직접 보정은 입력 조건에 따라 적용 | defenseStatBoosts | onModifyDef |
 | megalauncher | 메가런처 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onBasePower |
 | megasol | 메가솔라 | 특성 억제·접지·진입 등 보조 규칙 | weatherDamageOverride, ignoreWeatherDamagePenalty | onWeatherModifyDamage |
 | merciless | 무도한행동 | 특성 억제·접지·진입 등 보조 규칙 | criticalOnTargetStatus | onModifyCritRatio |
@@ -162,9 +162,9 @@
 | mistysurge | 미스트메이커 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | moldbreaker | 틀깨기 | 특성 억제·접지·진입 등 보조 규칙 | ignoresTargetAbility | onStart, onModifyMove |
 | moody | 변덕쟁이 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
-| motordrive | 전기엔진 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit |
+| motordrive | 전기엔진 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit |
 | moxie | 자기과신 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onSourceAfterFaint |
-| multiscale | 멀티스케일 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
+| multiscale | 멀티스케일 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | multitype | 멀티타입 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | — |
 | mummy | 미라 | 접촉 후 후속 타격의 공격측 특성 변경 | — | onDamagingHit |
 | myceliummight | 균사의힘 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onFractionalPriority, onModifyMove |
@@ -176,7 +176,7 @@
 | oblivious | 둔감 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onImmunity, onTryHit, onTryBoost |
 | opportunist | 편승 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onFoeAfterBoost, onAnySwitchIn, onAnyAfterMega, onAnyAfterTerastallization, onAnyAfterMove, onResidual, onEnd |
 | orichalcumpulse | 진홍빛고동 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onStart, onModifyAtk |
-| overcoat | 방진 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onImmunity, onTryHit |
+| overcoat | 방진 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onImmunity, onTryHit |
 | overgrow | 심록 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk, onModifySpA |
 | owntempo | 마이페이스 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onTryAddVolatile, onHit, onTryBoost |
 | parentalbond | 부자유친 | 특성 억제·접지·진입 등 보조 규칙 | extraHitModifier | onPrepareHit, onSourceModifySecondaries |
@@ -197,14 +197,14 @@
 | prankster | 짓궂은마음 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyPriority |
 | pressure | 프레셔 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onDeductPP |
 | primordialsea | 시작의바다 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onAnySetWeather, onEnd |
-| prismarmor | 프리즘아머 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
+| prismarmor | 프리즘아머 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | propellertail | 스크루지느러미 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyMove |
 | protean | 변환자재 | 등장 후 첫 타입 변경과 현재 타입 유지 | volatileStab | onPrepareHit |
 | protosynthesis | 고대활성 | 직접 보정은 입력 조건에 따라 적용 | paradoxBoost | onStart, onWeatherChange, onEnd |
 | psychicsurge | 사이코메이커 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | punkrock | 펑크록 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts, defensiveFinalMods | onBasePower, onSourceModifyDamage |
 | purepower | 순수한힘 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk |
-| purifyingsalt | 정화의소금 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveAttackMods | onSetStatus, onTryAddVolatile, onSourceModifyAtk, onSourceModifySpA |
+| purifyingsalt | 정화의소금 | 직접 보정은 입력 조건에 따라 적용 | defensiveAttackMods | onSetStatus, onTryAddVolatile, onSourceModifyAtk, onSourceModifySpA |
 | quarkdrive | 쿼크차지 | 직접 보정은 입력 조건에 따라 적용 | paradoxBoost | onStart, onTerrainChange, onEnd |
 | queenlymajesty | 여왕의위엄 | 선제 기술 차단은 카드 안내, 피해 산출 계속 | — | onFoeTryMove |
 | quickdraw | 퀵드로 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onFractionalPriority |
@@ -227,18 +227,18 @@
 | sandspit | 모래뿜기 | 후속 타격에 모래바람 반영 | — | onDamagingHit |
 | sandstream | 모래날림 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | sandveil | 모래숨기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onImmunity, onModifyAccuracy |
-| sapsipper | 초식 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit, onAllyTryHitSide |
+| sapsipper | 초식 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit, onAllyTryHitSide |
 | schooling | 어군 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onStart, onResidual |
 | scrappy | 배짱 | 특성 억제·접지·진입 등 보조 규칙 | ignoreGhostImmunity | onModifyMove, onTryBoost |
 | screencleaner | 배리어프리 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
-| seedsower | 넘치는씨앗 | 후속 타격에 그래스필드 반영 | — | onDamagingHit |
+| seedsower | 넘치는씨 | 후속 타격에 그래스필드 반영 | — | onDamagingHit |
 | serenegrace | 하늘의은총 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyMove |
 | shadowshield | 스펙터가드 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | shadowtag | 그림자밟기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onFoeTrapPokemon, onFoeMaybeTrapPokemon |
 | sharpness | 예리함 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onBasePower |
 | shedskin | 탈피 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
 | sheerforce | 우격다짐 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onModifyMove, onBasePower |
-| shellarmor | 조가비갑옷 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, blocksCritical | — |
+| shellarmor | 조가비갑옷 | 직접 보정은 입력 조건에 따라 적용 | blocksCritical | — |
 | shielddust | 인분 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifySecondaries |
 | shieldsdown | 리밋실드 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onStart, onResidual, onSetStatus, onTryAddVolatile |
 | simple | 단순 | 위협·그로우펀치의 자동 랭크 변화 2배 | — | onChangeBoost |
@@ -249,9 +249,9 @@
 | snowcloak | 눈숨기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onImmunity, onModifyAccuracy |
 | snowwarning | 눈퍼뜨리기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
 | solarpower | 선파워 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifySpA, onWeather |
-| solidrock | 하드록 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveFinalMods | onSourceModifyDamage |
+| solidrock | 하드록 | 직접 보정은 입력 조건에 따라 적용 | defensiveFinalMods | onSourceModifyDamage |
 | soulheart | 소울하트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAnyFaint |
-| soundproof | 방음 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit, onAllyTryHitSide |
+| soundproof | 방음 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit, onAllyTryHitSide |
 | speedboost | 가속 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onResidual |
 | specialorder | 특상 | 메가싸리용 등장 시 특공 +1 | — | onStart |
 | spicyspray | 하바네로분출 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit |
@@ -266,10 +266,10 @@
 | steelworker | 강철술사 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onModifyAtk, onModifySpA |
 | steelyspirit | 강철정신 | 더블 필드 입력: 강철정신 보유 아군; 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onAllyBasePower |
 | stench | 악취 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyMove |
-| stickyhold | 점착 | 특성 억제·접지·진입 등 보조 규칙 | moldBreakerIgnored, blocksItemRemoval | onTakeItem |
-| stormdrain | 마중물 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit, onAnyRedirectTarget |
+| stickyhold | 점착 | 특성 억제·접지·진입 등 보조 규칙 | blocksItemRemoval | onTakeItem |
+| stormdrain | 마중물 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit, onAnyRedirectTarget |
 | strongjaw | 옹골찬턱 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onBasePower |
-| sturdy | 옹골참 | 무효·차단은 카드 안내, 피해 산출 계속; 결정력은 안내 배지, KO는 생존 발동 확률 반영 | moldBreakerIgnored, ohkoBlock, koSurvival | onTryHit, onDamage |
+| sturdy | 옹골참 | 무효·차단은 카드 안내, 피해 산출 계속; 결정력은 안내 배지, KO는 생존 발동 확률 반영 | ohkoBlock, koSurvival | onTryHit, onDamage |
 | suctioncups | 흡반 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDragOut |
 | superluck | 대운 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyCritRatio |
 | supersweetsyrup | 감미로운꿀 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart |
@@ -287,11 +287,11 @@
 | technician | 테크니션 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onBasePower |
 | telepathy | 텔레파시 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryHit |
 | teraformzero | 제로포밍 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAfterTerastallization |
-| terashell | 테라셸 | 특성 억제·접지·진입 등 보조 규칙 | moldBreakerIgnored, teraShell | — |
+| terashell | 테라셸 | 특성 억제·접지·진입 등 보조 규칙 | teraShell | — |
 | terashift | 테라체인지 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onSwitchIn |
 | teravolt | 테라볼티지 | 특성 억제·접지·진입 등 보조 규칙 | ignoresTargetAbility | onStart, onModifyMove |
 | thermalexchange | 열교환 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onDamagingHit, onUpdate, onSetStatus |
-| thickfat | 두꺼운지방 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, defensiveAttackMods | onSourceModifyAtk, onSourceModifySpA |
+| thickfat | 두꺼운지방 | 직접 보정은 입력 조건에 따라 적용 | defensiveAttackMods | onSourceModifyAtk, onSourceModifySpA |
 | tintedlens | 색안경 | 직접 보정은 입력 조건에 따라 적용 | finalDamageBoosts | onModifyDamage |
 | torrent | 급류 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts | onModifyAtk, onModifySpA |
 | toughclaws | 단단한발톱 | 직접 보정은 입력 조건에 따라 적용 | bpBoosts | onBasePower |
@@ -303,31 +303,31 @@
 | triage | 힐링시프트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyPriority |
 | truant | 게으름 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onStart, onBeforeMove |
 | turboblaze | 터보블레이즈 | 특성 억제·접지·진입 등 보조 규칙 | ignoresTargetAbility | onStart, onModifyMove |
-| unaware | 천진 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, ignoreOffensiveBoosts, ignoreDefensiveBoosts | onAnyModifyBoost |
+| unaware | 천진 | 직접 보정은 입력 조건에 따라 적용 | ignoreOffensiveBoosts, ignoreDefensiveBoosts | onAnyModifyBoost |
 | unburden | 곡예 | 직접 보정은 입력 조건에 따라 적용; 공통 실효 스피드 계산 | speedStatBoosts | onAfterUseItem, onTakeItem, onEnd |
 | unnerve | 긴장감 | 특성 억제·접지·진입 등 보조 규칙 | blocksBerries | onStart, onEnd, onFoeTryEatItem |
 | unseenfist | 보이지않는주먹 | 특성 억제·접지·진입 등 보조 규칙 | protectBypass | onHitProtect |
 | vesselofruin | 재앙의그릇 | 직접 보정은 입력 조건에 따라 적용 | ruinExemption | onStart, onAnyModifySpA |
 | victorystar | 승리의별 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onAnyModifyAccuracy |
 | vitalspirit | 의기양양 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onSetStatus, onTryAddVolatile |
-| voltabsorb | 축전 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit |
+| voltabsorb | 축전 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit |
 | wanderingspirit | 떠도는영혼 | 접촉 후 후속 타격의 특성 교환 | — | onDamagingHit |
-| waterabsorb | 저수 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit |
-| waterbubble | 수포 | 직접 보정은 입력 조건에 따라 적용 | moldBreakerIgnored, attackStatBoosts, defensiveAttackMods | onSourceModifyAtk, onSourceModifySpA, onModifyAtk, onModifySpA, onUpdate, onSetStatus |
+| waterabsorb | 저수 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit |
+| waterbubble | 수포 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoosts, defensiveAttackMods | onSourceModifyAtk, onSourceModifySpA, onModifyAtk, onModifySpA, onUpdate, onSetStatus |
 | watercompaction | 꾸덕꾸덕굳기 | 같은 물 기술의 후속 타격에 방어 상승 반영 | — | onDamagingHit |
 | waterveil | 수의베일 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onSetStatus |
 | weakarmor | 깨어진갑옷 | 같은 물리 기술의 후속 타격에 방어 하락·스피드 상승 반영 | — | onDamagingHit |
-| wellbakedbody | 노릇노릇몸 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onTryHit |
+| wellbakedbody | 노릇노릇몸 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onTryHit |
 | whitesmoke | 하얀연기 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryBoost |
 | wimpout | 도망태세 | HP 절반 이하로 내려가 생존하면 교체 가능 여부를 같은 대상 KO에 반영 | switchAtHalfHp | onEmergencyExit |
 | windpower | 풍력발전 | 바람 기술 피격 후 충전 | — | onDamagingHit, onSideConditionStart |
-| windrider | 바람타기 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, immunities | onStart, onTryHit, onSideConditionStart |
-| wonderguard | 불가사의부적 | 무효·차단은 카드 안내, 피해 산출 계속 | moldBreakerIgnored, superEffectiveOnly | onTryHit |
+| windrider | 바람타기 | 무효·차단은 카드 안내, 피해 산출 계속 | immunities | onStart, onTryHit, onSideConditionStart |
+| wonderguard | 불가사의부적 | 무효·차단은 카드 안내, 피해 산출 계속 | superEffectiveOnly | onTryHit |
 | wonderskin | 미라클스킨 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyAccuracy |
 | zenmode | 달마모드 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onResidual, onEnd |
 | zerotohero | 마이티체인지 | 특성 억제·접지·진입 등 보조 규칙 | gasExempt | onSwitchOut, onSwitchIn |
 
-## 도구 183개
+## 도구 178개
 
 | ID | 이름 | 계산기 처리 | 구현 규칙 | 원본 이벤트 |
 | --- | --- | --- | --- | --- |
@@ -351,10 +351,8 @@
 | beedrillite | 독침붕나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | bigroot | 큰뿌리 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTryHeal |
 | bindingband | 조임밴드 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
-| blackaugurite | 검은휘석 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | blackbelt | 검은띠 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
 | blackglasses | 검은안경 | 직접 보정은 입력 조건에 따라 적용 | typeBoostType | onBasePower |
-| blankplate | 순백플레이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | blastoisinite | 거북왕나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | blazikenite | 번치코나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | brightpowder | 반짝가루 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyAccuracy |
@@ -365,7 +363,6 @@
 | charizarditey | 리자몽나이트Y | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | chartiberry | 루미열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
 | cheriberry | 버치열매 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onEat |
-| cherishball | 프레셔스볼 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | chesnaughtite | 브리가론나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | chestoberry | 유루열매 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onEat |
 | chilanberry | 카리열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType, resistBerryRequiresWeakness | onSourceModifyDamage, onEat |
@@ -427,7 +424,6 @@
 | latiosite | 라티오스나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |
 | leek | 대파 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onModifyCritRatio |
 | leftovers | 먹다남은음식 | 생존 후 회복; KO 확률에 반영 | residualRecovery | onResidual |
-| legendplate | 레전드플레이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | leppaberry | 과사열매 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onEat |
 | lifeorb | 생명의구슬 | 직접 보정은 입력 조건에 따라 적용 | finalDamageBoost | onModifyDamage, onAfterMoveSecondarySelf |
 | lightball | 전기구슬 | 직접 보정은 입력 조건에 따라 적용 | attackStatBoost | onModifyAtk, onModifySpA |
@@ -458,7 +454,6 @@
 | oranberry | 오랭열매 | 생존 후 회복; KO 확률에 반영 | hpRecovery | onUpdate, onTryEatItem, onEat |
 | passhoberry | 꼬시개열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
 | payapaberry | 야파열매 | 직접 피해 감소, 첫 타격 후 1회 소비 | resistBerryType | onSourceModifyDamage, onEat |
-| peatblock | 피트블록 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | — |
 | pechaberry | 복슝열매 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onEat |
 | persimberry | 시몬열매 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onUpdate, onEat |
 | pidgeotite | 피죤투나이트 | 상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음 | — | onTakeItem |

@@ -11,7 +11,7 @@
 | 챔피언스 포켓몬 | 414 |
 | 챔피언스 learnset 기술 | 520 |
 | 챔피언스 포켓몬이 보유한 특성 | 228 |
-| 챔피언스 도구 데이터 | 183 |
+| 챔피언스 도구 데이터 | 178 |
 | 추적 후보 기술 | 61 |
 | 추적 후보 특성 | 81 |
 | 추적 후보 도구 | 51 |
@@ -173,13 +173,13 @@
 | 방어 예외/아이템 상호작용 | 점착 (stickyhold) | 지원 감지 | mechanics, built-data, code |  |
 | 방어 예외/아이템 상호작용 | 옹골참 (sturdy) | 지원 감지 | mechanics, built-data, code |  |
 | 방어 예외/아이템 상호작용 | 긴장감 (unnerve) | 지원 감지 | mechanics, built-data, code |  |
-| 위협 차단 | 클리어바디 (clearbody) | 지원 감지 | mechanics, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
-| 위협 차단 | 파수견 (guarddog) | 지원 감지 | mechanics, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
-| 위협 차단 | 정신력 (innerfocus) | 지원 감지 | mechanics, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
-| 위협 차단 | 둔감 (oblivious) | 지원 감지 | mechanics | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
-| 위협 차단 | 마이페이스 (owntempo) | 지원 감지 | mechanics | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
+| 위협 차단 | 클리어바디 (clearbody) | 지원 감지 | mechanics, built-data, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
+| 위협 차단 | 파수견 (guarddog) | 지원 감지 | mechanics, built-data, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
+| 위협 차단 | 정신력 (innerfocus) | 지원 감지 | mechanics, built-data, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
+| 위협 차단 | 둔감 (oblivious) | 지원 감지 | mechanics, built-data | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
+| 위협 차단 | 마이페이스 (owntempo) | 지원 감지 | mechanics, built-data | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
 | 위협 차단 | 주눅 (rattled) | 지원 감지 | mechanics, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
-| 위협 차단 | 하얀연기 (whitesmoke) | 지원 감지 | mechanics, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
+| 위협 차단 | 하얀연기 (whitesmoke) | 지원 감지 | mechanics, built-data, code | entry-effects.json의 위협 차단 목록으로 적용 전 차단 |
 | 자동 진입 효과 | 다운로드 (download) | 지원 감지 | mechanics | entry-effects.json을 makeCalcState()에서 계산용 복사본에 적용 |
 | 자동 진입 효과 | 잔비 (drizzle) | 지원 감지 | mechanics | entry-effects.json을 makeCalcState()에서 계산용 복사본에 적용 |
 | 자동 진입 효과 | 가뭄 (drought) | 지원 감지 | mechanics | entry-effects.json을 makeCalcState()에서 계산용 복사본에 적용 |

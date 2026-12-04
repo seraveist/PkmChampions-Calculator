@@ -4,10 +4,17 @@ on:
   schedule:
     # 매주 일요일 02:00 UTC (KST 11:00) 자동 실행
     - cron: '0 2 * * 0'
+  pull_request:
+    paths:
+      - '.github/workflows/sync-ps-data.yml'
+      - 'scripts/sync-*.mjs'
+      - 'scripts/ps-data-source.mjs'
+      - 'scripts/fetch-ko.mjs'
+      - 'scripts/champions-localization.mjs'
   workflow_dispatch:
     inputs:
       dry_run:
-        description: Validate the latest Showdown data without publishing
+        description: Validate battle data, Korean text and M-D lists without publishing
         type: boolean
         default: false
 
@@ -15,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: sync-ps-data
+  group: sync-ps-data-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -45,10 +52,17 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Refresh Korean name cache (PokéAPI)
+      - name: Sync Champions Korean text and official M-D roster and items
+        run: node scripts/sync-champions-text.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Refresh fallback Korean text (PokéAPI)
         id: korean
         # 새 포켓몬·기술이 추가됐을 수 있으므로 ko 캐시도 갱신
         run: node scripts/fetch-ko.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         continue-on-error: true   # PokéAPI 일시 장애 시에도 빌드는 진행
 
       # The sync updates data used by both generated artifacts. Refresh both before
@@ -82,7 +96,7 @@ jobs:
           node scripts/modules-browser.mjs --disable-browser-sandbox
 
       - name: Save validated changes
-        if: steps.changes.outputs.changed == 'true' && inputs.dry_run != true && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+        if: steps.changes.outputs.changed == 'true' && github.event_name != 'pull_request' && inputs.dry_run != true && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: validated-sync
@@ -92,7 +106,7 @@ jobs:
 
   publish:
     needs: sync
-    if: needs.sync.outputs.changed == 'true' && inputs.dry_run != true && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
+    if: needs.sync.outputs.changed == 'true' && github.event_name != 'pull_request' && inputs.dry_run != true && github.ref_name == github.event.repository.default_branch && github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -127,13 +141,13 @@ jobs:
           CHANGED: ${{ needs.sync.outputs.changed }}
           PUBLICATION: ${{ needs.publish.result }}
           KOREAN: ${{ needs.sync.outputs.korean }}
-          DRY_RUN: ${{ inputs.dry_run == true }}
+          DRY_RUN: ${{ github.event_name == 'pull_request' || inputs.dry_run == true }}
         run: |
           {
             echo "## PS data sync"
             echo "Mode: $([[ "$DRY_RUN" == true ]] && echo dry-run || echo publish)"
             echo "Validation: $VALIDATION · Changed: ${CHANGED:-unknown} · Publication: $PUBLICATION"
             if [[ "$KOREAN" == failure ]]; then
-              echo "Korean refresh failed. The last translation cache was used."
+              echo "PokéAPI refresh failed. The last fallback cache was used."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

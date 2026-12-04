@@ -6,7 +6,7 @@ import path from 'node:path';
 import { PS_FILES } from './ps-data-source.mjs';
 
 const optionalCache = 'data/ko/auto-cache.json';
-const outputs = new Set([...PS_FILES, 'data/upstream.json', optionalCache,
+const outputs = new Set([...PS_FILES, 'data/upstream.json', 'data/ko/champions.json', optionalCache,
   'docs/damage-calculator-coverage-matrix.md', 'docs/power-mechanics-audit.md',
   'docs/power-mechanics-audit.json', 'pokemon-champions-calculator-v3.html']);
 const [operation, patch] = process.argv.slice(2);

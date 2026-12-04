@@ -1484,7 +1484,7 @@ function makePowerAttackModel(attacker, defender, move, field, firstResult) {
           if (['mummy', 'lingeringaroma'].includes(defensive) && !ability?.noOverwrite) atk.ability = defensive;
           if (defensive === 'wanderingspirit' && !ability?.noAbilitySwap) { atk.ability = defensive; def.ability = context.atkAbility; }
         }
-        applyGuaranteedTargetDrops(def, move, context, index);
+        applyGuaranteedTargetDrops(atk, def, move, context, index);
         if (defensive === 'seedsower') hitField.terrain = 'Grassy';
         if (defensive === 'sandspit') hitField.weather = 'Sand';
       }

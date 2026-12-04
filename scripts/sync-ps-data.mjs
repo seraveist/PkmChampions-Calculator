@@ -44,7 +44,7 @@ async function fetchText(url) {
   const res = await fetch(url, {
     headers: {
       'User-Agent': 'pkmchampions-calculator-sync/1.0',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(token && url.startsWith('https://api.github.com/') ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);

@@ -36,11 +36,15 @@ function restoreWhiteHerb(side, item) {
   side.item = '';
 }
 
-function applyGuaranteedTargetDrops(side, move, hit, count) {
-  if (!move?.targetHitBoosts || !targetSecondaryAllowed(move, hit)) return;
+function applyGuaranteedTargetDrops(attacker, defender, move, hit, count) {
+  if (!move?.targetHitBoosts || !targetSecondaryAllowed(move, hit) || hit.defItem === 'clearamulet') return;
   for (let i = 0; i < count; i++) {
     for (const [stat, amount] of Object.entries(move.targetHitBoosts)) {
-      applyTargetDrop(side, stat, amount, mvName(move), hit.defAbility, hit.defItem);
+      if (hit.defAbility === 'mirrorarmor' && amount < 0 && (defender.ranks[stat] || 0) > -6) {
+        applyTargetDrop(attacker, stat, amount, abName(AbilityById.mirrorarmor), hit.atkAbility, hit.atkItem);
+      } else {
+        applyTargetDrop(defender, stat, amount, mvName(move), hit.defAbility, hit.defItem);
+      }
     }
   }
 }

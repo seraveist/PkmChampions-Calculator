@@ -223,3 +223,28 @@ for (const [item, rank, speed] of [['',-2,110],['whiteherb',0,220],['clearamulet
 }
 assert.ok(advanceDamageMove(kangaskhan,regieleki,MoveById.crunch,singles).every(hit=>hit.d.ranks.def === 0));
 console.log('M-D move checks passed (HP scaling, same-turn conditions, KO and per-hit rank changes).');
+
+const punkRock = side({p:'toxtricity', ab:'punkrock'});
+for (const [ab,low,high] of [['moldbreaker',34,41], ['ironfist',17,20]]) {
+  checkCard(moveCard(side({p:'pangoro',ab}),punkRock,'hypervoice'),90,low,high);
+}
+for (const [p,ab,move,q,defAbility,stat,self,other,item] of [
+  ['excadrill','moldbreaker','rocktomb','registeel','clearbody','spe',0,-1],
+  ['excadrill','sandrush','rocktomb','registeel','clearbody','spe',0,0],
+  ['excadrill','moldbreaker','rocktomb','torkoal','whitesmoke','spe',0,-1],
+  ['excadrill','moldbreaker','rocktomb','corviknight','mirrorarmor','spe',0,-1],
+  ['excadrill','sandrush','rocktomb','corviknight','mirrorarmor','spe',-1,0],
+  ['excadrill','sandrush','rocktomb','corviknight','mirrorarmor','spe',0,0,'clearamulet'],
+  ['pangoro','moldbreaker','snarl','serperior','contrary','spa',0,-1],
+  ['pangoro','ironfist','snarl','serperior','contrary','spa',0,1],
+  ['pangoro','moldbreaker','snarl','vivillon','shielddust','spa',0,-1],
+  ['pangoro','ironfist','snarl','vivillon','shielddust','spa',0,0],
+]) {
+  const hits = advanceDamageMove(side({p,ab}),side({p:q,ab:defAbility,item}),MoveById[move],singles);
+  assert.ok(hits.length);
+  for (const {a,d} of hits) assert.deepEqual([a.ranks[stat],d.ranks[stat]], [self,other], [ab,defAbility,item].join('/'));
+}
+const milotic = side({p:'milotic',ab:'marvelscale'});
+checkCard(moveCard({...snorlax,item:'gengarite'},milotic,'fling'),80,40,48);
+assert.match(moveCard(side({p:'gengar',ab:'cursedbody',item:'gengarite'}),milotic,'fling').issue,/메가스톤/);
+console.log('[PASS] Mold Breaker, reflected guaranteed drops and Mega Stone Fling');

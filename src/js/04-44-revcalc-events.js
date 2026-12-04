@@ -118,7 +118,7 @@ function rcWireMyComboboxes() {
     const showOpts = q => {
       const s = (q || '').toLowerCase();
       if (target === 'my') {
-        const matches = sortPokemonForCalcSelect(POKEMON).filter(d => calcMatches(s, d.koName || pkName(d)));
+        const matches = sortPokemonForCalcSelect(POKEMON).filter(d => calcMatches(s, d.koName || pkName(d), ...(d.aliases || [])));
         renderTrustedHTML(optsEl, calcComboboxHeaderHtml('pokemon') + matches.map(m => calcRenderPokemonOption(m, revCalcState.my.pokemonIdx)).join(''));
       } else if (target === 'myForm') {
         const matches = calcFormOptionDataForPokemon(revCalcState.my.pokemonIdx).filter(option => rcComboSearchMatches(s, option));
@@ -220,7 +220,7 @@ function rcWireOppComboboxes() {
           ? matches.map(option => calcRenderComboboxOption('form', option, revCalcState.opp.pokemonIdx)).join('')
           : '<div class="combobox-option empty"><b>검색 결과 없음</b></div>');
       } else {
-        const matches = sortPokemonForCalcSelect(POKEMON).filter(d => calcMatches(s, d.koName || pkName(d)));
+        const matches = sortPokemonForCalcSelect(POKEMON).filter(d => calcMatches(s, d.koName || pkName(d), ...(d.aliases || [])));
         renderTrustedHTML(optsEl, calcComboboxHeaderHtml('pokemon') + matches.map(m =>
           calcRenderPokemonOption(m, revCalcState.opp.pokemonIdx)
         ).join(''));

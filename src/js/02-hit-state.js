@@ -198,7 +198,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
       if (['smackdown','thousandarrows'].includes(move?.id)) defender.forcedGrounded = true;
     }
     const secondaryAllowed = targetSecondaryAllowed(move,hit);
-    applyGuaranteedTargetDrops(defender, move, hit, hit.hits);
+    applyGuaranteedTargetDrops(attacker, defender, move, hit, hit.hits);
     if (hit.hits && secondaryAllowed) {
       applyCertainStatus(defender,move.hitStatus,nextField,hit.defAbility,hit.atkAbility);
       if (move.hitVolatile === 'healblock' && !defender.healBlock && hit.defAbility !== 'aromaveil') defender.healBlock = 2;

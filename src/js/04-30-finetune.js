@@ -194,7 +194,7 @@ function ftComboLabel(target, id) {
 function ftSearchMatches(query, option) {
   const q = String(query || '').toLowerCase();
   if (!q) return true;
-  return [option.id, option.label, option.sub, option.raw?.name, option.raw?.koName]
+  return [option.id, option.label, option.sub, option.raw?.name, option.raw?.koName, ...(option.raw?.aliases || [])]
     .some(value => String(value || '').toLowerCase().includes(q));
 }
 

@@ -103,7 +103,7 @@ function partyPresetLookupByText(collection, byId, text) {
   const name = String(text || '').trim();
   const key = toId(name);
   if (key && Object.hasOwn(byId, key)) return byId[key];
-  return name ? collection.find(entry => entry.koName === name || (key && toId(entry.name) === key)) || null : null;
+  return name ? collection.find(entry => entry.koName === name || entry.aliases?.includes(name) || (key && toId(entry.name) === key)) || null : null;
 }
 
 function partyPresetPokemonFromShowdownName(text) {

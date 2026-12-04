@@ -159,16 +159,16 @@ function makeCombobox(sideKey, type) {
     const s = calcSearchText(searchText).trim();
     const matches = dataset.filter(d => {
       if (type === 'pokemon') {
-        return calcMatches(s, d.koName || pkName(d));
+        return calcMatches(s, d.koName || pkName(d), ...(d.aliases || []));
       }
       if (type === 'move') {
-        return calcMatches(s, d.id, d.name, d.koName, d.type, TYPE_KO[d.type], d.cat, calcMoveCategoryLabel(d.cat), d.desc, d.descLong);
+        return calcMatches(s, d.id, d.name, d.koName, ...(d.aliases || []), d.type, TYPE_KO[d.type], d.cat, calcMoveCategoryLabel(d.cat), d.desc, d.descLong);
       }
       if (type === 'type1' || type === 'type2' || type === 'moveType') {
         return calcMatches(s, d.id, d.label, d.sub);
       }
       if (type === 'ability') {
-        return calcMatches(s, d.id, d.name, d.koName, d.desc, d.descLong);
+        return calcMatches(s, d.id, d.name, d.koName, ...(d.aliases || []), d.desc, d.descLong);
       }
       if (type === 'nature') {
         return calcMatches(s, d.id, d.ko, calcNatureLabel(d), STAT_LABEL[d.up], STAT_LABEL[d.down], d.up, d.down);
@@ -183,7 +183,7 @@ function makeCombobox(sideKey, type) {
         return calcMatches(s, d.id, d.label, d.sub);
       }
       // 챔피언스 빌드는 build 단계에서 이미 Past 아이템을 걸러내므로 런타임 필터 불필요.
-      return calcMatches(s, d.id, d.name, d.koName, d.desc, d.descLong, calcItemCategoryLabel(d), ...(d.itemUser || []));
+      return calcMatches(s, d.id, d.name, d.koName, ...(d.aliases || []), d.desc, d.descLong, calcItemCategoryLabel(d), ...(d.itemUser || []));
     });
     if (type === 'pokemon' || type === 'move') return matches;
     // The item picker is a browsable catalog. Truncating an empty search makes
@@ -212,6 +212,7 @@ function calcPokemonComboboxMatches(option, query) {
     pokemon.id,
     pokemon.name,
     pokemon.koName,
+    ...(pokemon.aliases || []),
     pkName(pokemon),
     ...types,
     ...types.map(type => TYPE_KO[type] || type)
