@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTsModule, applyModOverrides } from './ts-loader.mjs';
 import { rosterAbilityIds, championsRoster } from './champions-roster.mjs';
+import { gameFormIndex } from './champions-localization.mjs';
 import { PS_FILES, PS_REF, PS_REPOSITORY } from './ps-data-source.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -143,23 +144,57 @@ for (const kind of ['moves', 'abilities', 'items']) {
   }
 }
 
-for (const [category, kind] of [['pokemon', 'pokemon'], ['moves', 'moves'], ['abilities', 'abilities'], ['items', 'items']]) {
-  const manual = cleanManual(category);
-  for (const [id, value] of Object.entries(manual)) {
-    if (finalSets[kind].has(id) && byId[kind][id].koName !== value) {
-      fail(`${kind}.${id} koName should prefer manual override`);
-    }
+const korean = readJson(path.join(DATA, 'ko', 'champions.json'));
+if (!/^[a-f0-9]{40}$/.test(korean.commit)) fail('Missing Korean game text revision');
+if (JSON.stringify([...finalSets.items].sort()) !== JSON.stringify(korean.officialItems)) fail('Official M-D item list differs');
+for (const kind of ['moves','abilities','items']) {
+  const manual = cleanManual(kind);
+  for (const entry of finalData[kind]) {
+    const number = source[kind][entry.id].num;
+    const expected = korean[kind][number] || manual[entry.id];
+    if (expected && entry.koName !== expected) fail(kind + '.' + entry.id + ' has the wrong Korean name');
   }
+}
+const officialNumbers = new Set(korean.officialPokemon.map(key => Number(key.split('_')[0])));
+const formKeys = new Set();
+const learnedMoves = new Set();
+for (const p of finalData.pokemon) {
+  const base = source.pokemon[normalizeId(p.base || p.name)];
+  formKeys.add(p.num + '_' + gameFormIndex(p, base));
+  for (const move of p.ls || []) learnedMoves.add(move);
+  if (!officialNumbers.has(p.num)) fail('Species outside the M-D roster: ' + p.id);
+}
+for (const key of korean.officialPokemon) if (!formKeys.has(key)) fail('Missing official M-D form ' + key);
+for (const id of learnedMoves) {
+  if (!korean.moves[source.moves[id].num]) fail('Missing Korean game move name ' + id);
+}
+for (const item of finalData.items) {
+  if (!korean.itemDescriptions[source.items[item.id].num]) fail('Missing game description for ' + item.id);
+  if (item.ms && item.flingBp !== 80) fail('Missing Mega Stone Fling power for ' + item.id);
+}
+for (const id of rosterAbilities) {
+  if (!korean.abilityDescriptions[source.abilities[id].num]) fail('Missing game description for roster ability ' + id);
+}
+for (const ability of finalData.abilities) {
+  if (!!ability.moldBreakerIgnored !== !!source.abilities[ability.id].flags?.breakable) fail('Mold Breaker flag mismatch for ' + ability.id);
+}
+for (const pokemon of finalData.pokemon) {
+  if (!/[가-힣]/.test(pokemon.koName)) fail('Missing Korean name for ' + pokemon.id);
+  if (pokemon.displaySpecies && !byId.pokemon[pokemon.displaySpecies]) fail('Missing display species for ' + pokemon.id);
 }
 
-for (const [category, kind] of [['desc-moves', 'moves'], ['desc-abilities', 'abilities'], ['desc-items', 'items']]) {
-  const manual = cleanManual(category);
-  for (const [id, value] of Object.entries(manual)) {
-    if (finalSets[kind].has(id) && byId[kind][id].desc !== value) {
-      fail(`${kind}.${id} desc should prefer manual override`);
-    }
-  }
+const visible = finalData.pokemon.filter(p => !p.displaySpecies);
+if (new Set(visible.map(p => p.koName)).size !== visible.length) fail('Ambiguous Korean Pokémon names in pickers');
+for (const [alternate, main] of [['polteageistantique','polteageist'], ['sinistchamasterpiece','sinistcha']]) {
+  const form = byId.pokemon[alternate], representative = byId.pokemon[main];
+  if (form?.displaySpecies !== main || !representative?.aliases?.includes(form.koName)) fail('Missing cosmetic form alias ' + alternate);
 }
+for (const id of ['meowstic','meowsticf','indeedee','indeedeef','aegislash','aegislashblade','tatsugiridroopy','tatsugiristretchy']) {
+  if (!visible.some(p => p.id === id)) fail('Missing distinct battle form ' + id);
+}
+if (!byId.moves.quickattack.desc.includes('우선도 +1') && !korean.moveDescriptions[source.moves.quickattack.num]) fail('Missing Quick Attack priority');
+if (byId.moves.bulletseed.desc !== korean.moveDescriptions[source.moves.bulletseed.num]) fail('Incorrect Bullet Seed description');
+if (!['174_0','174_1'].every(key => byId.moves.curse.desc.includes(korean.moveDescriptions[key]))) fail('Incomplete Curse description');
 
 for (const pokemon of finalData.pokemon) {
   if (!Array.isArray(pokemon.ls) || pokemon.ls.length === 0) {

@@ -19,7 +19,7 @@ const file = (cwd, name, text) => {
 try {
   git(workspace, 'init', '--bare', '--initial-branch=main', remote);
   git(workspace, 'clone', remote, build);
-  for (const name of [...PS_FILES, 'data/upstream.json', 'docs/damage-calculator-coverage-matrix.md',
+  for (const name of [...PS_FILES, 'data/upstream.json', 'data/ko/champions.json', 'docs/damage-calculator-coverage-matrix.md',
     'docs/power-mechanics-audit.md', 'docs/power-mechanics-audit.json', 'pokemon-champions-calculator-v3.html']) {
     file(build, name, 'original\n');
   }
@@ -33,11 +33,12 @@ try {
   console.log('[PASS] Unchanged sync produces an empty patch, including a missing optional cache');
   file(build, 'data/moves.ts', 'updated\n');
   file(build, 'data/ko/auto-cache.json', '{}\n');
+  file(build, 'data/ko/champions.json', 'refreshed game text and roster\n');
   file(build, 'other.txt', 'unrelated\n');
   run(build, 'create', change);
   assert.equal(git(build, 'diff', '--cached', '--name-only'), '');
   run(publish, 'apply', change);
-  assert.deepEqual(git(publish, 'diff', '--cached', '--name-only').trim().split('\n'), ['data/ko/auto-cache.json', 'data/moves.ts']);
+  assert.deepEqual(git(publish, 'diff', '--cached', '--name-only').trim().split('\n'), ['data/ko/auto-cache.json', 'data/ko/champions.json', 'data/moves.ts']);
   git(publish, 'commit', '-m', 'validated');
   git(publish, 'push', 'origin', 'main');
   console.log('[PASS] Changed data and first translation cache reach the local remote together');

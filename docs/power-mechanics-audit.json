@@ -160,7 +160,6 @@
       "name": "파동의방호",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveFinalMods"
       ],
       "hooks": [
@@ -197,7 +196,6 @@
       "name": "전투무장",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "blocksCritical"
       ],
       "hooks": []
@@ -272,7 +270,6 @@
       "name": "방탄",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -416,7 +413,7 @@
     },
     {
       "id": "cudchew",
-      "name": "반추",
+      "name": "되새김질",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
       "mechanicKeys": [],
       "hooks": [
@@ -546,7 +543,6 @@
       "name": "탈",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "gasExempt",
         "damageBlock"
       ],
@@ -613,7 +609,6 @@
       "name": "건조피부",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속; 직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities",
         "defensiveBpMods"
       ],
@@ -635,7 +630,6 @@
       "name": "흙먹기",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -647,7 +641,6 @@
       "name": "천정부지",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "grounded",
         "immunities"
       ],
@@ -746,7 +739,6 @@
       "name": "필터",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveFinalMods"
       ],
       "hooks": [
@@ -790,7 +782,6 @@
       "name": "타오르는불꽃",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속; 발동한 불꽃 강화는 특성 변경 후에도 유지; 직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities",
         "attackStatBoosts"
       ],
@@ -829,7 +820,6 @@
       "name": "복슬복슬",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveFinalMods"
       ],
       "hooks": [
@@ -887,7 +877,6 @@
       "name": "퍼코트",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defenseStatBoosts"
       ],
       "hooks": [
@@ -964,7 +953,6 @@
       "name": "풀모피",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defenseStatBoosts"
       ],
       "hooks": [
@@ -1058,7 +1046,6 @@
       "name": "내열",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveAttackMods"
       ],
       "hooks": [
@@ -1072,7 +1059,6 @@
       "name": "헤비메탈",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "weightModifier"
       ],
       "hooks": [
@@ -1160,7 +1146,6 @@
       "name": "아이스페이스",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "gasExempt",
         "damageBlock"
       ],
@@ -1178,7 +1163,6 @@
       "name": "얼음인분",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveFinalMods"
       ],
       "hooks": [
@@ -1350,7 +1334,6 @@
       "name": "부유",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "grounded",
         "immunities"
       ],
@@ -1372,7 +1355,6 @@
       "name": "라이트메탈",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "weightModifier"
       ],
       "hooks": [
@@ -1384,7 +1366,6 @@
       "name": "피뢰침",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -1493,7 +1474,6 @@
       "name": "이상한비늘",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defenseStatBoosts"
       ],
       "hooks": [
@@ -1611,7 +1591,6 @@
       "name": "전기엔진",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -1632,7 +1611,6 @@
       "name": "멀티스케일",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveFinalMods"
       ],
       "hooks": [
@@ -1765,7 +1743,6 @@
       "name": "방진",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -1985,7 +1962,6 @@
       "name": "프리즘아머",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveFinalMods"
       ],
       "hooks": [
@@ -2063,7 +2039,6 @@
       "name": "정화의소금",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveAttackMods"
       ],
       "hooks": [
@@ -2308,7 +2283,6 @@
       "name": "초식",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -2351,7 +2325,7 @@
     },
     {
       "id": "seedsower",
-      "name": "넘치는씨앗",
+      "name": "넘치는씨",
       "policy": "후속 타격에 그래스필드 반영",
       "mechanicKeys": [],
       "hooks": [
@@ -2425,7 +2399,6 @@
       "name": "조가비갑옷",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "blocksCritical"
       ],
       "hooks": []
@@ -2547,7 +2520,6 @@
       "name": "하드록",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveFinalMods"
       ],
       "hooks": [
@@ -2568,7 +2540,6 @@
       "name": "방음",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -2715,7 +2686,6 @@
       "name": "점착",
       "policy": "특성 억제·접지·진입 등 보조 규칙",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "blocksItemRemoval"
       ],
       "hooks": [
@@ -2727,7 +2697,6 @@
       "name": "마중물",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -2751,7 +2720,6 @@
       "name": "옹골참",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속; 결정력은 안내 배지, KO는 생존 발동 확률 반영",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "ohkoBlock",
         "koSurvival"
       ],
@@ -2938,7 +2906,6 @@
       "name": "테라셸",
       "policy": "특성 억제·접지·진입 등 보조 규칙",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "teraShell"
       ],
       "hooks": []
@@ -2982,7 +2949,6 @@
       "name": "두꺼운지방",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "defensiveAttackMods"
       ],
       "hooks": [
@@ -3111,7 +3077,6 @@
       "name": "천진",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "ignoreOffensiveBoosts",
         "ignoreDefensiveBoosts"
       ],
@@ -3193,7 +3158,6 @@
       "name": "축전",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -3214,7 +3178,6 @@
       "name": "저수",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -3226,7 +3189,6 @@
       "name": "수포",
       "policy": "직접 보정은 입력 조건에 따라 적용",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "attackStatBoosts",
         "defensiveAttackMods"
       ],
@@ -3272,7 +3234,6 @@
       "name": "노릇노릇몸",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -3314,7 +3275,6 @@
       "name": "바람타기",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "immunities"
       ],
       "hooks": [
@@ -3328,7 +3288,6 @@
       "name": "불가사의부적",
       "policy": "무효·차단은 카드 안내, 피해 산출 계속",
       "mechanicKeys": [
-        "moldBreakerIgnored",
         "superEffectiveOnly"
       ],
       "hooks": [
@@ -3561,13 +3520,6 @@
       "hooks": []
     },
     {
-      "id": "blackaugurite",
-      "name": "검은휘석",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
-      "mechanicKeys": [],
-      "hooks": []
-    },
-    {
       "id": "blackbelt",
       "name": "검은띠",
       "policy": "직접 보정은 입력 조건에 따라 적용",
@@ -3588,13 +3540,6 @@
       "hooks": [
         "onBasePower"
       ]
-    },
-    {
-      "id": "blankplate",
-      "name": "순백플레이트",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
-      "mechanicKeys": [],
-      "hooks": []
     },
     {
       "id": "blastoisinite",
@@ -3691,13 +3636,6 @@
         "onUpdate",
         "onEat"
       ]
-    },
-    {
-      "id": "cherishball",
-      "name": "프레셔스볼",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
-      "mechanicKeys": [],
-      "hooks": []
     },
     {
       "id": "chesnaughtite",
@@ -4296,13 +4234,6 @@
       ]
     },
     {
-      "id": "legendplate",
-      "name": "레전드플레이트",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
-      "mechanicKeys": [],
-      "hooks": []
-    },
-    {
       "id": "leppaberry",
       "name": "과사열매",
       "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
@@ -4612,13 +4543,6 @@
         "onSourceModifyDamage",
         "onEat"
       ]
-    },
-    {
-      "id": "peatblock",
-      "name": "피트블록",
-      "policy": "상태·명중·추가 행동 등: 직접 피해 배율 규칙 없음",
-      "mechanicKeys": [],
-      "hooks": []
     },
     {
       "id": "pechaberry",

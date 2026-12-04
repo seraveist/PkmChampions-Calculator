@@ -21,8 +21,11 @@ const core = read('src/js/01-core.js');
 test('core initializes directly from a data object with no document', () => {
   const context = vm.createContext({ PKM_DATA: payload });
   vm.runInContext(core, context);
-  assert.equal(vm.runInContext('POKEMON', context), payload.pokemon);
-  assert.equal(vm.runInContext('PokemonById[POKEMON[0].id]', context), payload.pokemon[0]);
+  const visible = Array.from(vm.runInContext('POKEMON', context));
+  assert.deepEqual(visible.map(p => p.id), payload.pokemon.filter(p => !p.displaySpecies).map(p => p.id));
+  const all = vm.runInContext('PokemonById', context);
+  for (const pokemon of payload.pokemon) assert.equal(all[pokemon.id], pokemon);
+  for (const pokemon of visible) assert.equal(pokemon, all[pokemon.id]);
   assert.equal(vm.runInContext('GAME_DATA', context), payload);
 });
 test('standalone adapter produces exactly the same seven datasets', () => {

@@ -28,7 +28,7 @@ function partyPresetSearch(query, ...terms) {
 function partyPresetOptions(type, member, query) {
   if (type === 'pokemon') {
     return sortPokemonForCalcSelect(POKEMON)
-      .filter(pokemon => partyPresetSearch(query, pokemon.koName || pkName(pokemon)));
+      .filter(p => partyPresetSearch(query, pkName(p), p.name, ...(p.aliases || [])));
   }
   if (type === 'ability') {
     return calcAbilityOptionDataForPokemon(member.pokemon, member.ability, { includeEmpty: true })

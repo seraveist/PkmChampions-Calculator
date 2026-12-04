@@ -58,7 +58,7 @@ npm run ui:browser:pages -- --require-browser
 
 `npm test`는 소스·HTML·CSS·JavaScript 구조, 데이터 무결성, 공개 배포 준비, 대미지·역계산 golden test와 상태 회귀를 검사한다. 브라우저 smoke test는 레이아웃, 지연 로딩, 키보드 계약, 접근성, 다크 테마와 320px 모바일 화면을 실제 Chromium 계열 브라우저에서 검증한다.
 
-한국어 자동 갱신은 동일한 PokéAPI 커밋에서 이름·설명 7종을 검증한 뒤 `data/ko/auto-cache.json`을 한 번에 교체한다. `categories`에는 자동 번역, `missing`에는 수동 번역까지 고려한 누락 ID가 들어간다. 첫 갱신 전에는 기존 카테고리별 파일을 사용한다. 수동 수정은 계속 `*.manual.json`에서 관리한다.
+주간 동기화는 Project Pokémon의 [champout](https://github.com/projectpokemon/champout) 커밋 하나에서 한국어 게임 이름·폼·설명을 읽고, 공식 M-D 참가 포켓몬·지닌도구 목록과 함께 `data/ko/champions.json`에 기록한다. 원문이 없는 일반 공격은 위력·명중·우선도 등 기술 데이터로 표시한다. 룰 패치가 보완한 효과 설명은 검증된 한국어 문구를 우선한다. PokéAPI의 턴제 작품 캐시와 수동 번역은 보조 자료로 사용한다. 전투 수치는 고정된 Showdown Champions 데이터와 대조하며, 외형을 통합해도 기존 파티의 폼 ID를 읽을 수 있다.
 
 ## Architecture
 

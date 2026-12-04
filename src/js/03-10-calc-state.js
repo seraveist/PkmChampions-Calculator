@@ -275,7 +275,7 @@ function sameTypeList(left = [], right = []) {
 function calcPokemonFormLabel(pokemon) {
   if (!pokemon) return '';
   const raw = pokemon.forme || pokemon.baseForme || '';
-  return CALC_FORM_LABEL_KO[raw] || raw || '기본';
+  return pokemon.koForm || CALC_FORM_LABEL_KO[raw] || raw || '기본';
 }
 function calcFormGroupForPokemon(pokemon) {
   if (!pokemon?.formGroup || !Array.isArray(pokemon.formGroupForms)) return null;

@@ -27,7 +27,9 @@ function psNorm(s) { return (s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
 
 async function fetchText(url, fetchImpl) {
-  const res = await fetchImpl(url);
+  const headers = url.startsWith('https://api.github.com/') && process.env.GITHUB_TOKEN
+    ? { Authorization: 'Bearer ' + process.env.GITHUB_TOKEN } : {};
+  const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(60000) });
   if (!res.ok) throw new Error(`${url} → ${res.status}`);
   return res.text();
 }
@@ -83,7 +85,8 @@ async function fetchKoFlavor(targetIds, opts, readCsv) {
 
   const idToIdent = new Map(items.map(r => [r.id, r.identifier]));
   const orderRows = await readCsv('version_groups.csv');
-  const versionOrder = new Map(orderRows.map(row => [row.id, Number(row.order)]));
+  const turnBased = orderRows.filter(row => !/legends|mega-dimension/.test(row.identifier || ''));
+  const versionOrder = new Map(turnBased.map(row => [row.id, row.identifier === 'champions' ? Infinity : Number(row.order)]));
 
   // {pokeapi_id} → { latestOrder, flavor_text }
   const bestPerId = new Map();
@@ -91,7 +94,8 @@ async function fetchKoFlavor(targetIds, opts, readCsv) {
     if (r.language_id !== KO_LANG_ID) continue;
     const id = r[opts.idColumn];
     if (!id) continue;
-    const ord = versionOrder.get(r.version_group_id) ?? 0;
+    const ord = versionOrder.get(r.version_group_id);
+    if (ord === undefined) continue;
     const cur = bestPerId.get(id);
     if (!cur || ord > cur.order) {
       bestPerId.set(id, { order: ord, text: r.flavor_text });
@@ -143,12 +147,16 @@ async function fetchKoPokemon(targetIds, readCsv) {
     koByPsId.set(psNorm(ident), r.name);
   }
   // 2) 폼 (메가/지역폼 등)
-  const formIdToIdent = new Map(forms.map(r => [r.id, r.identifier]));
+  const formsById = new Map(forms.map(r => [r.id, r]));
   for (const r of formNames) {
     if (r.local_language_id !== KO_LANG_ID) continue;
-    const ident = formIdToIdent.get(r.pokemon_form_id);
+    const form = formsById.get(r.pokemon_form_id);
+    const ident = form?.identifier;
     if (!ident) continue;
-    if (r.form_name) koByPsId.set(psNorm(ident), r.form_name);
+    const suffix = form?.form_identifier;
+    const speciesName = suffix && ident.endsWith('-' + suffix) ? koByPsId.get(psNorm(ident.slice(0, -(suffix.length + 1)))) : null;
+    if (r.pokemon_name) koByPsId.set(psNorm(ident), r.pokemon_name);
+    else if (r.form_name && speciesName) koByPsId.set(psNorm(ident), speciesName + ' (' + r.form_name + ')');
   }
   console.log(`   PokéAPI 한국어 이름 ${koByPsId.size}개 매핑됨 (종 + 폼)`);
 

@@ -152,7 +152,7 @@ function dexDescriptionBlock(shortDesc, longDesc) {
 }
 function pokemonFormLabel(p) {
   if (!p?.forme) return '';
-  return FORM_LABEL_KO[p.forme] || p.forme;
+  return p.koForm || FORM_LABEL_KO[p.forme] || p.forme;
 }
 function pokemonListName(p) {
   const name = pkName(p);
@@ -445,7 +445,7 @@ function renderPokemonDex(query) {
       const data = AbilityById[toId(abN)];
       return [abN, data?.koName, data?.name];
     });
-    return dexMatches(query, p.id, p.name, p.koName, p.base, p.forme, p.tier, ...dexTypeTerms(p.types), ...abilityTerms);
+    return dexMatches(query, p.id, p.name, p.koName, ...(p.aliases || []), p.base, p.forme, p.tier, ...dexTypeTerms(p.types), ...abilityTerms);
   });
   // 멀티 타입: 선택된 타입을 모두 가져야(AND)
   if (dexTypeFilter.length > 0) data = data.filter(p => dexTypeFilter.every(t => p.types.includes(t)));
@@ -462,7 +462,7 @@ function renderPokemonDex(query) {
 }
 function renderMovesDex(query) {
   let data = dexScopeEntries(MOVES, 'moves');
-  if (query) data = data.filter(m => dexMatches(query, m.id, m.name, m.koName, m.desc, m.descLong, m.type, TYPE_KO[m.type], m.cat, moveCategoryLabel(m.cat), movePowerNote(m), dexMoveTraits(m).join(' ')));
+  if (query) data = data.filter(m => dexMatches(query, m.id, m.name, m.koName, ...(m.aliases || []), m.desc, m.descLong, m.type, TYPE_KO[m.type], m.cat, moveCategoryLabel(m.cat), movePowerNote(m), dexMoveTraits(m).join(' ')));
   if (dexTypeFilter.length > 0) data = data.filter(m => dexTypeFilter.includes(m.type));
   applyDexSort(data, 'moves');
   const tbody = document.getElementById('dexBodyMoves');
@@ -478,7 +478,7 @@ function renderMovesDex(query) {
 }
 function renderAbilitiesDex(query) {
   let data = dexScopeEntries(ABILITIES, 'abilities');
-  if (query) data = data.filter(a => dexMatches(query, a.id, a.name, a.koName, a.desc, a.descLong, ...(PokemonByAbility[a.id] || []).map(p => pkName(p))));
+  if (query) data = data.filter(a => dexMatches(query, a.id, a.name, a.koName, ...(a.aliases || []), a.desc, a.descLong, ...(PokemonByAbility[a.id] || []).map(p => pkName(p))));
   applyDexSort(data, 'abilities');
   const tbody = document.getElementById('dexBodyAbilities');
   if(!tbody) return;

@@ -11,6 +11,7 @@
 //   5. calc-template.html 의 placeholder 에 JSON 주입
 
 import fs from 'node:fs';
+import { localizeForms, moveDescription } from './champions-localization.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTsModule, applyModOverrides } from './ts-loader.mjs';
@@ -106,6 +107,8 @@ export function buildGameData() {
 
   console.log('🇰🇷 한국어 캐시(data/ko/) 로드');
   const koDir = path.join(DATA, 'ko');
+  const gameKo = JSON.parse(fs.readFileSync(path.join(koDir, 'champions.json'), 'utf8'));
+  const legalItems = new Set(gameKo.officialItems);
   const snapshotPath = path.join(koDir, 'auto-cache.json');
   const snapshot = fs.existsSync(snapshotPath) ? JSON.parse(fs.readFileSync(snapshotPath, 'utf8')) : null;
   if (snapshot && (snapshot.version !== 1 || !/^[0-9a-f]{40}$/i.test(snapshot.commit))) throw new Error('한국어 캐시 버전 또는 출처 오류');
@@ -244,6 +247,7 @@ export function buildGameData() {
   }
 
   // 기술: Status 또는 BP > 0 이면서 Past 가 아닌 것
+  localizeForms(finalPokemon, mergedPokedex, gameKo);
   const finalMoves = [];
   for (const [id, m] of Object.entries(mergedMoves)) {
     if (!m || !m.name) continue;
@@ -252,14 +256,15 @@ export function buildGameData() {
       const text = { ...MovesText[id], champions: { ...textOverrides.moves?.[id], ...MovesText[id]?.champions } };
       const enShort = pickText(m, text);
       const enLong = pickLongText(m, text);
-      const ko = koDescMoves[id];
+      const ko = id === 'orderup' ? koDescMoves[id] : moveDescription(gameKo, m, koDescMoves[id]);
       const mechanicFlags = moveMechanicFlags(id, m, moveMechanics);
       const certain = [m.secondary, ...(m.secondaries || [])].filter(effect => effect && (effect.chance ?? 100) === 100);
       const selfSecondary = certain.find(effect => effect.self?.boosts);
       finalMoves.push({
         id,
         name: m.name,
-        koName: koMoves[id] || m.name,
+        koName: gameKo.moves[m.num] || koMoves[id] || m.name,
+        aliases: gameKo.moves[m.num] && koMoves[id] && gameKo.moves[m.num] !== koMoves[id] ? [koMoves[id]] : undefined,
         type: m.type,
         cat: m.category,
         bp: m.basePower,
@@ -316,12 +321,14 @@ export function buildGameData() {
     const text = { ...AbilitiesText[id], champions: { ...textOverrides.abilities?.[id], ...AbilitiesText[id]?.champions } };
     const enShort = pickText(a, text);
     const enLong = pickLongText(a, text);
-    const ko = koDescAbilities[id];
+    const ko = ['flashfire', 'stalwart'].includes(id) ? koDescAbilities[id] : gameKo.abilityDescriptions[a.num] || koDescAbilities[id];
     const mechanics = abilityMechanics[id] || {};
     finalAbilities.push({
       id,
       name: a.name,
-      koName: koAbilities[id] || a.name,
+      koName: gameKo.abilities[a.num] || koAbilities[id] || a.name,
+      aliases: gameKo.abilities[a.num] && koAbilities[id] && gameKo.abilities[a.num] !== koAbilities[id] ? [koAbilities[id]] : undefined,
+      moldBreakerIgnored: !!a.flags?.breakable || undefined,
       noTrace: a.flags?.notrace || undefined,
       noAbilitySwap: a.flags?.failskillswap || undefined,
       noOverwrite: a.flags?.cantsuppress || undefined,
@@ -336,22 +343,22 @@ export function buildGameData() {
   const finalItems = [];
   for (const [id, it] of Object.entries(mergedItems)) {
     if (!it || !it.name) continue;
-    if (!isAvailable(it)) continue;
+    if (!legalItems.has(id) || !isAvailable(it)) continue;
     const enShort = pickText(it, ItemsText[id]);
     const enLong = pickLongText(it, ItemsText[id]);
-    const ko = koDescItems[id];
+    const ko = gameKo.itemDescriptions[it.num] || koDescItems[id];
     const mechanics = itemMechanics[id] || {};
     finalItems.push({
       id,
       name: it.name,
-      koName: koItems[id] || it.name,
+      koName: gameKo.items[it.num] || koItems[id] || it.name,
       ms: it.megaStone || undefined,
       itemUser: it.itemUser || undefined,
       isBerry: it.isBerry || undefined,
       isChoice: it.isChoice || undefined,
       isGem: it.isGem || undefined,
       isPrimalOrb: it.isPrimalOrb || undefined,
-      flingBp: it.fling?.basePower || (it.isBerry ? 10 : undefined),
+      flingBp: it.megaStone ? 80 : it.fling?.basePower || (it.isBerry ? 10 : undefined),
       naturalGift: it.naturalGift || undefined,
       typeBoostType: mechanics.typeBoostType || it.onPlate || undefined,
       powerBoostKind: mechanics.powerBoostKind || undefined,
