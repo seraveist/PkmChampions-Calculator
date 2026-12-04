@@ -82,7 +82,11 @@ test('Move pickers share Dex power labels and party/JSON/Dex enforce M-D legalit
   api.applyDexAction('move-0', { type: 'move', id: 'surf' });
   assert.deepEqual(api.state.atk, before);
   assert(api.renderAbilityDetail(api.AbilityById.transistor)[0].includes('공격·특수공격 보정'));
-  assert(api.MoveById.struggle.desc.includes('1/4') && api.MoveById.struggle.desc.includes('무속성'));
+  for (const [id, effect] of Object.entries({struggle:'1/4', geargrind:'2회', shelltrap:'물리', boltbeak:'2배', fishiousrend:'2배', anchorshot:'교체'})) {
+    assert(api.MoveById[id].desc.includes(effect), id);
+    assert(api.MoveById[id].descSource, id);
+  }
+  assert(api.MoveById.struggle.desc.includes('무속성'));
 });
 test('Every emitted variable mechanic has a useful condition note', () => {
   for (const move of api.MOVES.filter(m => m.variableBpKind)) assert(api.movePowerNote(move), move.id);

@@ -120,7 +120,7 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
       addNote(calculated.branchNote || '동속 · 기술 설정에서 행동 순서 선택');
     }
     if (ko?.sub) for (const note of ko.sub.split(' · ')) addNote(note);
-    // Observe the immediate hit independently of residual damage and repeat-KO outcomes.
+    // Compare direct damage with the pre-immunity range even if residual damage can KO.
     const blocked = max > 0 && result.immunityNotes?.length && calculateDamage(calc.atk, calc.def, move, {
       ...powerMoveField(calc.atk, calc.def, move, calc.field), damagePurpose: 'observed', resolveHitState: true, singleHitCalculation: true,
     })?.effectiveness === 0;

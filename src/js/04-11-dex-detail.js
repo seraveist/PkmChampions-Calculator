@@ -1,7 +1,6 @@
-import { abilityStatStageText } from './01-core.js';
+import { abilityStatStageText, AbilityById, BATTLE_TYPES, ItemById, MoveById, POKEMON, PokemonById, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
 import { pokemonLearnsMove } from './01-05-roster.js';
 import { syncUiPanels, uiButton } from './01-20-html-structure.js';
-import { AbilityById, BATTLE_TYPES, ItemById, MoveById, POKEMON, PokemonById, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
 import { applyPokemonToCalcSide, state } from './03-10-calc-state.js';
 import { applyMoveToCalcSlot, renderSide } from './03-30-calc-side-render.js';
 import { triggerCalc } from './03-50-calc-results.js';

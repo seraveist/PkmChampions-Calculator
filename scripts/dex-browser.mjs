@@ -445,6 +445,8 @@ async function main() {
         })()`);
         check(geometry.label===power && geometry.right<=geometry.next+1, move+' power fits at '+width+'px',JSON.stringify(geometry));
       }
+      await client.evaluate("closeDexFullPage();document.querySelector('[data-dex=pokemon]').click();document.getElementById('dexSearch').value='켄타로스';renderDexContent('켄타로스')");
+      check(await client.evaluate("(()=>{const names=[...document.querySelectorAll('#dexBodyPokemon [data-dex-id^=taurospaldea] .dex-pokemon-name-text')];return names.length>=3 && names.every(el=>el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1)})()"), 'Paldean Tauros form names fit at '+width+'px');
       await client.evaluate("closeDexFullPage();document.querySelector('[data-dex=moves]').click();document.getElementById('dexSearch').value='나이트헤드';renderDexContent('나이트헤드')");
       check(await client.evaluate("(()=>{const cell=document.querySelector('#dexBodyMoves [data-dex-id=nightshade] .dex-power');return cell.textContent==='고정 피해'&&cell.scrollWidth<=cell.clientWidth+1})()"), 'Dex power column fits at '+width+'px');
     }

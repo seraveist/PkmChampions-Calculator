@@ -1,8 +1,7 @@
 import { pokemonLearnsMove, pokemonHasAbility } from './01-05-roster.js';
-import { mvName, abName, pkName } from './01-core.js';
+import { mvName, abName, pkName, ABILITIES, AbilityById, ITEMS, ItemById, MOVES, MoveById, NATURES, NATURE_BY_ID, POKEMON, PokemonById, STATS, toId } from './01-core.js';
 import { replaceCalcMoves } from './03-09-move-slots.js';
 import { featureApis } from '../runtime/features.js';
-import { ABILITIES, AbilityById, ITEMS, ItemById, MOVES, MoveById, NATURES, NATURE_BY_ID, POKEMON, PokemonById, STATS, toId } from './01-core.js';
 import { resetMoveHistory, applyPokemonToCalcSide, defaultPokemonAbilityId, defaultPokemonItemId, defaultPokemonTypes, makeSideState, setSideDamageBlockActive, state } from './03-10-calc-state.js';
 import { renderSide } from './03-30-calc-side-render.js';
 import { applyEntryFieldsFromSide, syncFieldControls } from './03-40-calc-entry-effects.js';

@@ -1,7 +1,6 @@
-import { moveSearchTerms } from './01-core.js';
+import { moveSearchTerms, AbilityById, ITEMS, NATURES, POKEMON, PokemonById, RULES, STAT_LABEL, TYPE_KO, abName, battleAbilityContext, calcStats, chainMods, effectiveBattleItem, getStabMod, itName, pkName, renderTrustedHTML, toId } from './01-core.js';
 import { prepareDamageSide } from './02-damage-events.js';
 import { uiSetPickerLabel } from './01-10-rotom-ui.js';
-import { AbilityById, ITEMS, NATURES, POKEMON, PokemonById, RULES, STAT_LABEL, TYPE_KO, abName, battleAbilityContext, calcStats, chainMods, effectiveBattleItem, getStabMod, itName, pkName, renderTrustedHTML, toId } from './01-core.js';
 import { prepareDamageAttacker, applyAbilityRuleMods, calculateAttackStage, calculateBasePowerStage, fieldMechanics, firstMatchingFieldRule, fixedDamageAmount, isSpreadDamage, makeDamageContext, mechanicMod, powerAttackProfile, resolveDamagePreludeStage, specialMoveInputIssue } from './02-engine.js';
 import { CALC_FIELD_OPTION_SETS, autoEntryEffects, calcDatasetForCombobox, calcItemCategoryLabel, calcMatches, calcMoveCategoryLabel, calcNatureLabel, calcSearchText, clampFallenAllies, makeSideState, sortItemsForCalcSelect, sortPokemonForCalcSelect, state } from './03-10-calc-state.js';
 import { uiWirePickerDialog } from './03-19-picker-dialog.js';

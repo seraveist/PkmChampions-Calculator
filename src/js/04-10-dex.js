@@ -1,6 +1,5 @@
-import { movePowerLabel, moveSearchTerms } from './01-core.js';
+import { movePowerLabel, moveSearchTerms, compareKoreanNames, ABILITIES, AbilityById, BATTLE_TYPES, ITEMS, MOVES, POKEMON, PokemonById, TYPE_KO, abName, debounce, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId } from './01-core.js';
 import { bindUiTabKeyboard, syncUiPanels, syncUiTabs, uiButton } from './01-20-html-structure.js';
-import { compareKoreanNames, ABILITIES, AbilityById, BATTLE_TYPES, ITEMS, MOVES, POKEMON, PokemonById, TYPE_KO, abName, debounce, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId } from './01-core.js';
 import { PokemonByAbility, PokemonByMove, closeDexDetail, closeDexFullPage, dexMoveTraits } from './04-11-dex-detail.js';
 
 /* Dex navigation, filtering, sorting, pagination, and list rendering. */

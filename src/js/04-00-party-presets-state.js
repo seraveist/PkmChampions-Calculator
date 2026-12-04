@@ -1,6 +1,5 @@
 import { pokemonLearnsMove, pokemonHasAbility } from './01-05-roster.js';
-import { pkName, mvName, abName } from './01-core.js';
-import { AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STATS, toId } from './01-core.js';
+import { pkName, mvName, abName, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STATS, toId } from './01-core.js';
 
 
 /* Party presets: state and persistence. */

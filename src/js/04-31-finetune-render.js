@@ -92,9 +92,9 @@ function renderFineTuneAll() {
   renderFineTuneMy();
   renderFineTuneHp();
   renderFineTuneOpp();
-  renderFineTuneSpeed();
   const targetInput = document.getElementById('ftTargetSpeed');
   if (targetInput && targetInput !== active) targetInput.value = fineTuneState.targetSpeed;
+  renderFineTuneSpeed();
   if (stat) {
     const input = document.querySelector(`[data-ft-ev="${stat}"]`);
     input?.focus({ preventScroll: true });
