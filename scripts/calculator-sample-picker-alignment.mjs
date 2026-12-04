@@ -83,7 +83,8 @@ export async function verifyCalculatorSamplePickerAlignment({client,check,setVie
     await setViewport(client,width,height);
     const resized=await snapshot();
     report.scroll.push({width,height,kind:'nature',action:'resize while open',list:resized.list,visible:resized.rows.filter(row=>row.visible)});
-    check(!resized.dialogScroll && resized.rows.filter(row=>row.visible).every(row=>!row.clipped),width+'x'+height+' resizing an open picker keeps whole rows');
+    const clipped = resized.rows.filter(row => row.visible && row.clipped);
+    check(!resized.dialogScroll && !clipped.length, width+'x'+height+' resizing an open picker keeps whole rows', JSON.stringify({list:resized.list,dialogScroll:resized.dialogScroll,clipped}));
   }
   await client.evaluate(`document.getElementById('picker').close();sampleTheme('light')`);
   for (const [width,height,source] of [[1440,900,'mouse'],[320,900,'touch']]) {

@@ -1,4 +1,4 @@
-import { AbilityById, BATTLE_TYPES, ItemById, MoveById, NATURES, NATURE_BY_ID, POKEMON, PokemonById, TYPE_KO, abName, applyBoost, calcStats, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot } from '../../src/js/01-core.js';
+import { AbilityById, BATTLE_TYPES, ItemById, MoveById, NATURES, NATURE_BY_ID, POKEMON, PokemonById, TYPE_KO, abName, applyBoost, calcStats, escapeHTML, itName, movePowerLabel, moveSearchTerms, mvName, pkName, pokemonSpriteSlot } from '../../src/js/01-core.js';
 import { battleMaxFallenAllies, sideCurrentHp } from '../../src/js/02-engine.js';
 import { CALC_STATUS_OPTIONS, CALC_TERRAIN_OPTIONS, CALC_WEATHER_OPTIONS, autoEntryEffects, calcDatasetForCombobox, calcPokemonBst, calcSearchText, canEditMovePower, defaultPokemonItemId, hpPercentInputValue, makeSideState, state } from '../../src/js/03-10-calc-state.js';
 import { powerUiCalculateSlot, powerUiMovePresentation } from '../../src/js/03-32-calc-ui.js';
@@ -133,7 +133,7 @@ function samplePickerData() {
   if (type === 'nature') return NATURES.map(n => ({id:n.id,label:n.ko,meta:n.up ? `${sampleStatNames[n.up]} 상승 · ${sampleStatNames[n.down]} 하락` : '보정 없음',nature:n}));
   if (type === 'item') return [{id:'',label:'없음'},...calcDatasetForCombobox(side,'item').map(x => ({id:x.id,label:itName(x),description:x.desc || x.descLong || ''}))];
   if (type === 'ability') return calcDatasetForCombobox(side,'ability').map(x => ({id:x.id,label:abName(x),description:x.desc || x.descLong || ''}));
-  if (type === 'move') return [{id:'',label:'기술 비우기'},...calcDatasetForCombobox(side,'move').filter(m => !samplePicker.category || m.cat === samplePicker.category).map(m => ({id:m.id,label:mvName(m),meta:`${TYPE_KO[m.type]} · 위력 ${m.bp || '—'} · ${sampleCategoryNames[m.cat]}`,description:m.desc || m.descLong || '',move:m}))];
+  if (type === 'move') return [{id:'',label:'기술 비우기'},...calcDatasetForCombobox(side,'move').filter(m => !samplePicker.category || m.cat === samplePicker.category).map(m => ({id:m.id,label:mvName(m),meta:`${TYPE_KO[m.type]} · 위력 ${movePowerLabel(m)} · ${sampleCategoryNames[m.cat]}`,description:m.desc || m.descLong || '',move:m}))];
   return calcDatasetForCombobox(side,'pokemon').map(p => ({id:p.id,label:pkName(p),meta:p.types.map(t => TYPE_KO[t]).join(' · '),pokemon:p}));
 }
 
@@ -150,6 +150,7 @@ function sampleSizePickerList() {
   const scrollbarHeight = list.offsetHeight - list.clientHeight;
   const visibleRows = Math.max(1, Math.floor((list.clientHeight - headerHeight + .5) / rowHeight));
   list.style.maxHeight = `${headerHeight + visibleRows * rowHeight + scrollbarHeight}px`;
+  list.scrollTo({top: Math.round(list.scrollTop / rowHeight) * rowHeight, behavior: 'instant'});
 }
 
 function sampleFocusPickerOption(button) {
@@ -167,7 +168,7 @@ function sampleFocusPickerOption(button) {
 
 function sampleFilterPicker() {
   const query = calcSearchText(sampleEl('picker-search').value);
-  const matches = samplePickerData().filter(x => calcSearchText(`${x.label} ${x.id}`).includes(query));
+  const matches = samplePickerData().filter(x => calcSearchText([x.label, x.id, ...(x.move ? moveSearchTerms(x.move) : [])].join(' ')).includes(query));
   const side = state[samplePicker.side];
   const current = samplePicker.type === 'pokemon' ? side.pokemonIdx : samplePicker.type === 'move' ? side.moves[samplePicker.slot] || '' : side[samplePicker.type];
   const selectedAttr = id => id === current ? ' aria-current="true"' : '';
@@ -183,7 +184,7 @@ function sampleFilterPicker() {
     }
     const detail = [x.meta,x.description].filter(Boolean).join(' · ');
     if (x.move) {
-      return `<button type="button" class="ui-button ui-button--option picker-option move-option" data-choice="${sampleEscape(x.id)}"${selectedAttr(x.id)} title="${sampleEscape(`${x.label} · ${detail}`)}"><strong class="picker-name">${sampleEscape(x.label)}</strong><span class="picker-detail picker-move-detail">${sampleType(x.move.type)}<b class="picker-move-power"><span class="sr-only">위력 </span>${sampleEscape(x.move.bp || '—')}</b><span class="picker-move-category">${sampleEscape(sampleCategoryNames[x.move.cat])}</span><span class="picker-description">${sampleEscape(x.description)}</span></span></button>`;
+      return `<button type="button" class="ui-button ui-button--option picker-option move-option" data-choice="${sampleEscape(x.id)}"${selectedAttr(x.id)} title="${sampleEscape(`${x.label} · ${detail}`)}"><strong class="picker-name">${sampleEscape(x.label)}</strong><span class="picker-detail picker-move-detail">${sampleType(x.move.type)}<b class="picker-move-power"><span class="sr-only">위력 </span>${sampleEscape(movePowerLabel(x.move))}</b><span class="picker-move-category">${sampleEscape(sampleCategoryNames[x.move.cat])}</span><span class="picker-description">${sampleEscape(x.description)}</span></span></button>`;
     }
     return `<button type="button" class="ui-button ui-button--option picker-option" data-choice="${sampleEscape(x.id)}"${selectedAttr(x.id)} title="${sampleEscape([x.label,detail].filter(Boolean).join(' · '))}"><strong class="picker-name">${sampleEscape(x.label)}</strong><span class="picker-detail">${x.meta ? `<span class="picker-meta">${sampleEscape(x.meta)}</span>` : ''}${x.description ? `<span class="picker-description">${sampleEscape(x.description)}</span>` : ''}</span></button>`;
   }).join('') || '<p class="no-options">검색 결과 없음</p>');
