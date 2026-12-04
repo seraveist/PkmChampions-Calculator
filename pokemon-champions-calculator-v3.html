@@ -5257,7 +5257,13 @@ var(--bg-input);
   function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(slot, calc)) {
     const { base, move, result, ko, issue, movePower, orderRanges } = calculated;
     const powerMarkup = `<div class="move-power"><span class="move-power-label">결정력</span><strong class="move-power-value">${typeof movePower.eff === "number" ? movePower.eff.toLocaleString("ko-KR") : "—"}</strong></div>`;
-    const pickerContent = `<span class="move-name picker-label">${powerUiEscape(base ? mvName(base) : "기술 선택")}</span>${base ? `<span class="move-meta">${powerUiType(result?.moveType || move?.type || base.type)}<span>${powerUiCategoryNames[result?.category || base.cat]}</span><span>${result?.bp ? `위력 ${result.bp}` : base.cat === "Status" ? "" : base.bp ? `위력 ${base.bp}` : "조건부"}</span></span>` : ""}`;
+    let powerText = "";
+    if (base && base.cat !== "Status") {
+      const listedPower = movePowerLabel(base);
+      const power = isFixedPowerMove(base) ? listedPower : result?.bp || listedPower;
+      powerText = typeof power === "number" || power === "80/160" ? "위력 " + power : power;
+    }
+    const pickerContent = `<span class="move-name picker-label">${powerUiEscape(base ? mvName(base) : "기술 선택")}</span>${base ? `<span class="move-meta">${powerUiType(result?.moveType || move?.type || base.type)}<span>${powerUiCategoryNames[result?.category || base.cat]}</span><span>${powerUiEscape(powerText)}</span></span>` : ""}`;
     let damage = `<span class="empty-damage">${base?.cat === "Status" ? "변화기" : issue ? "조건 입력 필요" : "—"}</span>`;
     const notes = [];
     const addNote = (text, effect = false) => {
