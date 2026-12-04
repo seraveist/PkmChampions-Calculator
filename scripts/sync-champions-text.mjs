@@ -73,7 +73,7 @@ export async function syncChampionsText({ commit, destination = output, fetchImp
       return readGameLabels(await (await get(url)).json(), prefix);
     }),
   ]);
-  const snapshot = { repository, commit, regulationItemsUrl, regulationPokemonUrl, officialItems, officialPokemon };
+  const snapshot = { repository, commit, regulation: 'M-D', regulationItemsUrl, regulationPokemonUrl, officialItems, officialPokemon };
   Object.keys(sources).forEach((key, index) => { snapshot[key] = tables[index]; });
   const temp = destination + '.' + randomUUID() + '.tmp';
   try {

@@ -36,7 +36,7 @@ function renderFineTuneMy() {
     pokemonId:my.pokemonIdx, value:p ? pkName(p) : '',
     inputClass:'ft-cb-input',inputAttrs:{'data-ft-pick':'my','aria-label':'내 포켓몬'},
     primaryActions:'<button type="button" class="ui-label-action" data-party-import-target="finetune:my">불러오기</button>',
-    titleActions:p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action" data-ft-apply-side="atk">공격측 적용</button><button type="button" class="ui-label-action" data-ft-apply-side="def">방어측 적용</button></div>' : '',
+    titleActions:p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action" data-ft-apply-side="atk">대면 적용 · 내가 공격측</button><button type="button" class="ui-label-action" data-ft-apply-side="def">대면 적용 · 내가 방어측</button></div>' : '',
     metaActions:renderToolFormCombobox({pokemonId:my.pokemonIdx,inputClass:'ft-cb-input',pickAttr:'data-ft-pick',pickValue:'myForm'}),
   });
   const ev = ftEvSummary(my), bulk = p ? ftBulkMetrics(my) : null;
@@ -72,6 +72,12 @@ function renderFineTuneOpp() {
 function renderFineTuneSpeed() {
   const container = document.getElementById('ft-speed-body');
   if (!container) return;
+  const input = document.getElementById('ftTargetSpeed');
+  const error = document.getElementById('ftSpeedError');
+  if (input?.validity && error) {
+    error.hidden = input.validity.valid;
+    input.setAttribute('aria-invalid', String(!input.validity.valid));
+  }
   const my = fineTuneState.my;
   if (!PokemonById[my.pokemonIdx]) { renderTrustedHTML(container,'<div class="empty-state">내 포켓몬을 선택하세요.</div>'); return; }
   const rows = ftBuildSpeedTable(), margin = ftClampInt(fineTuneState.margin,0,999);
@@ -86,9 +92,9 @@ function renderFineTuneAll() {
   renderFineTuneMy();
   renderFineTuneHp();
   renderFineTuneOpp();
-  renderFineTuneSpeed();
   const targetInput = document.getElementById('ftTargetSpeed');
   if (targetInput && targetInput !== active) targetInput.value = fineTuneState.targetSpeed;
+  renderFineTuneSpeed();
   if (stat) {
     const input = document.querySelector(`[data-ft-ev="${stat}"]`);
     input?.focus({ preventScroll: true });

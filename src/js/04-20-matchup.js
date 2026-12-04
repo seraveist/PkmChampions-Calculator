@@ -1,6 +1,6 @@
+import { moveSearchTerms, AbilityById, BATTLE_TYPES, ItemById, MOD, MoveById, POKEMON, PokemonById, TYPE_KO, abName, abilityData, escapeHTML, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
 import { RotomUI } from './01-10-rotom-ui.js';
 import { bindUiTabKeyboard, syncUiTabs } from './01-20-html-structure.js';
-import { AbilityById, BATTLE_TYPES, ItemById, MOD, MoveById, POKEMON, PokemonById, TYPE_KO, abName, abilityData, escapeHTML, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
 import { calcFormGroupForPokemon, calcMatches, calcMoveCategoryLabel, calcSearchText, defaultPokemonAbilityId, sortMovesForCalcSelect, sortPokemonForCalcSelect } from './03-10-calc-state.js';
 import { renderToolTypePills } from './03-11-calc-shared-render.js';
 import { wirePokemonSelectCombobox, wireSharedComboboxKeyboard } from './03-20-calc-combobox.js';
@@ -272,9 +272,7 @@ function coverageMovePool(slot) {
 function matchupMoveMatchesQuery(move, search) {
   return calcMatches(
     search,
-    move.id,
-    move.name,
-    move.koName,
+    ...moveSearchTerms(move),
     mvName(move),
     move.type,
     TYPE_KO[move.type],
@@ -340,6 +338,8 @@ function renderMatchupCoverageField() {
   const box = document.getElementById('matchupCoverageField');
   if (!box) return;
   box.hidden = matchupMode !== 'coverage';
+  const note = document.getElementById('matchupCoverageNote');
+  if (note) note.hidden = box.hidden;
   for (const key of ['weather', 'terrain']) {
     const select = document.getElementById(`matchup-${key}`);
     if (!select) continue;

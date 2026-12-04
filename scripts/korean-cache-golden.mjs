@@ -68,6 +68,7 @@ try {
   const game = JSON.parse(saved);
   assert.equal(game.moveDescriptions['1'], '테스트 원문');
   assert.deepEqual(game.officialPokemon, ['658_1','978_2']);
+  assert.equal(game.regulation, 'M-D');
   assert.deepEqual(game.officialItems, ['heatranite','tatsugirinite']);
   for (broken of ['item.html','pokemon.html','wazainfo_syn']) {
     await assert.rejects(syncChampionsText(options), /503/);

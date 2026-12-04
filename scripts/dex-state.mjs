@@ -27,7 +27,7 @@ const api = new Function('document', 'window', `${source}\n
   return { state, MOVES, ABILITIES, PokemonById, MoveById, AbilityById, dexViewState,
     makeSideState, makeFieldState, calcStats, computeVariableBp, applyMoveToCalcSlot,
     applyDexAction, calcMoveWithConditions, movePowerLabel, movePowerNote, renderMoveDetail,
-    renderAbilityDetail, renderPokemonDetail, renderLearnsetByType, handleLearnsetFilterClick,
+    partyPresetParseShowdownParty, parsePartyPresetBackup, calcRenderMoveOption, partyPresetOptions, renderAbilityDetail, renderPokemonDetail, renderLearnsetByType, handleLearnsetFilterClick,
     dexScopeEntries, dexMoveTraits };
 `)(document, { innerWidth: 1280, addEventListener() {} });
 const mergedMoves = applyModOverrides(
@@ -65,6 +65,28 @@ test('Move list and detail agree on variable, fixed-damage, OHKO and status labe
   assert.equal(api.movePowerLabel(api.MoveById.seismictoss), '고정 피해');
   assert.equal(api.movePowerLabel(api.MoveById.fissure), '일격');
   assert.equal(api.movePowerLabel(api.MoveById.protect), '—');
+});
+test('Move pickers share Dex power labels and party/JSON/Dex enforce M-D legality', () => {
+  for (const move of api.MOVES) assert(api.calcRenderMoveOption({ id: move.id, raw: move }, '').includes('위력 </span>' + api.movePowerLabel(move) + '</strong>'), move.id);
+  const warnings = [];
+  const [member] = api.partyPresetParseShowdownParty('Regieleki\nAbility: Levitate\n- Surf\n- Thunderbolt', warnings);
+  assert.equal(member.ability, 'transistor');
+  assert.deepEqual(member.moves.slice(0, 2), ['', 'thunderbolt']);
+  assert.equal(warnings.length, 2);
+  assert(api.partyPresetOptions('move', member, 'Thunderbolt').some(m => m.id === 'thunderbolt'));
+  for (const invalid of [{ moves: ['surf'] }, { ability: 'levitate' }]) {
+    assert.throws(() => api.parsePartyPresetBackup({ parties: [{ members: [{ ...member, ...invalid }] }] }));
+  }
+  api.state.atk = api.makeSideState('regieleki');
+  const before = structuredClone(api.state.atk);
+  api.applyDexAction('move-0', { type: 'move', id: 'surf' });
+  assert.deepEqual(api.state.atk, before);
+  assert(api.renderAbilityDetail(api.AbilityById.transistor)[0].includes('공격·특수공격 보정'));
+  for (const [id, effect] of Object.entries({struggle:'1/4', geargrind:'2회', shelltrap:'물리', boltbeak:'2배', fishiousrend:'2배', anchorshot:'교체'})) {
+    assert(api.MoveById[id].desc.includes(effect), id);
+    assert(api.MoveById[id].descSource, id);
+  }
+  assert(api.MoveById.struggle.desc.includes('무속성'));
 });
 test('Every emitted variable mechanic has a useful condition note', () => {
   for (const move of api.MOVES.filter(m => m.variableBpKind)) assert(api.movePowerNote(move), move.id);

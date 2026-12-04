@@ -1,7 +1,7 @@
 import { repeatDamageKo } from './02-repeat-damage.js';
 import { RotomUI } from './01-10-rotom-ui.js';
-import { AbilityById, ItemById, MoveById, PokemonById, abName, escapeHTML, getStabMod, mvName } from './01-core.js';
-import { calculatePowerDamage, displayName, formatCalcMultiplier, hkoLabel, powerMoveField } from './02-engine.js';
+import { AbilityById, ItemById, MoveById, PokemonById, abName, escapeHTML, getStabMod, movePowerLabel, mvName } from './01-core.js';
+import { calculateDamage, calculatePowerDamage, displayName, formatCalcMultiplier, hkoLabel, powerMoveField } from './02-engine.js';
 import { calcMoveConditionIssue, calcMoveWithConditions, isFixedPowerMove, state } from './03-10-calc-state.js';
 import { renderToolTypePills } from './03-11-calc-shared-render.js';
 import { estimateMovePower } from './03-20-calc-combobox.js';
@@ -90,7 +90,13 @@ function powerUiResultNote(note) {
 function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(slot,calc)) {
   const {base,move,result,ko,issue,movePower,orderRanges} = calculated;
   const powerMarkup = `<div class="move-power"><span class="move-power-label">결정력</span><strong class="move-power-value">${typeof movePower.eff === 'number' ? movePower.eff.toLocaleString('ko-KR') : '—'}</strong></div>`;
-  const pickerContent = `<span class="move-name picker-label">${powerUiEscape(base ? mvName(base) : '기술 선택')}</span>${base ? `<span class="move-meta">${powerUiType(result?.moveType || move?.type || base.type)}<span>${powerUiCategoryNames[result?.category || base.cat]}</span><span>${result?.bp ? `위력 ${result.bp}` : base.cat === 'Status' ? '' : base.bp ? `위력 ${base.bp}` : '조건부'}</span></span>` : ''}`;
+  let powerText = '';
+  if (base && base.cat !== 'Status') {
+    const listedPower = movePowerLabel(base);
+    const power = isFixedPowerMove(base) ? listedPower : result?.bp || listedPower;
+    powerText = typeof power === 'number' || power === '80/160' ? '위력 ' + power : power;
+  }
+  const pickerContent = `<span class="move-name picker-label">${powerUiEscape(base ? mvName(base) : '기술 선택')}</span>${base ? `<span class="move-meta">${powerUiType(result?.moveType || move?.type || base.type)}<span>${powerUiCategoryNames[result?.category || base.cat]}</span><span>${powerUiEscape(powerText)}</span></span>` : ''}`;
 
   let damage = `<span class="empty-damage">${base?.cat === 'Status' ? '변화기' : issue ? '조건 입력 필요' : '—'}</span>`;
   const notes = [];
@@ -120,6 +126,13 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
       addNote(calculated.branchNote || '동속 · 기술 설정에서 행동 순서 선택');
     }
     if (ko?.sub) for (const note of ko.sub.split(' · ')) addNote(note);
+    // Compare direct damage with the pre-immunity range even if residual damage can KO.
+    const blocked = max > 0 && result.immunityNotes?.length && calculateDamage(calc.atk, calc.def, move, {
+      ...powerMoveField(calc.atk, calc.def, move, calc.field), damagePurpose: 'observed', resolveHitState: true, singleHitCalculation: true,
+    })?.effectiveness === 0;
+    if (blocked || (max > 0 && ko?.label === '무효')) {
+      damage = '<strong class="damage-text">실제 피해 0 HP</strong><small class="damage-basis">차단 전 일반 피해 ' + min + '–' + max + ' HP</small>';
+    }
   } else if (issue) addNote(issue);
   const koMarkup = ko ? `<strong>${powerUiEscape([ko.label,ko.turns].filter(Boolean).join(' '))}</strong>${ko.pct ? ` <span class="ko-probability">${powerUiEscape(ko.pct)} 확률</span>` : ''}` : '';
   return {

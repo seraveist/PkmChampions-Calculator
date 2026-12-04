@@ -26,7 +26,7 @@
 .dex-table th[aria-sort=descending] .dex-sort-button::after { content:' ↓';color:var(--accent); }
 .dex-row-open { border:0;background:none;text-align:left;min-height:44px;max-width:100%;width:100%;font:inherit;color:var(--ink);font-weight:650;cursor:pointer; }
 .dex-pokemon-name-wrap { display:flex;align-items:center;gap:8px;min-width:0; }
-.dex-pokemon-name-text { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.dex-pokemon-name-text { min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25; }
 .dex-list-sprite { flex:0 0 32px;width:32px;height:36px; }
 .dex-type-cell .type-pill { margin-right:3px; }
 .badge-mega { display:none; }
@@ -46,6 +46,8 @@
 #dexTableMoves th:first-child { width:165px; }
 #dexTableMoves th:nth-child(2),#dexTableMoves th:nth-child(3) { width:65px; }
 #dexTableMoves th.num { width:50px; }
+#dexTableMoves th:nth-child(4) { width:6.8em; }
+#dexTableAbilities .dex-en-cell { white-space:normal;overflow-wrap:anywhere; }
 #dexTableAbilities,#dexTableItems { min-width:600px; }
 #dexTableAbilities th:first-child,#dexTableItems th:first-child { width:155px; }
 #dexTableAbilities th:nth-child(2),#dexTableItems th:nth-child(2) { width:160px; }

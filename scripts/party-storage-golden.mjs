@@ -20,9 +20,10 @@ function fixture({raw=null,readFails=false,sharedStorage,locks}={}) {
     localStorage:{getItem(k){if(env.readFails)throw new Error('blocked');return storage.get(k)??null;},setItem(k,v){env.writes++;if(env.failWrite)throw new Error('quota');storage.set(k,v);}},
     renderPartyPresetModal(){env.renders++;},
     async confirmPartyPresetReplacement(options){env.prompts.push(options);return typeof env.confirm==='function'?env.confirm():env.confirm;},
+    pkName:p=>p.koName || p.name, mvName:m=>m.koName || m.name, abName:a=>a.koName || a.name,
     toId:v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,''),defaultPokemonAbilityId:()=>ability.id,defaultPokemonItemId:()=>'',defaultPokemonTypes:()=>['Normal'],setSideDamageBlockActive(){},
   });
-  const sources=['04-00-party-presets-state.js','04-02-party-presets-integration.js'].map(file=>readSourceFileSync(path.join(ROOT,'src/js',file),'utf8')).join('\n');
+  const sources=['01-05-roster.js','04-00-party-presets-state.js','04-02-party-presets-integration.js'].map(file=>readSourceFileSync(path.join(ROOT,'src/js',file),'utf8')).join('\n');
   vm.runInContext(sources+`\nconfigurePartyPresetUi({confirm:confirmPartyPresetReplacement,refresh:refreshPartyPresetViews,render:renderPartyPresetModal});globalThis.api={parsePartyPresetBackup,importPartyPresetJsonFile,undoPartyPresetImport,savePartyPresetData,partyPresetExportPayload,importPartyPresetShowdownText,setPartyPresetStatus,updatePartyPresetBackupControls, getData:()=>partyPresetData,setData:setPartyPresetData,getUndo:()=>partyPresetPreviousImport};`,context);
   const api=context.api;
   const read=()=>clone(api.getData());

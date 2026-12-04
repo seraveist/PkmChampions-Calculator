@@ -1,4 +1,5 @@
-import { AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STATS, toId } from './01-core.js';
+import { pokemonLearnsMove, pokemonHasAbility } from './01-05-roster.js';
+import { pkName, mvName, abName, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STATS, toId } from './01-core.js';
 
 
 /* Party presets: state and persistence. */
@@ -164,8 +165,8 @@ function normalizePartyPresetMember(member = {}) {
   const pokemon = PokemonById[member.pokemon];
   const slots = Object.values(pokemon?.ab || {}).map(toId);
   const saved = member.ability;
-  const ability = saved && AbilityById[saved] ? (slots.includes(saved) ? saved : slots[0] || '') : '';
-  const moves = Array.from({ length: 4 }, (_, index) => member.moves?.[index] || '');
+  const ability = saved && AbilityById[saved] ? (pokemonHasAbility(pokemon, saved) ? saved : slots[0] || '') : '';
+  const moves = Array.from({ length: 4 }, (_, index) => pokemonLearnsMove(pokemon, member.moves?.[index]) ? member.moves[index] : '');
   return {
     pokemon: PokemonById[member.pokemon] ? member.pokemon : '',
     ability,
@@ -233,6 +234,12 @@ function parsePartyPresetBackup(payload, { checkIds = true } = {}) {
       if (member.moves !== undefined) {
         if (!Array.isArray(member.moves) || member.moves.length > 4) fail('기술 목록은 최대 4개여야 합니다.');
         member.moves.forEach(id => checkId(id, MoveById, '기술'));
+      }
+      if (checkIds && member.pokemon) {
+        const pokemon = PokemonById[member.pokemon];
+        const invalidMove = member.moves?.find(id => id && !pokemonLearnsMove(pokemon, id));
+        if (invalidMove) fail(pkName(pokemon) + '의 습득 기술에 ' + mvName(MoveById[invalidMove]) + ' 기술이 없습니다.');
+        if (member.ability && !pokemonHasAbility(pokemon, member.ability)) fail(pkName(pokemon) + '의 특성에 ' + abName(AbilityById[member.ability]) + ' 특성이 없습니다.');
       }
       if (member.evs !== undefined) {
         if (!partyPresetIsRecord(member.evs)) fail('노력치 항목의 형식을 확인해 주세요.');

@@ -23,7 +23,7 @@ vm.runInContext(fs.readdirSync(dir).filter(n => n.endsWith('.js') && !n.startsWi
 
 let passed=0;
 function check(name,code){const start=Date.now();try{vm.runInContext('(()=>{'+code+'})()',ctx,{timeout:60000});passed++;console.log('[PASS] '+name+' ('+(Date.now()-start)+' ms)');}catch(e){console.error('[FAIL] '+name+': '+e.stack);process.exitCode=1;}}
-vm.runInContext(`const initialReverse = JSON.stringify(revCalcState); function setupExchange(my,opp,myMove,oppMove,order='my-first',item=''){ Object.assign(revCalcState,JSON.parse(initialReverse));revCalcState.my=makeSideState(my); revCalcState.opp.pokemonIdx=opp;revCalcState.myMove=myMove;revCalcState.myMoveSet=[myMove,'','',''];revCalcState.oppMove=oppMove;revCalcState.oppItemKnown=item;revCalcState.turnOrder=order; } function requireCheck(c,message){if(!c)throw new Error(message);} `,ctx);
+vm.runInContext(`const initialReverse = JSON.stringify(revCalcState); function setupExchange(my,opp,myMove,oppMove,order='my-first',item=''){ Object.assign(revCalcState,{hpTolerance:0},JSON.parse(initialReverse));revCalcState.my=makeSideState(my); revCalcState.opp.pokemonIdx=opp;revCalcState.myMove=myMove;revCalcState.myMoveSet=[myMove,'','',''];revCalcState.oppMove=oppMove;revCalcState.oppItemKnown=item;revCalcState.turnOrder=order; } function requireCheck(c,message){if(!c)throw new Error(message);} `,ctx);
 check('First-hit HP reaches the Eruption retaliation',`
  setupExchange('garchomp','typhlosion','dragonclaw','eruption');revCalcState.observedTheirPct='54';revCalcState.observedMyHp='154';const r=rcAnalyze();globalThis.eruptionResult=r;requireCheck(r.total>0,JSON.stringify(r));requireCheck(r.candidates.some(c=>c.nature==='brave'&&c.hpEv===0&&c.defEv===0&&c.atkEv===0),'allowed H0 C0 missing');requireCheck(r.candidates.every(c=>RC_NATURE_IDS.includes(c.nature)),'excluded nature entered inference');console.log(JSON.stringify({total:r.total,groups:r.groupTotal}));
 `);
@@ -142,6 +142,21 @@ check('Automatic unknown items include relevant offensive boosts', `
  const ids=rcActiveItemCandidates();requireCheck(ids.includes('expertbelt')&&ids.includes('lifeorb'),'automatic special item coverage missing');
  requireCheck(!ids.includes('choiceband'),'irrelevant offensive axis included');
  revCalcState.oppItemKnown='leftovers';requireCheck(rcActiveItemCandidates().join(',')==='leftovers','observed item not fixed');
+`);
+check('Focus Sash distinguishes observed fainting, natural survival and actual activation', `
+ setupExchange('regieleki','gyarados','thunderbolt','', 'my-first','focussash');
+ revCalcState.observationTiming='hit';revCalcState.observedTheirPct='0';revCalcState.oppStartHpPct=50;
+ const my=revCalcState.my, full=rcBuildOpponentState(PokemonById.gyarados,{item:'focussash'});
+ const damaged=rcSetHp(full,Math.floor(calcMaxHp(full)/2));
+ requireCheck(!rcValidateExchangeInput(MoveById.thunderbolt,null),'valid partial-HP KO was rejected');
+ requireCheck(rcExchangePaths(my,damaged,MoveById.thunderbolt,null,'my-first',new Map()).length>0,'KO missing');
+ requireCheck(!rcExchangePaths(my,full,MoveById.thunderbolt,null,'my-first',new Map()).length,'full-HP Sash produced a KO');
+ const one=rcSetHp(full,1);revCalcState.hpTolerance=1;
+ requireCheck(!rcObservedHpMatches(one,'opp'),'positive HP matched fainting');
+ revCalcState.observedTheirPct='1';
+ requireCheck(rcObservedHpMatches(one,'opp'),'natural one HP rejected');
+ requireCheck(!rcObservedHpMatches(rcSetHp(full,0),'opp'),'fainted candidate matched positive HP');
+ requireCheck(!rcExchangePaths(my,full,MoveById.thunderbolt,null,'my-first',new Map()).length,'activated Sash was used as a bulk observation');
 `);
 check('HP approximation is explicit and does not change exact own HP', `
  setupExchange('garchomp','snorlax','earthquake','bodyslam');const d=rcSetHp(rcBuildOpponentState(PokemonById.snorlax),100);

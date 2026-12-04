@@ -19,7 +19,7 @@
 .combobox-option.empty { display:block;text-align:center;color:var(--muted);font-size:var(--text-compact);padding:20px;cursor:default;height:auto; }
 .picker-detail { display:flex;align-items:center;gap:10px;min-width:0;color:var(--muted);font-size:var(--text-label);white-space:nowrap; }
 .picker-description { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.picker-move-detail { display:grid;grid-template-columns:40px 30px 26px minmax(0,1fr);gap:8px; }
+.picker-move-detail { display:grid;grid-template-columns:40px 4.6em 2.2em minmax(0,1fr);gap:8px; }
 .picker-move-detail .type-pill { padding:1px 5px;text-align:center; }
 .picker-move-power { color:var(--ink);font-size:var(--text-value);font-weight:750;text-align:center;font-variant-numeric:tabular-nums; }
 .picker-move-category { font-size:var(--text-label);text-align:center; }
@@ -33,7 +33,7 @@
 .pokemon-option-header>span:first-child { text-align:left; }
 .picker-pokemon-name { display:grid;grid-template-columns:28px 160px 83px;align-items:center;gap:8px;min-width:0; }
 .picker-pokemon-name .pokemon-sprite-slot { width:28px;height:32px; }
-.picker-pokemon-name b { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-compact); }
+.picker-pokemon-name b { min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:var(--text-compact); }
 .picker-pokemon-types { display:grid;grid-template-columns:repeat(2,40px);gap:3px; }
 .picker-pokemon-types .type-pill { text-align:center;padding:1px 4px; }
 .picker-stat { text-align:center;font-variant-numeric:tabular-nums;font-size:var(--text-label); }

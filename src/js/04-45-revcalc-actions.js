@@ -1,3 +1,4 @@
+import { confirmUiReplacement } from './01-18-confirm.js';
 import { toolStatApplyPointValue, toolStatApplyRankDelta, toolStatNormalizePointInputValue, toolStatShouldCommitPointInput } from './01-20-html-structure.js';
 import { validMoveHitCount, AbilityById, ItemById, MoveById, NATURE_BY_ID, calcMaxHp, PokemonById, abName, itName } from './01-core.js';
 import { setCalcMoveSlot } from './03-09-move-slots.js';
@@ -474,7 +475,13 @@ function bind0445RevcalcActions() {
       renderRevCalcResults();
     }
   });
-  document.getElementById('rcNewObservation')?.addEventListener('click', () => rcNewObservation());
+  document.getElementById('rcNewObservation')?.addEventListener('click', async () => {
+    if (revCalcState.opp.pokemonIdx || revCalcState.myMove || revCalcState.observedMyHp !== '' || revCalcState.observedTheirPct !== '') {
+      const accepted = await confirmUiReplacement({ title: '새 관측', message: '내 포켓몬의 배치를 유지하고 상대 포켓몬, 필드, 입력한 HP와 분석 결과를 지웁니다.', actionLabel: '관측 초기화' });
+      if (!accepted) return;
+    }
+    rcNewObservation();
+  });
 }
 
 export { rcInvalidateChangedObservation, rcReadExtraObservationInput, rcInputRefreshTimer, rcForecastRefreshId, rcScheduleForecastRefresh, rcComboKind, rcAbilityOptionsForCurrentPokemon, rcComboData, rcCurrentComboId, rcComboLabel, rcComboSearchMatches, rcApplyResultToCalc, loadSideToRevCalc, rcNewObservation, bind0445RevcalcActionsBound, bind0445RevcalcActions };

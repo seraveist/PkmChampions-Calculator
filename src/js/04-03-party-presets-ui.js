@@ -1,5 +1,6 @@
+import { confirmUiReplacement } from './01-18-confirm.js';
+import { moveSearchTerms, AbilityById, ItemById, MOVES, MoveById, NATURE_BY_ID, POKEMON, PokemonById, STATS, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML } from './01-core.js';
 import { RotomUI, uiStatTable } from './01-10-rotom-ui.js';
-import { AbilityById, ItemById, MOVES, MoveById, NATURE_BY_ID, POKEMON, PokemonById, STATS, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML } from './01-core.js';
 import { calcMatches, calcNatureLabel, calcSearchText, makeSideState, sortMovesForCalcSelect, sortPokemonForCalcSelect } from './03-10-calc-state.js';
 import { renderToolTypePills } from './03-11-calc-shared-render.js';
 import { uiWirePickerDialog } from './03-19-picker-dialog.js';
@@ -11,7 +12,7 @@ import { saveCalcMemberToParty, importPartyPresetShowdownText, partyPresetApplyP
 /* Party presets: modal UI and events. */
 function partyPresetMovePool(pokemonId) {
   const pokemon = PokemonById[pokemonId];
-  const pool = pokemon?.ls?.length ? pokemon.ls.map(id => MoveById[id]).filter(Boolean) : MOVES;
+  const pool = pokemon ? (pokemon.ls || []).map(id => MoveById[id]).filter(Boolean) : MOVES;
   return sortMovesForCalcSelect(pool);
 }
 
@@ -45,7 +46,7 @@ function partyPresetOptions(type, member, query) {
   if (type === 'move') {
     const empty = [{ id: '', label: '없음' }];
     return [...empty, ...partyPresetMovePool(member.pokemon)]
-      .filter(option => partyPresetSearch(query, option.koName || option.label || mvName(option)));
+      .filter(option => partyPresetSearch(query, option.label, ...moveSearchTerms(option)));
   }
   return [];
 }
@@ -75,6 +76,8 @@ function partyPresetComboboxHtml({partyIndex,slotIndex,type,value,label='',moveI
 }
 
 
+let lastClearedPartySlot = null;
+
 function renderPartyPresetSlot(member,partyIndex,slotIndex) {
   const p=PokemonById[member.pokemon],collapsed=p && !partyPresetExpandedSlots.has(partyPresetSlotCollapseKey(partyIndex,slotIndex));
   const total=STATS.reduce((sum,stat)=>sum+(member.evs?.[stat] || 0),0);
@@ -88,6 +91,7 @@ function renderPartyPresetSlot(member,partyIndex,slotIndex) {
       <button type="button" class="ui-button icon-button party-preset-clear" ${attrs} aria-label="포켓몬 ${slotIndex+1} 비우기" ${p ? '' : 'disabled'}>${RotomUI.icon('close')}</button>
       ${p ? `<button type="button" class="ui-button icon-button party-preset-slot-toggle" ${attrs} data-party-slot-toggle aria-label="포켓몬 ${slotIndex+1} 설정" aria-expanded="${!collapsed}" aria-controls="${detailId}">${RotomUI.icon('chevron')}</button>` : ''}
     </div>
+    ${!p && lastClearedPartySlot?.partyIndex === partyIndex && lastClearedPartySlot.slotIndex === slotIndex ? '<button type="button" class="ui-label-action" data-undo-cleared-slot>비우기 되돌리기</button>' : ''}
     ${p ? `<div class="party-preset-detail" id="${detailId}" ${collapsed ? 'hidden' : ''}>
       <div class="section-heading">${renderToolTypePills(p.types)}<span class="budget">노력치 <strong>${total}</strong> / 66</span></div>
       <div class="attributes">${['ability','item','nature'].map(type=>partyPresetComboboxHtml({partyIndex,slotIndex,type,value:member[type],label:partyPresetCurrentLabel(type,member)})).join('')}</div>
@@ -108,7 +112,7 @@ function renderPartyPresetModal() {
     return `
     <section class="party-preset-party ui-surface ${isCollapsed ? 'collapsed' : ''}" data-party-index="${partyIndex}">
       <div class="party-preset-party-head">
-        <div class="party-preset-party-title"><button type="button" class="ui-button icon-button" data-party-toggle="${partyIndex}" aria-label="파티 ${partyIndex+1} 접기" aria-expanded="${!isCollapsed}" aria-controls="party-slots-${partyIndex}">${RotomUI.icon('chevron')}</button>
+        <div class="party-preset-party-title"><button type="button" class="ui-button icon-button" data-party-toggle="${partyIndex}" aria-label="파티 ${partyIndex+1} ${isCollapsed ? '펼치기' : '접기'}" aria-expanded="${!isCollapsed}" aria-controls="party-slots-${partyIndex}">${RotomUI.icon('chevron')}</button>
           <input type="text" class="ui-control party-preset-name-input" data-party-name-index="${partyIndex}" value="${escapeHTML(partyName)}" maxlength="${PARTY_PRESET_MAX_NAME_LENGTH}" aria-label="파티 ${partyIndex + 1} 이름">
           <span class="party-preset-party-count">${filledCount}/6</span>
         </div>
@@ -162,7 +166,8 @@ function ensurePartyPresetModal() {
             <h2 id="partyPresetTextTitle">Showdown 텍스트</h2>
             <button type="button" class="ui-button icon-button party-preset-close" aria-label="닫기" id="partyPresetTextClose">${RotomUI.icon('close')}</button>
           </div>
-          <textarea id="partyPresetTextArea" class="ui-control party-preset-textarea" aria-labelledby="partyPresetTextTitle" spellcheck="false"></textarea>
+          <p id="partyPresetEvGuide">EVs는 챔피언스 포인트 단위입니다. 예: 2 HP / 32 SpA / 32 Spe. 일반 EV를 환산하지 않으며 능력당 32, 합계 66을 넘으면 능력치 순서대로 제한합니다.</p>
+          <textarea aria-describedby="partyPresetEvGuide" id="partyPresetTextArea" class="ui-control party-preset-textarea" aria-labelledby="partyPresetTextTitle" spellcheck="false"></textarea>
         <p class="party-preset-status" id="partyPresetTextStatus" role="status"></p>
           <div class="party-preset-text-actions">
             <button type="button" class="ui-label-action party-preset-action" id="partyPresetTextApply">가져오기 적용</button>
@@ -175,37 +180,8 @@ function ensurePartyPresetModal() {
   document.body.appendChild(modal);
 }
 
-function confirmPartyPresetReplacement({ title, message, actionLabel }) {
-  return new Promise((resolve, reject) => {
-    const previousFocus = document.activeElement;
-    const dialog = document.createElement('dialog');
-    dialog.id = 'partyPresetConfirm';
-    dialog.className = 'ui-dialog ui-surface party-preset-confirm';
-    dialog.setAttribute('aria-labelledby', 'partyPresetConfirmTitle');
-    dialog.setAttribute('aria-describedby', 'partyPresetConfirmMessage');
-    renderTrustedHTML(dialog, `<div class="dialog-heading"><h2 id="partyPresetConfirmTitle"></h2></div>
-      <p id="partyPresetConfirmMessage" class="party-preset-confirm-message"></p>
-      <div class="dialog-actions"><button type="button" class="ui-button" data-party-confirm-cancel>취소</button>
-      <button type="button" class="ui-button ui-button--primary" data-party-confirm-apply></button></div>`);
-    dialog.querySelector('h2').textContent = title;
-    dialog.querySelector('p').textContent = message;
-    const cancel = dialog.querySelector('[data-party-confirm-cancel]');
-    cancel.textContent = '취소';
-    const apply = dialog.querySelector('[data-party-confirm-apply]');
-    apply.textContent = actionLabel;
-    cancel.addEventListener('click', () => dialog.close('cancel'));
-    apply.addEventListener('click', () => dialog.close('apply'));
-    dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close('cancel'); });
-    dialog.addEventListener('close', () => {
-      const accepted = dialog.returnValue === 'apply';
-      dialog.remove();
-      partyPresetRestoreFocus(previousFocus);
-      resolve(accepted);
-    }, { once: true });
-    document.body.appendChild(dialog);
-    try { dialog.showModal(); cancel.focus({ preventScroll: true }); }
-    catch (error) { dialog.remove(); reject(error); }
-  });
+function confirmPartyPresetReplacement(options) {
+  return confirmUiReplacement(options);
 }
 
 function openPartyPresetModal() {
@@ -224,6 +200,7 @@ function openPartyPresetModal() {
 }
 
 function closePartyPresetModal() {
+  lastClearedPartySlot = null;
   const modal = document.getElementById('partyPresetModal');
   if (!modal) return;
   closePartyPresetTextDialog({ restoreFocus: false });
@@ -446,6 +423,7 @@ function updatePartyPresetName(input, { normalize = false } = {}) {
 }
 
 function updatePartyPresetPokemon(partyIndex, slotIndex, pokemonId) {
+  if (lastClearedPartySlot?.partyIndex === partyIndex && lastClearedPartySlot.slotIndex === slotIndex) lastClearedPartySlot = null;
   const member = partyPresetMember(partyIndex, slotIndex);
   if (!pokemonId) {
     partyPresetData.parties[partyIndex].members[slotIndex] = blankPartyPresetMember();
@@ -531,11 +509,25 @@ function wirePartyPresetInputs() {
     button.addEventListener('click', () => {
       const partyIndex = Number(button.dataset.partyIndex);
       const slotIndex = Number(button.dataset.slotIndex);
+      lastClearedPartySlot = { partyIndex, slotIndex, member: partyPresetMemberClone(partyPresetMember(partyIndex, slotIndex)) };
       partyPresetData.parties[partyIndex].members[slotIndex] = blankPartyPresetMember();
       partyPresetExpandedSlots.delete(partyPresetSlotCollapseKey(partyIndex, slotIndex));
       savePartyPresetData();
       renderPartyPresetModal();
+      modal.querySelector('[data-undo-cleared-slot]')?.focus();
     });
+  });
+  const undo = modal.querySelector('[data-undo-cleared-slot]');
+  undo?.addEventListener('click', () => {
+    if (!lastClearedPartySlot) return;
+    const { partyIndex, slotIndex, member } = lastClearedPartySlot;
+    if (partyPresetMember(partyIndex, slotIndex).pokemon) return;
+    lastClearedPartySlot = null;
+    partyPresetData.parties[partyIndex].members[slotIndex] = member;
+    savePartyPresetData();
+    renderPartyPresetModal();
+    modal.querySelector('.party-preset-clear[data-party-index="' + partyIndex + '"][data-slot-index="' + slotIndex + '"]')?.focus();
+    setPartyPresetStatus(pkName(PokemonById[member.pokemon]) + ' 복구');
   });
   modal.querySelectorAll('[data-party-showdown-import]').forEach(button => {
     button.addEventListener('click', () => {
@@ -563,6 +555,7 @@ function wirePartyPresetInputs() {
 }
 
 function refreshPartyPresetViews() {
+  lastClearedPartySlot = null;
   const modal = document.getElementById('partyPresetModal');
   if (modal?.open) renderPartyPresetModal();
   if (document.getElementById('partyPresetPickerModal')?.open) renderPartyPresetPicker();
@@ -570,7 +563,7 @@ function refreshPartyPresetViews() {
 
 function initPartyPresets() {
   if (partyPresetModalReady) return;
-  configurePartyPresetUi({ confirm: confirmPartyPresetReplacement, refresh: refreshPartyPresetViews, render: renderPartyPresetModal });
+  configurePartyPresetUi({ confirm: confirmPartyPresetReplacement, refresh: refreshPartyPresetViews, render: () => { lastClearedPartySlot = null; renderPartyPresetModal(); } });
   setPartyPresetModalReady(true);
   window.addEventListener('storage', event => {
     if (event.key !== PARTY_PRESET_STORAGE_KEY && event.key !== null) return;

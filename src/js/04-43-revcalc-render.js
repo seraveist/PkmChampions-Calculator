@@ -235,13 +235,14 @@ function renderRevCalcResults() {
     return;
   }
   if (r.error) {
+    rcSetStagePanelState('rc-results-panel', 'error', '입력 확인');
     renderTrustedHTML(container, `<div class="empty-state error ui-empty">분석 오류: ${escapeHTML(r.error)}</div>`);
     return;
   }
 
   if (!r.results.length) {
     renderTrustedHTML(container, `
-      <div class="empty-state ui-empty">대표 성격 10종의 HP 우선 배분과 현재 관측을 함께 만족하는 형태가 없습니다. 최종 HP, 행동 순서, 관측 도구와 기술 조건을 확인해 주세요.</div>
+      <div class="empty-state ui-empty">대표 성격 10종의 HP 우선 배분과 현재 관측을 함께 만족하는 형태가 없습니다. 최종 HP, 행동 순서, 관측 도구와 기술 조건을 확인해 주세요. 기합의띠가 실제로 발동해 1 HP로 생존한 경로는 내구 추정에서 제외합니다.</div>
     `);
     return;
   }

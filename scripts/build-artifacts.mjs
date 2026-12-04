@@ -20,7 +20,8 @@ function styleFiles(dir, prefix='') {
 }
 export function buildInputs() {
   const data=buildGameData();
-  const template=fs.readFileSync(path.join(ROOT,'src/calc-template.html'),'utf8');
+  if (!/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/.test(data.rules.regulation || '')) throw new Error('Missing regulation in the game snapshot');
+  const template=fs.readFileSync(path.join(ROOT,'src/calc-template.html'),'utf8').replace('__REGULATION__', data.rules.regulation);
   const themeMatch=template.match(/<script>\s*(\(function \(\) \{[\s\S]*?pkchamps-theme[\s\S]*?)<\/script>/);
   if(!themeMatch) throw new Error('Theme bootstrap is missing from the source template.');
   const css=['@layer '+CSS_LAYER_ORDER.join(', ')+';', ...styleFiles(path.join(ROOT,'src/styles')).map(file=>
