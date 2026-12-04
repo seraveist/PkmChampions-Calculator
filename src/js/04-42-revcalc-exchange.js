@@ -57,7 +57,7 @@ function rcDamageCacheKey(a, d, move, field) {
     move.variableBpKind === 'userWasHitDouble' && a.wasHit, move.variableBpKind === 'targetWasHitDouble' && d.wasHit,
     move.fixedDamageKind === 'receivedDamage' ? [a.receivedDamage, a.receivedDamageCategory] : null, a.fickleBeamMode, a.stockpileCount,
     a.boosterEnergyState, a.flashFireActive, !!a.proteanUsed, !!a.electricCharged, a.unburdenActive, a.slowStartActive, a.fallenAllies,
-    d.boosterEnergyState, d.damageBlockActive, d.disguiseBroken, d.healBlock, a.hangry, a.tailwind, d.tailwind, a.paradoxActive, d.paradoxActive,
+    d.boosterEnergyState, d.damageBlockActive, d.disguiseBroken, !!d.focusSashActivated, d.healBlock, a.hangry, a.tailwind, d.tailwind, a.paradoxActive, d.paradoxActive,
     a.timesAttacked, a.forcedGrounded, d.forcedGrounded, a.metronomeUses, a.types, d.types, !!a.glaiveRushExposed, !!d.glaiveRushExposed, a.tera, d.tera, a.teraType, d.teraType, field]);
 }
 
@@ -104,7 +104,11 @@ function rcObservedHpMatches(side, role) {
   const raw = role === 'my' ? revCalcState.observedMyHp : revCalcState.observedTheirPct;
   if (raw === '' || raw == null) return true;
   const hp = rcHp(side);
-  return role === 'my' ? hp === Number(raw) : Math.abs(Math.floor(hp / calcMaxHp(side) * 100 + 1e-9) - Number(raw)) <= (revCalcState.hpTolerance || 0);
+  const observed = Number(raw);
+  if (role === 'my' || observed === 0 || hp === 0) return hp === observed;
+  if (side.focusSashActivated && hp === 1) return false;
+  const percent = Math.max(1, Math.floor(hp / calcMaxHp(side) * 100 + 1e-9));
+  return Math.abs(percent - observed) <= (revCalcState.hpTolerance || 0);
 }
 
 function rcActionChangesOwnHp(move, side, target, projectLifeOrb = false) {
@@ -200,8 +204,6 @@ function rcValidateExchangeInput(myMove, oppMove) {
   if (!Number.isFinite(Number(revCalcState.oppStartHpPct)) || Number(revCalcState.oppStartHpPct) < 0.01 || Number(revCalcState.oppStartHpPct) > 100) return '상대 시작 HP %를 0.01~100으로 입력해 주세요.';
   if (myMove?.overrideOffensivePokemon && oppMove && revCalcState.observedMyHp !== '' && rcMoveOffenseStat(oppMove) !== 'atk') return '속임수와 상대의 별도 공격축을 함께 추정하는 조합은 아직 지원하지 않습니다. 상대 피격 HP만으로 먼저 추정해 주세요.';
   if (!(myMove && revCalcState.observedTheirPct !== '') && !(oppMove && revCalcState.observedMyHp !== '')) return '사용 기술과 최종 남은 HP를 한쪽 이상 입력해 주세요.';
-  const spent = revCalcState.oppItemKnown === 'focussash' && Number(revCalcState.observedTheirPct) <= 1 && revCalcState.observedTheirPct !== '';
-  if (spent) return '기합의띠 발동으로 HP 1이 된 상대는 내구 형태 추정 대상에서 제외합니다.';
   for (const [role, move] of [['my', myMove], ['opp', oppMove]]) {
     if (move?.variableBpKind === 'stockpile' && !Number(revCalcState.observedMoveOptions?.[role]?.stockpileCount)) return `${role === 'my' ? '내' : '상대'} 토해내기의 비축 횟수를 입력해 주세요.`;
   }

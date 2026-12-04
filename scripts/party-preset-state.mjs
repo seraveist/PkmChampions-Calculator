@@ -53,6 +53,7 @@ function loadPartyPresetApi() {
   if (!escapeHtmlSource) throw new Error('escapeHTML source is missing');
 
   const source = `${escapeHtmlSource}
+    ${readFileSync(path.join(ROOT, 'src', 'js', '01-05-roster.js'), 'utf8')}
     ${readFileSync(path.join(ROOT, 'src', 'js', '04-00-party-presets-state.js'), 'utf8')}
     ${readFileSync(path.join(ROOT, 'src', 'js', '04-02-party-presets-integration.js'), 'utf8')}
     globalThis.__partyApi = {

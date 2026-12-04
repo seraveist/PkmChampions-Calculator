@@ -78,7 +78,7 @@
           <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allySteelySpirit">아군 강철정신</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyBattery">배터리</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyPowerSpot">파워스폿</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyFriendGuard">프렌드가드</label>
         </div>
       </details>
-      <section class="calc-results-panel results-section" id="damage-results"><div class="section-heading"><h3>기술별 피해</h3><div class="ui-surface target-summary" id="target-hp"></div></div><div id="entry-effects" class="entry-effects"></div><div id="calc-results-body" class="move-rows ui-surface"></div></section>
+      <section class="calc-results-panel results-section" id="damage-results"><div class="section-heading"><h3>기술별 피해</h3><div class="ui-surface target-summary" id="target-hp"></div></div><small class="damage-basis">피해율은 최대 HP 기준 · KO 타수는 현재 HP 기준</small><div id="entry-effects" class="entry-effects"></div><div id="calc-results-body" class="move-rows ui-surface"></div></section>
       <p id="calculation-status" class="sr-only" role="status" aria-live="polite"></p>
     </section>
 
@@ -128,7 +128,7 @@
         <section class="ui-panel participant-panel defense ft-speed-panel"><div class="ui-panel-head"><h3 class="side-label">상대 / 스피드</h3></div><div class="ui-panel-body">
           <div id="ft-opp-body"></div>
           <section class="ft-speed-embedded"><div class="section-heading"><h3>스피드 비교</h3><label class="ft-margin-field">차이 <span class="ui-number-prefix"><span aria-hidden="true">+</span><input class="ui-control ui-number" type="number" inputmode="numeric" id="ftMargin" min="0" max="999" value="1" aria-label="추월 마진"></span></label></div>
-            <label class="form-field">상대 속도 직접 입력<input class="ui-control ui-number" type="number" id="ftTargetSpeed" min="1" max="10000" placeholder="선택"></label>
+            <label class="form-field">상대 속도 직접 입력<input class="ui-control ui-number" type="number" id="ftTargetSpeed" min="1" max="10000" aria-describedby="ftSpeedError" placeholder="선택"><small id="ftSpeedError" role="status" hidden>1~10,000 사이의 정수를 입력하세요.</small></label>
             <div id="ft-speed-body"></div>
           </section>
         </div></section>
@@ -140,7 +140,7 @@
       <div class="page-heading"><h2>상성표</h2><button type="button" class="ui-label-action" data-party-import-target="matchup">파티 불러오기</button></div>
       <div class="matchup-mode-tabs" id="matchupModeTabs" aria-label="상성표 모드" role="tablist">
         <button type="button" class="ui-button ui-button--filter matchup-mode-btn active" data-matchup-mode="defense" role="tab" aria-selected="true" tabindex="0">방어 상성</button>
-        <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">타점 분석</button>
+        <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 기술 타입 분포</button>
       </div>
       <div class="matchup-slots" id="matchupSlots"></div>
       <details class="field-panel ui-surface" id="matchupCoverageField" hidden><summary class="ui-disclosure"><span class="field-label"><span data-ui-icon="settings"></span>필드 설정</span><span data-ui-icon="chevron"></span></summary><div class="field-controls">
@@ -149,6 +149,7 @@
       </div></details>
       <div class="matchup-coverage-inputs" id="matchupCoverageInputs"></div>
       <section class="matchup-results-panel"><div class="section-heading"><h3>타입별 분포</h3><span class="matchup-scroll-hint" id="matchupScrollHint" role="status" hidden>좌우 스크롤</span></div>
+        <p id="matchupCoverageNote" hidden>해당 타입의 공격 기술을 가진 포켓몬 수입니다. 같은 타입 기술을 여러 개 가져도 한 마리로 셉니다.</p>
         <div class="matchup-table-wrap" role="region" aria-label="상성 결과 표" tabindex="0"><table class="ui-data-table matchup-table" id="matchupTable"><thead id="matchupHead"></thead><tbody id="matchupBody"></tbody></table></div>
         <div class="matchup-legend" id="matchupLegend"></div>
       </section>
@@ -247,7 +248,7 @@
                 <th class="sortable" data-sort="koName" aria-sort="none"><button type="button" class="dex-sort-button">이름</button></th>
                 <th>영문명</th>
                 <th>설명</th>
-                <th>상태</th>
+                <th>분류</th>
               </tr>
             </thead>
             <tbody id="dexBodyItems"></tbody>
@@ -268,7 +269,7 @@
 </div>
 
 <footer class="site-footer" aria-label="사이트 정보">
-  <p>비공식 팬 도구 · 데이터 M-C <time datetime="2026-09-09">2026-09-09</time></p>
+  <p>비공식 팬 도구 · 레귤레이션 <span data-regulation>__REGULATION__</span></p>
   <nav class="site-footer-links" aria-label="사이트 참고 링크">
     <a href="#calculation-guide">계산 기준</a>
     <a href="https://github.com/smogon/pokemon-showdown" target="_blank" rel="noopener noreferrer">데이터 출처 · Pokémon Showdown</a>
@@ -279,7 +280,7 @@
 <section id="calculation-guide" class="calculation-guide" aria-labelledby="calculation-guide-title" tabindex="-1">
   <h2 id="calculation-guide-title">계산 기준</h2>
   <p><strong>피해 범위와 결정력</strong> · 타입 자체가 무효면 피해는 0 HP입니다. 특성으로 공격을 막는 경우에는 특성 배지와 함께 차단 전의 일반 피해를 보여 줍니다. 결정력은 공격측 화력을 비교하는 값입니다.</p>
-  <p><strong>KO 타수</strong> · 한 타는 기술 한 번 사용입니다. 명중을 전제로 현재 HP, 탈의 소모 여부, 연속기와 지원하는 회복 효과를 반영합니다. 공격이 계속 무효면 ‘무효’로 표시합니다.</p>
+  <p><strong>KO 타수</strong> · 한 타는 기술 한 번 사용입니다. 명중을 전제로 현재 HP, 탈의 소모 여부, 연속기와 지원하는 회복 효과를 반영합니다. 공격이 계속 무효면 ‘무효’로 표시합니다. 확정 부가효과를 반영하며 깨물어부수기의 20% 방어 하락은 제외합니다.</p>
   <p><strong>형태 역계산</strong> · 공격 전후에 관측한 HP로 가능한 배분을 찾습니다. 탈이나 특성이 피해를 막았다면 실제로 줄어든 HP를 기준으로 후보를 계산합니다.</p>
   <a href="#appContent">본문으로 돌아가기</a>
 </section>

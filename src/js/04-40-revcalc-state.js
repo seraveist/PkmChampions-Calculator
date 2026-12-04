@@ -1,3 +1,4 @@
+import { moveSearchTerms } from './01-core.js';
 import { RotomUI } from './01-10-rotom-ui.js';
 import { AbilityById, ITEMS, MOVES, MoveById, PokemonById, calcStats, escapeHTML, mvName, toId } from './01-core.js';
 import { calculateDamage, effectiveSpeed } from './02-engine.js';
@@ -93,7 +94,7 @@ function rcSortMovesByName(moves) {
 }
 
 function rcMoveSearchTokens(m) {
-  return [mvName(m), m.name || '', m.id || '']
+  return [mvName(m), ...moveSearchTerms(m)]
     .map(v => String(v || '').trim().toLowerCase())
     .filter(Boolean);
 }

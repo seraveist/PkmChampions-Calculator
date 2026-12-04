@@ -36,7 +36,7 @@ function actualHitOutcomes(a, d, move, field) {
     for (let index = 0; index < (first.effectiveness === 0 ? 1 : variants[vi].hits); index++) {
       const next = new Map();
       const add = row => {
-        const k = `${row.hp}|${row.broken}|${row.used}|${row.damage}|${row.lastDamage}|${row.hits}|${row.contactLoss}|${!!row.exitThresholdCrossed}|${!!row.berserk}`;
+        const k = `${row.hp}|${row.broken}|${row.used}|${row.damage}|${row.lastDamage}|${row.hits}|${row.contactLoss}|${!!row.exitThresholdCrossed}|${!!row.berserk}|${!!row.focusSashActivated}`;
         if (next.has(k)) next.get(k).chance += row.chance;
         else next.set(k, row);
       };
@@ -52,6 +52,7 @@ function actualHitOutcomes(a, d, move, field) {
         for (const [raw, weight] of weights) {
           let damage = Math.min(current.hp, Math.max(0, raw));
           let used = current.used;
+          let focusSashActivated = current.focusSashActivated;
           const blocked = shield && damage > 0;
           const shieldLoss = blocked ? Math.floor(model.maxHp * fractionValue(block.consumedHpFraction, 0)) : 0;
           const contactLoss = current.contactLoss + (damage > 0 ? contact : 0);
@@ -59,7 +60,10 @@ function actualHitOutcomes(a, d, move, field) {
           if (!blocked && raw >= current.hp && current.hp === model.maxHp && current.hp > 1 &&
               ((!used && first.koContext?.defItem === 'focussash') || first.koContext?.defAbility === 'sturdy')) {
             damage = current.hp - 1;
-            if (first.koContext?.defItem === 'focussash') used = true;
+            if (first.koContext?.defAbility !== 'sturdy' && first.koContext?.defItem === 'focussash') {
+              used = true;
+              focusSashActivated = true;
+            }
           }
           const recovery = koRecoveryOptions(hit.koContext || first.koContext, hit.effectiveness, hit.moveType);
           const blocksHealing = d.healBlock || (move.hitVolatile === 'healblock' && hit.koContext.defAbility !== 'aromaveil' &&
@@ -80,7 +84,7 @@ function actualHitOutcomes(a, d, move, field) {
           const berserk = first.koContext.defAbility === 'berserk' && !suppressedSecondary(move,{atkAbility:first.koContext.atkAbility})
             && before.hp > 0 && before.hp <= model.maxHp/2 && before.hp + current.damage + damage > model.maxHp/2;
           const recovered = recoverPowerHit(before.hp, model.maxHp, before.used || removed, recovery, damage);
-          add({ contactLoss, exitThresholdCrossed, berserk, hp: Math.max(0, recovered.hp), broken: current.broken || !!blocked, used: recovered.used, damage: current.damage + damage,
+          add({ contactLoss, exitThresholdCrossed, berserk, focusSashActivated, hp: Math.max(0, recovered.hp), broken: current.broken || !!blocked, used: recovered.used, damage: current.damage + damage,
             lastDamage: damage, chance: probability * (band ? .9 : 1), hits: current.hits + (blocked || damage > 0 ? 1 : 0) });
         }
       }
@@ -130,7 +134,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
     return [{a:{...a,lastMoveFailed:true},d,field,chance:1,damage:0,landed:false}];
   a = { ...a, glaiveRushExposed: false };
   return resolveHits(a, d, move, field).map(hit => {
-    let defender = withBattleHp({ ...d, item: hit.item, disguiseBroken: !!hit.broken, ranks: { ...d.ranks }, wasHit: !!d.wasHit || hit.damage > 0,
+    let defender = withBattleHp({ ...d, item: hit.item, focusSashActivated: !!(d.focusSashActivated || hit.focusSashActivated), disguiseBroken: !!hit.broken, ranks: { ...d.ranks }, wasHit: !!d.wasHit || hit.damage > 0,
       receivedDamage: hit.damage > 0 ? hit.lastDamage : d.receivedDamage, receivedDamageCategory: (hit.damage > 0 ? hit.category : d.receivedDamageCategory) || 'Physical' }, hit.hp);
     if (hit.blockingAbility && ['lightningrod','stormdrain','sapsipper','motordrive'].includes(hit.blockingAbility)) {
       const stat = {lightningrod:'spa',stormdrain:'spa',sapsipper:'atk',motordrive:'spe'}[hit.blockingAbility];
@@ -335,7 +339,7 @@ function finishDamageTurn(side, opposingSide, field) {
 // participant's spread, chosen conditions and original form do not branch.
 function hitStateKey(side) {
   return [battleHp(side), side.pokemonIdx, side.ability, side.item, side.status, side.types, side.ranks,
-    !!side.bondTriggered, !!side.commanderActive, side.commanderForm || '', !!side.proteanUsed, !!side.electricCharged, !!side.disguiseBroken, !!side.flashFireActive, side.hangry, !!side.unburdenActive, !!side.saltCure, side.healBlock || 0,
+    !!side.bondTriggered, !!side.commanderActive, side.commanderForm || '', !!side.proteanUsed, !!side.electricCharged, !!side.disguiseBroken, !!side.focusSashActivated, !!side.flashFireActive, side.hangry, !!side.unburdenActive, !!side.saltCure, side.healBlock || 0,
     !!side.forcedGrounded, !!side.wasHit, !!side.statsLoweredThisTurn, !!side.roundFollowup, side.timesAttacked || 0, side.toxicTurns || 0,
     side.boundTurns || 0,side.boundTurns ? side.boundDivisor : 0,side.syrupTurns || 0,side.cudTurns || 0,side.cudBerry || '',side.soundBlockTurns || 0,!!side.flinched,!!side.ateBerry,
     side.stockpileCount || 0, !!side.lastMoveFailed, !!side.glaiveRushExposed, side.metronomeUses || 0];

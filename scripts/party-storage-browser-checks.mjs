@@ -91,9 +91,9 @@ export async function checkPartyStorageBrowser({evaluate,send,waitFor,pass}) {
   await waitFor(()=>evaluate(`!document.getElementById('partyPresetConfirm')`));
   await evaluate(`document.getElementById('partyPresetPickerClose').click()`);
   pass('calculator saves the selected side to a party slot and restores focus');
-  const footer=await evaluate(`(()=>{const el=document.querySelector('footer.site-footer');return {text:el.textContent,links:[...el.querySelectorAll('a')].map(a=>a.textContent.trim()),date:el.querySelector('time').dateTime}})()`);
+  const footer=await evaluate(`(()=>{const el=document.querySelector('footer.site-footer');return {text:el.textContent,links:[...el.querySelectorAll('a')].map(a=>a.textContent.trim()),regulation:el.querySelector('[data-regulation]').textContent}})()`);
   assert.deepEqual(footer.links,['계산 기준','데이터 출처 · Pokémon Showdown','오류 제보']);
-  assert.equal(footer.date,'2026-09-09');assert.match(footer.text,/비공식 팬 도구/);
+  assert.equal(footer.regulation, JSON.parse(fs.readFileSync(new URL('../data/ko/champions.json', import.meta.url))).regulation);assert.match(footer.text,/비공식 팬 도구/);
   assert.equal(await evaluate(`document.body.textContent.includes('결정력은 공격측 화력 지수입니다.')`),false);
   await evaluate(`document.querySelector('footer [href="#calculation-guide"]').click()`);
   await waitFor(()=>evaluate(`document.getElementById('calculation-guide').getClientRects().length > 0`));

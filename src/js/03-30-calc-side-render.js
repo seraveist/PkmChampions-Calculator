@@ -1,3 +1,4 @@
+import { pokemonLearnsMove } from './01-05-roster.js';
 import { setCalcMoveSlot } from './03-09-move-slots.js';
 import { RotomUI, uiStatTable } from './01-10-rotom-ui.js';
 import { ItemById, MoveById, NATURE_BY_ID, PokemonById, itName, pkName, renderTrustedHTML } from './01-core.js';
@@ -10,7 +11,7 @@ import { triggerCalc } from './03-50-calc-results.js';
 /* Calculator identity, move-slot state and rendering. */
 function applyMoveToCalcSlot(sideKey, slot, moveId) {
   const side = state[sideKey];
-  if (!side || !Number.isInteger(slot) || slot < 0 || slot > 3 || (moveId && !MoveById[moveId])) return false;
+  if (!side || !Number.isInteger(slot) || slot < 0 || slot > 3 || (moveId && !pokemonLearnsMove(PokemonById[side.pokemonIdx], moveId))) return false;
   setCalcMoveSlot(side, slot, moveId);
   return true;
 }

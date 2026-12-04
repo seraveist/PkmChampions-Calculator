@@ -1,3 +1,4 @@
+import { abilityStatStageText, movePowerLabel } from './01-core.js';
 import { uiClassNames } from './01-20-html-structure.js';
 import { AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STAT_LABEL, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot } from './01-core.js';
 import { CALC_FIELD_OPTION_SETS, calcAbilityDisplayLabel, calcFieldOptionLabel, calcMoveCategoryLabel, calcNatureLabel, calcPokemonFormLabel, calcPokemonOptionMetaLabel, calcStatusDisplayLabel, manualTypeForSlot, sideTypeId, state } from './03-10-calc-state.js';
@@ -65,12 +66,12 @@ function calcRenderSimpleMoveOption(option,currentId) { return calcRenderMoveOpt
 function calcRenderMoveOption(option,currentId) {
   const m = option?.raw || MoveById[option?.id] || option || {}, id = option?.id || '', label = option?.label || (id ? mvName(m) : '기술 비우기');
   const description = m.desc || m.descLong || option.sub || '', selected = String(id) === String(currentId);
-  return `<div class="combobox-option move-option${selected ? ' selected' : ''}" data-id="${escapeHTML(id)}" data-category="${escapeHTML(m.cat || '')}" role="option" aria-selected="${selected}" title="${escapeHTML([label,description].filter(Boolean).join(' · '))}"><b>${escapeHTML(label)}</b>${m.type ? `<span class="picker-detail picker-move-detail">${renderToolTypePills([m.type])}<strong class="picker-move-power"><span class="sr-only">위력 </span>${m.bp || '—'}</strong><span class="picker-move-category">${escapeHTML(calcMoveCategoryLabel(m.cat))}</span><span class="picker-description">${escapeHTML(description)}</span></span>` : ''}</div>`;
+  return `<div class="combobox-option move-option${selected ? ' selected' : ''}" data-id="${escapeHTML(id)}" data-category="${escapeHTML(m.cat || '')}" role="option" aria-selected="${selected}" title="${escapeHTML([label,description].filter(Boolean).join(' · '))}"><b>${escapeHTML(label)}</b>${m.type ? `<span class="picker-detail picker-move-detail">${renderToolTypePills([m.type])}<strong class="picker-move-power"><span class="sr-only">위력 </span>${movePowerLabel(m)}</strong><span class="picker-move-category">${escapeHTML(calcMoveCategoryLabel(m.cat))}</span><span class="picker-description">${escapeHTML(description)}</span></span>` : ''}</div>`;
 }
 
 function calcRenderAbilityOption(option,currentId) {
   const a = option?.raw || AbilityById[option?.id] || option;
-  return calcRenderDescriptionOption(option.id,option.label || abName(a),a.desc || a.descLong || option.sub || '',currentId,'ability');
+  return calcRenderDescriptionOption(option.id,option.label || abName(a),[a.desc || a.descLong || option.sub, abilityStatStageText(a)].filter(Boolean).join(' · '),currentId,'ability');
 }
 
 function calcRenderItemOption(option,currentId) {

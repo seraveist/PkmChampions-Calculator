@@ -86,6 +86,13 @@ function uiWirePickerDialog(control, list, {showOptions,onSelect,onClose} = {}) 
       el.id = `${uid}-option-${i}`;
       el.hidden = !!(category && el.dataset.category && el.dataset.category !== category);
     });
+    if (category && !options().some(el => el.dataset.category)) {
+      const empty = list.querySelector('.empty') || document.createElement('div');
+      empty.className = 'combobox-option empty';
+      empty.setAttribute('role', 'status');
+      empty.textContent = dialog.querySelector('[data-picker-category][aria-pressed="true"]').textContent + ' 기술 검색 결과 없음 · 전체 필터로 다시 볼 수 있습니다.';
+      list.append(empty);
+    }
     list.scrollTop = 0; list.scrollLeft = 0;
     activeIndex = -1;
     search.removeAttribute('aria-activedescendant');

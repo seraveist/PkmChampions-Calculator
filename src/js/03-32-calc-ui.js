@@ -120,6 +120,9 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
       addNote(calculated.branchNote || '동속 · 기술 설정에서 행동 순서 선택');
     }
     if (ko?.sub) for (const note of ko.sub.split(' · ')) addNote(note);
+    if (ko?.label === '무효' && max > 0) {
+      damage = '<strong class="damage-text">실제 피해 0 HP</strong><small class="damage-basis">차단 전 일반 피해 ' + min + '–' + max + ' HP</small>';
+    }
   } else if (issue) addNote(issue);
   const koMarkup = ko ? `<strong>${powerUiEscape([ko.label,ko.turns].filter(Boolean).join(' '))}</strong>${ko.pct ? ` <span class="ko-probability">${powerUiEscape(ko.pct)} 확률</span>` : ''}` : '';
   return {

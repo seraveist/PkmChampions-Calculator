@@ -224,7 +224,7 @@ function setComboboxValue(inputId, value, type) {
 function calcItemCategoryLabel(item) {
   if (item?.ms) return '메가스톤';
   if (item?.isBerry) return '열매';
-  if (item?.isChoice) return '고집계';
+  if (item?.isChoice) return '구애 도구';
   if (item?.isGem) return '젬';
   return '장착형';
 }
@@ -395,7 +395,7 @@ function calcDatasetForCombobox(sideKey, type) {
   if (type === 'move') {
     const p = PokemonById[state[sideKey]?.pokemonIdx];
     const learnset = (p?.ls || []).map(id => MoveById[id]).filter(Boolean);
-    return sortMovesForCalcSelect(learnset.length > 0 ? learnset : MOVES);
+    return sortMovesForCalcSelect(p ? learnset : MOVES);
   }
   if (type === 'ability') {
     const p = PokemonById[state[sideKey]?.pokemonIdx];

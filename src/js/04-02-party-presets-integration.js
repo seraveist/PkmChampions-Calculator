@@ -1,3 +1,5 @@
+import { pokemonLearnsMove, pokemonHasAbility } from './01-05-roster.js';
+import { mvName, abName, pkName } from './01-core.js';
 import { replaceCalcMoves } from './03-09-move-slots.js';
 import { featureApis } from '../runtime/features.js';
 import { ABILITIES, AbilityById, ITEMS, ItemById, MOVES, MoveById, NATURES, NATURE_BY_ID, POKEMON, PokemonById, STATS, toId } from './01-core.js';
@@ -152,7 +154,8 @@ function partyPresetParseShowdownSet(block, warn = () => {}) {
   for (const line of lines.slice(1)) {
     if (/^Ability:/i.test(line)) {
       const ability = partyPresetLookupByText(ABILITIES, AbilityById, line.slice(8));
-      if (ability) member.ability = ability.id;
+      if (ability && pokemonHasAbility(pokemon, ability.id)) member.ability = ability.id;
+      else if (ability) warn(abName(ability), pkName(pokemon) + '의 기본 특성 ' + abName(AbilityById[member.ability]) + ' 적용');
       else warn(line, '특성 미인식');
     } else if (/^EVs:/i.test(line)) {
       member.evs = partyPresetParseShowdownEvs(line.slice(4), warn);
@@ -163,7 +166,8 @@ function partyPresetParseShowdownSet(block, warn = () => {}) {
     } else if (line.startsWith('-')) {
       const move = partyPresetLookupByText(MOVES, MoveById, line.slice(1));
       if (moveCount >= 4) warn(line, '기술 4칸 초과');
-      else if (move) member.moves[moveCount] = move.id;
+      else if (move && pokemonLearnsMove(pokemon, move.id)) member.moves[moveCount] = move.id;
+      else if (move) warn(mvName(move), pkName(pokemon) + '의 미습득 기술 · 슬롯 비움');
       else warn(line, '기술 미인식');
       moveCount++;
     } else warn(line, '샘플 저장 대상에서 제외');

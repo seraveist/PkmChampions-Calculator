@@ -1,0 +1,40 @@
+name: Build audit candidate
+on:
+  push:
+    branches: [fix/md-ui-data-audits]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:standalone
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: offline-html
+          path: pokemon-champions-calculator-v3.html
+          retention-days: 1
+      - run: npm test
+  record:
+    needs: build
+    if: always() && needs.build.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: offline-html
+      - name: Record generated HTML blob
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -Rs '{content: ., encoding: "utf-8"}' pokemon-champions-calculator-v3.html | gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha

@@ -459,7 +459,10 @@ async function main() {
     await client.evaluate("revCalcState.observedTheirPct='54';renderRevCalcInputs();document.getElementById('rcAnalyze').click();var changedInput=document.querySelector('[data-rc-action=\"observedTheirPct\"]');changedInput.value='53';changedInput.dispatchEvent(new Event('input',{bubbles:true}));");
     await sleep(100);
     check(await client.evaluate("!revCalcState.analyzing && !revCalcState.results"),'changed inputs cancel a running analysis');
-    await client.evaluate("revCalcState.observedTheirPct='54';renderRevCalcInputs();document.getElementById('rcAnalyze').click();document.getElementById('rcNewObservation').click();");
+    await client.evaluate("revCalcState.observedTheirPct='54';renderRevCalcInputs();document.getElementById('rcAnalyze').click();document.getElementById('rcNewObservation').click();document.querySelector('[data-party-confirm-cancel]').click();");
+    await waitFor(()=>client.evaluate("!document.getElementById('partyPresetConfirm')"));
+    check(await client.evaluate("revCalcState.observedTheirPct==='54'"),'cancel preserves the observation');
+    await client.evaluate("document.getElementById('rcNewObservation').click();document.querySelector('[data-party-confirm-apply]').click()");
     await sleep(150);
     check(await client.evaluate("!revCalcState.analyzing&&!revCalcState.results&&revCalcState.myMoveSet[0]==='dragonclaw'&&revCalcState.observedMyHp===''&&!revCalcState.opp.pokemonIdx&&rcKnownOpponentMoves().length===0"),'new observation cancels pending work, clears observations and preserves the build');
     await client.evaluate("revCalcState.my=makeSideState('kangaskhanmega');Object.assign(revCalcState.my,{nature:'adamant',evs:{hp:32,atk:32,def:0,spa:0,spd:0,spe:0},ability:'parentalbond',item:'kangaskhanite'});revCalcState.opp={pokemonIdx:'azumarill',ranks:{atk:0,def:0,spa:0,spd:0,spe:0},status:'none'};Object.assign(revCalcState,{myMove:'thunderpunch',myMoveSet:['thunderpunch','','',''],oppMove:'playrough',predictedOppMove:'playrough',oppItemKnown:'fairyfeather',observedTheirPct:'32',observedMyHp:'109',turnOrder:'my-first'});renderRevCalcAll();document.getElementById('rcAnalyze').click()");

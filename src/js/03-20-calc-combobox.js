@@ -1,3 +1,4 @@
+import { moveSearchTerms } from './01-core.js';
 import { prepareDamageSide } from './02-damage-events.js';
 import { uiSetPickerLabel } from './01-10-rotom-ui.js';
 import { AbilityById, ITEMS, NATURES, POKEMON, PokemonById, RULES, STAT_LABEL, TYPE_KO, abName, battleAbilityContext, calcStats, chainMods, effectiveBattleItem, getStabMod, itName, pkName, renderTrustedHTML, toId } from './01-core.js';
@@ -162,7 +163,7 @@ function makeCombobox(sideKey, type) {
         return calcMatches(s, d.koName || pkName(d), ...(d.aliases || []));
       }
       if (type === 'move') {
-        return calcMatches(s, d.id, d.name, d.koName, ...(d.aliases || []), d.type, TYPE_KO[d.type], d.cat, calcMoveCategoryLabel(d.cat), d.desc, d.descLong);
+        return calcMatches(s, ...moveSearchTerms(d), d.type, TYPE_KO[d.type], d.cat, calcMoveCategoryLabel(d.cat), d.desc, d.descLong);
       }
       if (type === 'type1' || type === 'type2' || type === 'moveType') {
         return calcMatches(s, d.id, d.label, d.sub);

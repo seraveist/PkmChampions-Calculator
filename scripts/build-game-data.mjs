@@ -256,7 +256,7 @@ export function buildGameData() {
       const text = { ...MovesText[id], champions: { ...textOverrides.moves?.[id], ...MovesText[id]?.champions } };
       const enShort = pickText(m, text);
       const enLong = pickLongText(m, text);
-      const ko = id === 'orderup' ? koDescMoves[id] : moveDescription(gameKo, m, koDescMoves[id]);
+      const { desc: ko, descSource } = id === 'orderup' ? { desc: koDescMoves[id], descSource: '효과 보충 설명' } : moveDescription(gameKo, m, koDescMoves[id], id);
       const mechanicFlags = moveMechanicFlags(id, m, moveMechanics);
       const certain = [m.secondary, ...(m.secondaries || [])].filter(effect => effect && (effect.chance ?? 100) === 100);
       const selfSecondary = certain.find(effect => effect.self?.boosts);
@@ -307,6 +307,7 @@ export function buildGameData() {
         target: m.target,
         tgt: m.target,
         // 한글 우선 (없으면 영문 short). descLong 은 항상 영문 long 보존 → 모달에서 한글+영문 함께 표시.
+        descSource,
         desc: ko || enShort,
         descLong: ko ? enLong : (enLong !== enShort ? enLong : ''),
       });
@@ -334,6 +335,7 @@ export function buildGameData() {
       noOverwrite: a.flags?.cantsuppress || undefined,
       rating: typeof a.rating === 'number' ? a.rating : undefined,
       ...mechanics,
+      descSource: ['flashfire', 'stalwart'].includes(id) ? '효과 보충 설명' : gameKo.abilityDescriptions[a.num] ? '게임 원문' : '참고 번역',
       desc: ko || enShort,
       descLong: ko ? enLong : (enLong !== enShort ? enLong : ''),
     });
@@ -378,6 +380,7 @@ export function buildGameData() {
       ignoresWeatherDamageModifiers: mechanics.ignoresWeatherDamageModifiers || undefined,
       resistBerryType: mechanics.resistBerryType || undefined,
       resistBerryRequiresWeakness: mechanics.resistBerryRequiresWeakness,
+      descSource: gameKo.itemDescriptions[it.num] ? '게임 원문' : '참고 번역',
       desc: ko || enShort,
       descLong: ko ? enLong : (enLong !== enShort ? enLong : ''),
     });
@@ -414,6 +417,7 @@ export function buildGameData() {
 
   // 챔피언스 룰/공식 상수 (data/mods/champions/scripts.ts 분석 결과)
   const champRules = {
+    regulation: gameKo.regulation,
     level: 50,
     statHpAdd: 75,
     statOtherAdd: 20,

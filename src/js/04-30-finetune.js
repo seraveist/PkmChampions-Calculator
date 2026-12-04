@@ -138,8 +138,8 @@ function ftBuildSpeedTable() {
     const target = oppSpe + margin;
     return { ...c, oppSpe, target, ...ftSpeedRequirement(my, target) };
   });
-  if (String(fineTuneState.targetSpeed).trim() !== '') {
-    const oppSpe = ftClampInt(fineTuneState.targetSpeed, 1, 10000);
+  const oppSpe = Number(fineTuneState.targetSpeed);
+  if (Number.isInteger(oppSpe) && oppSpe >= 1 && oppSpe <= 10000) {
     rows.push({ label: '직접 입력', sub: '보정 후 상대 실수치', oppSpe, target: oppSpe + margin, ...ftSpeedRequirement(my, oppSpe + margin) });
   }
   return rows;

@@ -586,4 +586,22 @@ function bind01Core() {
   }
 }
 
-export { weatherForHolder, proteanCanActivate, compareKoreanNames, resolveMoveEffectiveness, moveHitCountRange, validMoveHitCount, readEmbeddedGameData, GAME_DATA, POKEMON, MOVES, ABILITIES, ITEMS, NATURE_DATA, TYPE_CHART_DATA, RULES, PokemonById, MoveById, AbilityById, ItemById, escapeHTML, renderTrustedHTML, debounce, pokeRound, MOD, chainMods, OF16, OF32, FALLBACK_TYPE_CHART, TYPE_CHART, typeEff, toId, POKEMON_SPRITE_BASE_URL, pokemonSpriteUrlById, pokemonSpriteUrl, pokemonSpriteFallbackUrl, handlePokemonSpriteError, pokemonSpriteSlot, TYPE_KO, BATTLE_TYPES, STATS, STAT_LABEL, RANK_STATS, FALLBACK_NATURES, NATURE_KO, NATURES, NATURE_BY_ID, calcMaxHp, calcStats, applyBoost, isTeraEnabled, isTeraActive, selectedTypes, effectiveTypes, originalTypes, effectiveAbility, effectiveItem, NEUTRALIZING_GAS_EXEMPT_ABILITIES, MOLD_BREAKER_IGNORED_ABILITIES, abilityData, hasNeutralizingGas, suppressAbilityForGas, battleAbilityContext, effectiveBattleItem, effectiveWeather, effectiveWeight, isGrounded, getStabMod, getMoveEffectiveness, pkName, mvName, abName, itName, sideHpPct, sideIsFullHp, bind01CoreBound, bind01Core };
+function movePowerLabel(move) {
+  if (move.cat === 'Status') return '—';
+  if (move.ohko) return '일격';
+  if (move.damage || move.fixedDamageKind) return '고정 피해';
+  if (move.variableBpKind === 'fickleBeam') return '80/160';
+  if ((move.variableBpKind || move.id === 'ragefist') && (!move.bp || move.bp === 1)) return '가변';
+  return move.bp || '—';
+}
+
+function abilityStatStageText(ability) {
+  const stats = new Set((ability?.attackStatBoosts || []).map(rule => rule.category === 'Physical' ? '공격' : rule.category === 'Special' ? '특수공격' : '공격·특수공격'));
+  return stats.size ? '계산 적용 단계 · 조건 충족 시 ' + [...stats].join(', ') + ' 보정' : '';
+}
+
+function moveSearchTerms(move) {
+  return [move.id, move.name, move.koName, ...(move.aliases || []), movePowerLabel(move)];
+}
+
+export { abilityStatStageText, movePowerLabel, moveSearchTerms, weatherForHolder, proteanCanActivate, compareKoreanNames, resolveMoveEffectiveness, moveHitCountRange, validMoveHitCount, readEmbeddedGameData, GAME_DATA, POKEMON, MOVES, ABILITIES, ITEMS, NATURE_DATA, TYPE_CHART_DATA, RULES, PokemonById, MoveById, AbilityById, ItemById, escapeHTML, renderTrustedHTML, debounce, pokeRound, MOD, chainMods, OF16, OF32, FALLBACK_TYPE_CHART, TYPE_CHART, typeEff, toId, POKEMON_SPRITE_BASE_URL, pokemonSpriteUrlById, pokemonSpriteUrl, pokemonSpriteFallbackUrl, handlePokemonSpriteError, pokemonSpriteSlot, TYPE_KO, BATTLE_TYPES, STATS, STAT_LABEL, RANK_STATS, FALLBACK_NATURES, NATURE_KO, NATURES, NATURE_BY_ID, calcMaxHp, calcStats, applyBoost, isTeraEnabled, isTeraActive, selectedTypes, effectiveTypes, originalTypes, effectiveAbility, effectiveItem, NEUTRALIZING_GAS_EXEMPT_ABILITIES, MOLD_BREAKER_IGNORED_ABILITIES, abilityData, hasNeutralizingGas, suppressAbilityForGas, battleAbilityContext, effectiveBattleItem, effectiveWeather, effectiveWeight, isGrounded, getStabMod, getMoveEffectiveness, pkName, mvName, abName, itName, sideHpPct, sideIsFullHp, bind01CoreBound, bind01Core };

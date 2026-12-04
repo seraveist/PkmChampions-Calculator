@@ -1,3 +1,4 @@
+import { movePowerLabel, moveSearchTerms } from './01-core.js';
 import { bindUiTabKeyboard, syncUiPanels, syncUiTabs, uiButton } from './01-20-html-structure.js';
 import { compareKoreanNames, ABILITIES, AbilityById, BATTLE_TYPES, ITEMS, MOVES, POKEMON, PokemonById, TYPE_KO, abName, debounce, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId } from './01-core.js';
 import { PokemonByAbility, PokemonByMove, closeDexDetail, closeDexFullPage, dexMoveTraits } from './04-11-dex-detail.js';
@@ -87,14 +88,6 @@ function moveCategoryLabel(cat) {
 function moveAccuracyLabel(move) {
   return move.acc === 0 || move.acc === true ? '필중' : (move.acc || '—');
 }
-function movePowerLabel(move) {
-  if (move.cat === 'Status') return '—';
-  if (move.ohko) return '일격';
-  if (move.damage || move.fixedDamageKind) return '고정 피해';
-  if (move.variableBpKind === 'fickleBeam') return '80/160';
-  if (movePowerNote(move) && (!move.bp || move.bp === 1)) return '가변';
-  return move.bp || '—';
-}
 function dexMoveIsVariable(move) {
   return move.cat !== 'Status' && !move.damage && !move.fixedDamageKind && !move.ohko
     && !!movePowerNote(move) && !['requiresTargetItem', 'requiresTerrain'].includes(move.variableBpKind);
@@ -143,11 +136,11 @@ function dexAttr(text) {
 function dexEmptyText(text) {
   return `<div class="dex-empty-text">${escapeHTML(text)}</div>`;
 }
-function dexDescriptionBlock(shortDesc, longDesc) {
+function dexDescriptionBlock(shortDesc, longDesc, source = '') {
   if (!shortDesc && !longDesc) return dexEmptyText('설명 데이터 없음');
   let html = '';
-  if (shortDesc) html += `<div class="dex-desc-main">${escapeHTML(shortDesc)}</div>`;
-  if (longDesc && longDesc !== shortDesc) html += `<div class="dex-desc-long">${escapeHTML(longDesc)}</div>`;
+  if (shortDesc) html += `<div class="dex-desc-main">${source ? `<small>${escapeHTML(source)}</small> · ` : ''}${escapeHTML(shortDesc)}</div>`;
+  if (longDesc && longDesc !== shortDesc) html += `<div class="dex-desc-long"><small>Showdown 영문 참고 · 다른 룰의 조건 포함 가능</small><br>${escapeHTML(longDesc)}</div>`;
   return html;
 }
 function pokemonFormLabel(p) {
@@ -462,7 +455,7 @@ function renderPokemonDex(query) {
 }
 function renderMovesDex(query) {
   let data = dexScopeEntries(MOVES, 'moves');
-  if (query) data = data.filter(m => dexMatches(query, m.id, m.name, m.koName, ...(m.aliases || []), m.desc, m.descLong, m.type, TYPE_KO[m.type], m.cat, moveCategoryLabel(m.cat), movePowerNote(m), dexMoveTraits(m).join(' ')));
+  if (query) data = data.filter(m => dexMatches(query, ...moveSearchTerms(m), dexMoveIsVariable(m) ? '가변' : '', m.desc, m.descLong, m.type, TYPE_KO[m.type], m.cat, moveCategoryLabel(m.cat), movePowerNote(m), dexMoveTraits(m).join(' ')));
   if (dexTypeFilter.length > 0) data = data.filter(m => dexTypeFilter.includes(m.type));
   applyDexSort(data, 'moves');
   const tbody = document.getElementById('dexBodyMoves');
@@ -488,7 +481,7 @@ function renderAbilitiesDex(query) {
 }
 function renderItemsDex(query) {
   let data = [...ITEMS];
-  if (query) data = data.filter(i => dexMatches(query, i.id, i.name, i.koName, i.desc, i.descLong, ITEM_CATEGORY_LABEL[itemCategoryOf(i)], ...dexItemUserTerms(i)));
+  if (query) data = data.filter(i => dexMatches(query, i.id, i.name, i.koName, i.desc, i.descLong, ITEM_CATEGORY_LABEL[itemCategoryOf(i)], i.isChoice ? '구애 도구' : '', ...dexItemUserTerms(i)));
   if (dexItemCategory) data = data.filter(i => itemCategoryOf(i) === dexItemCategory);
   // 카테고리 → 이름 정렬 (장착형 → 열매 → 메가스톤)
   if (dexSortState.items.key) applyDexSort(data, 'items');
@@ -512,7 +505,7 @@ function renderItemsDex(query) {
     }
     const tag = cat === 'mega' ? dexTag('메가스톤', 'mega')
       : cat === 'berry' ? dexTag('열매', 'berry')
-      : (i.isChoice ? dexTag('고집계', 'choice')
+      : (i.isChoice ? dexTag('구애 도구', 'choice')
         : i.isGem ? dexTag('젬', 'gem')
         : dexTag('장착형', 'equip'));
     rows.push(`<tr data-dex-id="${i.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(itName(i), escapeHTML(itName(i)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(i.name)}</td><td class="desc-cell" data-label="설명">${escapeHTML(i.desc || '')}</td><td data-label="분류">${tag}</td></tr>`);
