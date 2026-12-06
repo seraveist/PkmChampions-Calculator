@@ -1,7 +1,7 @@
 {
   "repository": "smogon/pokemon-showdown",
   "ref": "master",
-  "commit": "992df22beea6b6338e2a3f939b4e1f00c7625109",
+  "commit": "7aa073fb2e466ad984fa24619312f87e42543a46",
   "files": [
     "data/pokedex.ts",
     "data/moves.ts",
@@ -47,14 +47,14 @@
     "data/pokemongo.ts": "182ba1083390e7c6627f1bbfe5a68173623d3c68f75f04ca2adeb72460675e78",
     "data/text/pokedex.ts": "384eb3bc1c0dd8ca445fa16a80d8026c6dd2f738550d421f125a972959dd452c",
     "data/text/moves.ts": "b069bbd9b565b27bc94dade0ae4d35276e5e7c33adce831fa169b7f91d0b1efe",
-    "data/text/abilities.ts": "d15ef4af5707aa637425dc7d0d811f8a7d8f5ac462338b5901fbf9317cab699f",
+    "data/text/abilities.ts": "1bbfd43fce1126e4a92f5f08751c30b04fa7ef36f40957a4b02acacb77a61416",
     "data/text/items.ts": "344f23db9773f17c7bae6bdec848f27134047661d0f991c9a25763d7161d144c",
     "data/mods/champions/formats-data.ts": "d9061281a2ba32da627721c322f740cfac5d74dd397a5d5811e15beb63baaa3a",
     "data/mods/champions/moves.ts": "714ecbf5dd6f029b286dd944c5f6366d40a6f2958d624c737aefba461d6d3cc8",
     "data/mods/champions/abilities.ts": "562e13fa6bfc2a6093dc50cfd252bd297e173583d9010b5c419db6eaf96b3652",
     "data/mods/champions/items.ts": "6ef65fb0c302465dd9e72036b0d3db2440bf6f572944e0e77c017999fa92b769",
     "data/mods/champions/learnsets.ts": "174f01acb80d39e1a015b6dcb2597aad4d50fc6a5ca97305db96739da72eae14",
-    "data/mods/champions/scripts.ts": "3f93e46ded524a54c329bfab6393d86561eabda7d507466cf86fd25e3dcd6192",
+    "data/mods/champions/scripts.ts": "c8fc286047397b87116996bf23b1ba10424de4c424834d41c675de60aca19ff1",
     "data/mods/champions/conditions.ts": "42f814656a23a386398fc66f20915f9d4df1dd9f23c5ad0071dc50a799faa738",
     "data/mods/champions/rulesets.ts": "46478a1b71cdc7dfc5628a0efa801981eef091125bc930ba2bfd19edacdea752"
   }
