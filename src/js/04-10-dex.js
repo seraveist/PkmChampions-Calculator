@@ -3,7 +3,7 @@ import { movePowerLabel, moveSearchTerms, compareKoreanNames, ABILITIES, Ability
 import { bindUiTabKeyboard, syncUiPanels, syncUiTabs, uiButton } from './01-20-html-structure.js';
 import { PokemonByAbility, PokemonByMove, closeDexDetail, closeDexFullPage, dexMoveTraits } from './04-11-dex-detail.js';
 
-/* Dex navigation, filtering, sorting, pagination, and list rendering. */
+/* Dex navigation, filtering, sorting, and list rendering. */
 /* Dex navigation, lists, details, and calculator handoff.
  * Loaded before 05-init.js by build.mjs alphabetical concatenation.
  */
@@ -12,13 +12,10 @@ let currentDex = 'pokemon';
 let dexTypeFilter = [];          // 빈 배열 = 전체. 포켓몬 탭은 최대 2개, 기술 탭은 최대 1개.
 let dexItemCategory = null;      // 도구 탭의 카테고리 필터 (null = 전체, 'equip'/'berry'/'mega')
 const DEX_TABS = ['pokemon', 'moves', 'abilities', 'items'];
-const DEX_PAGE_SIZE = 24;
 const dexViewState = Object.fromEntries(DEX_TABS.map(tab => [tab, {
   query: '',
   typeFilter: [],
   itemCategory: null,
-  scope: 'current',
-  page: 1,
   scrollTop: 0,
   scrollLeft: 0,
 }]));
@@ -96,22 +93,6 @@ function dexEntryIsCurrent(entry, tab) {
   if (tab === 'moves') return entry.id === 'struggle' || !!PokemonByMove[entry.id]?.length;
   if (tab === 'abilities') return !!PokemonByAbility[entry.id]?.length;
   return true;
-}
-function dexScopeEntries(entries, tab) {
-  return dexViewState[tab].scope === 'all' ? [...entries] : entries.filter(entry => dexEntryIsCurrent(entry, tab));
-}
-function dexReferenceLabel(entry, tab) {
-  return dexEntryIsCurrent(entry, tab) ? '' : '참고 · 수록 포켓몬 중 대상 없음';
-}
-function renderDexScopeFilter() {
-  const el = document.getElementById('dexScopeFilter');
-  if (!el) return;
-  el.hidden = !['moves', 'abilities'].includes(currentDex);
-  if (el.hidden) return;
-  const scope = dexViewState[currentDex].scope;
-  renderTrustedHTML(el, [['current', '수록 포켓몬 기준'], ['all', '전체 참고']].map(([value, label]) => uiButton(label, {
-    class: `ui-button ui-button--filter type-filter-btn ${scope === value ? 'active' : ''}`, 'data-dex-scope': value, 'aria-pressed': String(scope === value),
-  })).join(''));
 }
 function dexTypePill(type, extraClass = '') {
   return `<span class="type-pill dex-type-pill t-${type} ${extraClass}">${TYPE_KO[type] || type}</span>`;
@@ -193,11 +174,11 @@ function toggleTypeFilter(t) {
 }
 
 function renderTypeFilter() {
-  renderDexScopeFilter();
   const el = document.getElementById('dexTypeFilter');
   if (!el) return;
+  el.dataset.category = currentDex;
   if (currentDex === 'pokemon' || currentDex === 'moves') {
-    el.style.display = 'flex';
+    el.hidden = false;
     const isAll = dexTypeFilter.length === 0;
     const all = uiButton('전체', {
       class: `ui-button ui-button--filter type-filter-btn ${isAll ? 'active' : ''}`,
@@ -214,7 +195,7 @@ function renderTypeFilter() {
     const limit = currentDex === 'pokemon' ? '<span class="dex-filter-limit">최대 2개</span>' : '';
     renderTrustedHTML(el, `${all}${buttons}${limit}`);
   } else if (currentDex === 'items') {
-    el.style.display = 'flex';
+    el.hidden = false;
     const isAll = dexItemCategory === null;
     const all = uiButton('전체', {
       class: `ui-button ui-button--filter type-filter-btn ${isAll ? 'active' : ''}`,
@@ -229,7 +210,7 @@ function renderTypeFilter() {
     }).join('');
     renderTrustedHTML(el, `${all}${buttons}`);
   } else {
-    el.style.display = 'none';
+    el.hidden = true;
   }
 }
 
@@ -250,7 +231,7 @@ function saveDexViewState(tab = currentDex) {
     state.itemCategory = dexItemCategory;
   }
   const wrap = dexTableWrap(tab);
-  if (wrap) {
+  if (wrap && !wrap.closest('.dex-content')?.hidden) {
     state.scrollTop = wrap.scrollTop;
     state.scrollLeft = wrap.scrollLeft;
   }
@@ -267,29 +248,17 @@ function restoreDexViewState(tab = currentDex) {
 function restoreDexScroll(tab = currentDex) {
   const state = dexViewState[tab];
   if (!state) return;
-  requestAnimationFrame(() => {
-    const wrap = dexTableWrap(tab);
-    if (!wrap) return;
-    wrap.scrollTop = state.scrollTop || 0;
-    wrap.scrollLeft = state.scrollLeft || 0;
-  });
+  const wrap = dexTableWrap(tab);
+  if (wrap) {
+    wrap.scrollTop = state.scrollTop;
+    wrap.scrollLeft = state.scrollLeft;
+  }
 }
 
-function resetDexListPosition(tab = currentDex, { reveal = false } = {}) {
-  const state = dexViewState[tab];
-  if (state) {
-    state.scrollTop = 0;
-    state.scrollLeft = 0;
-  }
-  requestAnimationFrame(() => {
-    const wrap = dexTableWrap(tab);
-    if (!wrap) return;
-    wrap.scrollTop = 0;
-    wrap.scrollLeft = 0;
-    if (reveal && window.matchMedia('(max-width: 760px)').matches) {
-      wrap.scrollIntoView({ block: 'start', behavior: 'auto' });
-    }
-  });
+function resetDexListPosition(tab = currentDex) {
+  dexViewState[tab].scrollTop = 0;
+  dexViewState[tab].scrollLeft = 0;
+  restoreDexScroll(tab);
 }
 function updateDexSortIndicators(tab = currentDex) {
   const sort = dexSortState[tab] || {};
@@ -363,59 +332,14 @@ function applyDexSort(data, tab = currentDex) {
   });
 }
 
-function resetDexPage(tab = currentDex) {
-  if (dexViewState[tab]) dexViewState[tab].page = 1;
+function renderDexCount(tab, total) {
+  const count = document.getElementById('dexCount-' + tab);
+  if (count) count.textContent = total ? total + (tab === 'pokemon' ? '마리' : '개') : '검색 결과 없음';
 }
-
-function paginateDex(data, tab = currentDex) {
-  const state = dexViewState[tab] || { page: 1 };
-  const pageCount = Math.max(1, Math.ceil(data.length / DEX_PAGE_SIZE));
-  const page = Math.min(Math.max(1, Number(state.page) || 1), pageCount);
-  state.page = page;
-  const startIndex = (page - 1) * DEX_PAGE_SIZE;
-  return {
-    items: data.slice(startIndex, startIndex + DEX_PAGE_SIZE),
-    page,
-    pageCount,
-    total: data.length,
-    start: data.length ? startIndex + 1 : 0,
-    end: Math.min(startIndex + DEX_PAGE_SIZE, data.length),
-  };
-}
-
-function renderDexPagination(tab, pageData) {
-  const pagination = document.getElementById(`dexPagination-${tab}`);
-  if (!pagination) return;
-  const { page, pageCount, total } = pageData;
-  renderTrustedHTML(pagination, `
-    <span class="dex-page-status">${total ? `총 ${total}개` : '검색 결과 없음'}</span>
-    <span class="dex-page-actions">
-      <button type="button" class="ui-label-action dex-page-button" data-dex-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>이전</button>
-      <span class="dex-page-current" aria-label="전체 ${pageCount}페이지 중 ${page}페이지">${page} / ${pageCount}</span>
-      <button type="button" class="ui-label-action dex-page-button" data-dex-page="${page + 1}" ${page >= pageCount ? 'disabled' : ''}>다음</button>
-    </span>
-  `);
-}
-
-
 
 const dexSearchEl = document.getElementById('dexSearch');
-
-
-
-
-
-
-
-
 const dexNav = document.querySelector('.dex-nav');
-
-
-
-
-
-
-
+const dexNarrowScreen = typeof window !== 'undefined' && window.matchMedia?.('(max-width:700px)');
 
 // 도감 렌더링 함수들
 function renderDexContent(query = '') {
@@ -446,39 +370,43 @@ function renderPokemonDex(query) {
   applyDexSort(data, 'pokemon');
   const tbody = document.getElementById('dexBodyPokemon');
   if(!tbody) return;
-  const pageData = paginateDex(data, 'pokemon');
-  renderTrustedHTML(tbody, pageData.items.map(p => {
+  const compact = !!dexNarrowScreen?.matches;
+  const header = document.getElementById('dexTablePokemon')?.tHead?.rows[0];
+  if (header) {
+    const sum = header.querySelector('[data-sort="bst"]');
+    const next = header.querySelector(compact ? '[data-sort="hp"]' : '.dex-primary-ability');
+    if (sum.nextElementSibling !== next) header.insertBefore(sum, next);
+  }
+  renderTrustedHTML(tbody, data.map(p => {
+    const totalCell = `<td class="num dex-bst" data-label="합계">${p.bst}</td>`;
     const ab = p.ab || {};
     const nameCell = `<span class="dex-pokemon-name-wrap">${pokemonSpriteSlot(p, { size: 'md', className: 'dex-list-sprite' })}<span class="dex-pokemon-name-text">${pokemonListName(p)}</span></span>`;
-    return `<tr data-dex-id="${p.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(pkName(p), nameCell)}</td><td class="dex-type-cell" data-label="타입">${p.types.map(t => dexTypePill(t)).join(' ')}</td><td class="num" data-label="HP">${p.bs.hp}</td><td class="num" data-label="공격">${p.bs.atk}</td><td class="num" data-label="방어">${p.bs.def}</td><td class="num" data-label="특공">${p.bs.spa}</td><td class="num" data-label="특방">${p.bs.spd}</td><td class="num" data-label="스피드">${p.bs.spe}</td><td class="num dex-bst" data-label="합계">${p.bst}</td><td class="dim dex-ability-cell" data-label="특성 1">${dexAbilityLabel(ab[0])}</td><td class="dim dex-ability-cell" data-label="특성 2">${dexAbilityLabel(ab[1])}</td><td class="dim dex-ability-cell" data-label="숨겨진 특성">${dexAbilityLabel(ab.H)}</td></tr>`;
+    return `<tr data-dex-id="${p.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(pkName(p), nameCell)}</td><td class="dex-type-cell" data-label="타입">${p.types.map(t => dexTypePill(t)).join('')}</td>${compact ? totalCell : ''}<td class="num" data-label="HP">${p.bs.hp}</td><td class="num" data-label="공격">${p.bs.atk}</td><td class="num" data-label="방어">${p.bs.def}</td><td class="num" data-label="특공">${p.bs.spa}</td><td class="num" data-label="특방">${p.bs.spd}</td><td class="num" data-label="스피드">${p.bs.spe}</td>${compact ? '' : totalCell}<td class="dim dex-ability-cell" data-label="특성 1">${dexAbilityLabel(ab[0])}</td><td class="dim dex-ability-cell" data-label="특성 2">${dexAbilityLabel(ab[1])}</td><td class="dim dex-ability-cell" data-label="숨겨진 특성">${dexAbilityLabel(ab.H)}</td></tr>`;
   }).join(''));
-  renderDexPagination('pokemon', pageData);
+  renderDexCount('pokemon', data.length);
 }
 function renderMovesDex(query) {
-  let data = dexScopeEntries(MOVES, 'moves');
+  let data = MOVES.filter(move => dexEntryIsCurrent(move, 'moves'));
   if (query) data = data.filter(m => dexMatches(query, ...moveSearchTerms(m), dexMoveIsVariable(m) ? '가변' : '', m.desc, m.descLong, m.type, TYPE_KO[m.type], m.cat, moveCategoryLabel(m.cat), movePowerNote(m), dexMoveTraits(m).join(' ')));
   if (dexTypeFilter.length > 0) data = data.filter(m => dexTypeFilter.includes(m.type));
   applyDexSort(data, 'moves');
   const tbody = document.getElementById('dexBodyMoves');
   if(!tbody) return;
-  const pageData = paginateDex(data, 'moves');
-  renderTrustedHTML(tbody, pageData.items.map(m => {
+  renderTrustedHTML(tbody, data.map(m => {
     const powerLabel = movePowerLabel(m);
     const variableBadge = dexMoveIsVariable(m) && powerLabel !== '가변' ? '<span class="dex-var-badge">가변</span>' : '';
-    const reference = dexReferenceLabel(m, 'moves');
-    return `<tr data-dex-id="${m.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(mvName(m), escapeHTML(mvName(m)))}</td><td class="dex-type-cell" data-label="타입">${dexTypePill(m.type)}</td><td data-label="분류">${dexMoveCategoryBadge(m.cat)}</td><td class="num dex-power" data-label="위력">${powerLabel}${variableBadge}</td><td class="num" data-label="명중">${moveAccuracyLabel(m)}</td><td class="num" data-label="PP">${m.pp ?? '—'}</td><td class="num" data-label="우선도">${m.pri || 0}</td><td class="desc-cell" data-label="설명">${reference ? `<span class="dex-reference-note">${reference}</span>` : ''}${escapeHTML(m.desc || '')}</td></tr>`;
+    return `<tr data-dex-id="${m.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(mvName(m), escapeHTML(mvName(m)))}</td><td class="dex-type-cell" data-label="타입">${dexTypePill(m.type)}</td><td data-label="분류">${dexMoveCategoryBadge(m.cat)}</td><td class="num dex-power" data-label="위력">${powerLabel}${variableBadge}</td><td class="num" data-label="명중">${moveAccuracyLabel(m)}</td><td class="num" data-label="PP">${m.pp ?? '—'}</td><td class="num" data-label="우선도">${m.pri || 0}</td><td class="desc-cell" data-label="설명"><span>${escapeHTML(m.desc || '')}</span></td></tr>`;
   }).join(''));
-  renderDexPagination('moves', pageData);
+  renderDexCount('moves', data.length);
 }
 function renderAbilitiesDex(query) {
-  let data = dexScopeEntries(ABILITIES, 'abilities');
+  let data = ABILITIES.filter(ability => dexEntryIsCurrent(ability, 'abilities'));
   if (query) data = data.filter(a => dexMatches(query, a.id, a.name, a.koName, ...(a.aliases || []), a.desc, a.descLong, ...(PokemonByAbility[a.id] || []).map(p => pkName(p))));
   applyDexSort(data, 'abilities');
   const tbody = document.getElementById('dexBodyAbilities');
   if(!tbody) return;
-  const pageData = paginateDex(data, 'abilities');
-  renderTrustedHTML(tbody, pageData.items.map(a => `<tr data-dex-id="${a.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(abName(a), escapeHTML(abName(a)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(a.name)}</td><td class="desc-cell" data-label="설명">${dexEntryIsCurrent(a, 'abilities') ? '' : `<span class="dex-reference-note">${dexReferenceLabel(a, 'abilities')}</span>`}${escapeHTML(a.desc || '')}</td></tr>`).join(''));
-  renderDexPagination('abilities', pageData);
+  renderTrustedHTML(tbody, data.map(a => `<tr data-dex-id="${a.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(abName(a), escapeHTML(abName(a)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(a.name)}</td><td class="desc-cell" data-label="설명"><span>${escapeHTML(a.desc || '')}</span></td></tr>`).join(''));
+  renderDexCount('abilities', data.length);
 }
 function renderItemsDex(query) {
   let data = [...ITEMS];
@@ -494,11 +422,10 @@ function renderItemsDex(query) {
   });
   const tbody = document.getElementById('dexBodyItems');
   if(!tbody) return;
-  const pageData = paginateDex(data, 'items');
   // 카테고리별 그룹 헤더가 있는 단일 테이블 — 행 사이에 헤더 row 삽입
   const rows = [];
   let lastCat = null;
-  for (const i of pageData.items) {
+  for (const i of data) {
     const cat = itemCategoryOf(i);
     if (cat !== lastCat) {
       rows.push(`<tr class="dex-cat-header"><td colspan="4">${ITEM_CATEGORY_LABEL[cat]}</td></tr>`);
@@ -509,10 +436,10 @@ function renderItemsDex(query) {
       : (i.isChoice ? dexTag('구애 도구', 'choice')
         : i.isGem ? dexTag('젬', 'gem')
         : dexTag('장착형', 'equip'));
-    rows.push(`<tr data-dex-id="${i.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(itName(i), escapeHTML(itName(i)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(i.name)}</td><td class="desc-cell" data-label="설명">${escapeHTML(i.desc || '')}</td><td data-label="분류">${tag}</td></tr>`);
+    rows.push(`<tr data-dex-id="${i.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(itName(i), escapeHTML(itName(i)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(i.name)}</td><td class="desc-cell" data-label="설명"><span>${escapeHTML(i.desc || '')}</span></td><td data-label="분류">${tag}</td></tr>`);
   }
   renderTrustedHTML(tbody, rows.join(''));
-  renderDexPagination('items', pageData);
+  renderDexCount('items', data.length);
 }
 
 let bind0410DexBound = false;
@@ -527,9 +454,10 @@ function bind0410Dex() {
       const t = typeBtn.dataset.filterType;
       if (t === '') dexTypeFilter = [];   // 전체 클릭 → 모두 해제
       else toggleTypeFilter(t);
-      resetDexPage();
+      resetDexListPosition();
       renderTypeFilter();
       renderDexContent(dexSearchEl?.value || '');
+      document.querySelector(`#dexTypeFilter [data-filter-type="${t}"]`)?.focus({ preventScroll: true });
       return;
     }
     const catBtn = e.target.closest('[data-filter-itemcat]');
@@ -538,18 +466,20 @@ function bind0410Dex() {
       // 같은 카테고리를 다시 누르면 해제 (전체로 자동 복귀)
       if (c === '' || dexItemCategory === c) dexItemCategory = null;
       else dexItemCategory = c;
-      resetDexPage();
+      resetDexListPosition();
       renderTypeFilter();
       renderDexContent(dexSearchEl?.value || '');
+      document.querySelector(`#dexTypeFilter [data-filter-itemcat="${c}"]`)?.focus({ preventScroll: true });
       return;
     }
   });
   if (dexSearchEl) {
-    const handleDexSearch = debounce((query) => {
-      resetDexPage();
+    const handleDexSearch = debounce((tab, query) => {
+      if (tab !== currentDex || query !== dexSearchEl.value) return;
+      resetDexListPosition();
       renderDexContent(query);
     }, 200);
-    dexSearchEl.addEventListener('input', e => handleDexSearch(e.target.value));
+    dexSearchEl.addEventListener('input', e => handleDexSearch(currentDex, e.target.value));
   }
   document.getElementById('dexResetFilters')?.addEventListener('click', () => {
     closeDexDetail();
@@ -557,32 +487,10 @@ function bind0410Dex() {
     dexTypeFilter = [];
     dexItemCategory = null;
     if (dexSortState[currentDex]) dexSortState[currentDex] = { key: null, dir: 'asc' };
-    if (dexViewState[currentDex]) {
-      dexViewState[currentDex].query = '';
-      dexViewState[currentDex].typeFilter = [];
-      dexViewState[currentDex].itemCategory = null;
-      dexViewState[currentDex].scope = 'current';
-      dexViewState[currentDex].page = 1;
-      dexViewState[currentDex].scrollTop = 0;
-      dexViewState[currentDex].scrollLeft = 0;
-    }
     if (dexSearchEl) dexSearchEl.value = '';
-    const wrap = dexTableWrap(currentDex);
-    if (wrap) {
-      wrap.scrollTop = 0;
-      wrap.scrollLeft = 0;
-    }
+    resetDexListPosition();
     renderTypeFilter();
     renderDexContent('');
-  });
-  document.getElementById('dexScopeFilter')?.addEventListener('click', e => {
-    const button = e.target.closest('[data-dex-scope]');
-    if (!button || !['current', 'all'].includes(button.dataset.dexScope)) return;
-    dexViewState[currentDex].scope = button.dataset.dexScope;
-    resetDexPage();
-    renderDexScopeFilter();
-    renderDexContent(dexSearchEl?.value || '');
-    document.querySelector(`#dexScopeFilter [data-dex-scope="${button.dataset.dexScope}"]`)?.focus();
   });
   document.querySelectorAll('.dex-tab').forEach(tab => {
     tab.addEventListener('click', () => {
@@ -605,7 +513,7 @@ function bind0410Dex() {
   document.querySelectorAll('.dex-content .dex-table-wrap').forEach(wrap => {
     wrap.addEventListener('scroll', () => {
       const tab = wrap.closest('.dex-content')?.id?.replace('dex-', '');
-      if (!tab || !dexViewState[tab]) return;
+      if (tab !== currentDex || wrap.closest('.dex-content').hidden) return;
       dexViewState[tab].scrollTop = wrap.scrollTop;
       dexViewState[tab].scrollLeft = wrap.scrollLeft;
     });
@@ -621,19 +529,13 @@ function bind0410Dex() {
         sort.key = th.dataset.sort;
         sort.dir = th.classList.contains('num') ? 'desc' : 'asc';
       }
-      resetDexPage(tab);
+      resetDexListPosition(tab);
       renderDexContent(dexSearchEl?.value || '');
     });
   });
-  document.getElementById('page-dex')?.addEventListener('click', e => {
-    const button = e.target.closest('[data-dex-page]');
-    if (!button || button.disabled) return;
-    const tab = button.closest('.dex-content')?.id?.replace('dex-', '');
-    if (!tab || tab !== currentDex || !dexViewState[tab]) return;
-    dexViewState[tab].page = Number(button.dataset.dexPage) || 1;
-    renderDexContent(dexSearchEl?.value || '');
-    resetDexListPosition(tab, { reveal: true });
+  dexNarrowScreen?.addEventListener?.('change', () => {
+    if (currentDex === 'pokemon') renderPokemonDex(dexSearchText(dexSearchEl?.value).trim());
   });
 }
 
-export { currentDex, dexTypeFilter, dexItemCategory, DEX_TABS, DEX_PAGE_SIZE, dexViewState, dexSortState, MOVE_CATEGORY_LABEL, FORM_LABEL_KO, DEX_POWER_NOTES, movePowerNote, dexSearchText, dexMatches, dexTypeTerms, moveCategoryLabel, moveAccuracyLabel, movePowerLabel, dexMoveIsVariable, dexEntryIsCurrent, dexScopeEntries, dexReferenceLabel, renderDexScopeFilter, dexTypePill, dexMoveCategoryBadge, dexTag, dexAttr, dexEmptyText, dexDescriptionBlock, pokemonFormLabel, pokemonListName, dexAbilityLabel, itemCategoryOf, ITEM_CATEGORY_ORDER, ITEM_CATEGORY_LABEL, dexPokemonByLooseName, dexItemUserTerms, toggleTypeFilter, renderTypeFilter, dexTableWrap, setDexFullPageMode, saveDexViewState, restoreDexViewState, restoreDexScroll, resetDexListPosition, updateDexSortIndicators, dexRowOpenButton, compareDexValues, dexSortValue, applyDexSort, resetDexPage, paginateDex, renderDexPagination, dexSearchEl, dexNav, renderDexContent, renderPokemonDex, renderMovesDex, renderAbilitiesDex, renderItemsDex, bind0410DexBound, bind0410Dex };
+export { currentDex, dexTypeFilter, dexItemCategory, DEX_TABS, dexViewState, dexSortState, MOVE_CATEGORY_LABEL, FORM_LABEL_KO, DEX_POWER_NOTES, movePowerNote, dexSearchText, dexMatches, dexTypeTerms, moveCategoryLabel, moveAccuracyLabel, movePowerLabel, dexMoveIsVariable, dexEntryIsCurrent, dexTypePill, dexMoveCategoryBadge, dexTag, dexAttr, dexEmptyText, dexDescriptionBlock, pokemonFormLabel, pokemonListName, dexAbilityLabel, itemCategoryOf, ITEM_CATEGORY_ORDER, ITEM_CATEGORY_LABEL, dexPokemonByLooseName, dexItemUserTerms, toggleTypeFilter, renderTypeFilter, dexTableWrap, setDexFullPageMode, saveDexViewState, restoreDexViewState, restoreDexScroll, resetDexListPosition, updateDexSortIndicators, dexRowOpenButton, compareDexValues, dexSortValue, applyDexSort, dexSearchEl, dexNav, renderDexContent, renderPokemonDex, renderMovesDex, renderAbilitiesDex, renderItemsDex, bind0410DexBound, bind0410Dex };

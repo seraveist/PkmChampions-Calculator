@@ -695,22 +695,25 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 @media (min-width: 1001px) { .move-row .ko { grid-column:3; } .move-row .move-settings-button { grid-column:4; } }
 }
 @layer pages {
-.dex-control-panel { margin-bottom:16px; }
-.dex-nav { display:flex;gap:6px;flex-wrap:wrap; }
-.dex-tab[aria-selected=true] { --button-bg:var(--accent);--button-hover:var(--accent);--button-color:var(--canvas);font-weight:700; }
+.dex-nav { display:flex;gap:12px;margin-bottom:14px;border-bottom:1px solid var(--color-border-default); }
+.dex-tab { --button-radius:0;--button-height:44px;margin-bottom:-1px;padding:0 12px;border-bottom:3px solid transparent;color:var(--muted);font-size:var(--text-subheading);font-weight:600; }
+.dex-tab[aria-selected=true] { color:color-mix(in srgb,var(--accent) 76%,var(--ink));border-bottom-color:var(--accent);font-weight:750; }
+.dex-control-panel { margin-bottom:12px;padding:12px 15px; }
 .dex-search { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
 .dex-search>.ui-search { flex:1;min-width:0; }
-.dex-type-filter,.dex-scope-filter,.dex-learnset-filter-row { display:flex;gap:6px;flex-wrap:wrap;align-items:center; }
+.dex-type-filter,.dex-learnset-filter-row { display:flex;gap:var(--dex-filter-gap,6px);flex-wrap:wrap;align-items:center; }
 .dex-filter-limit { font-size:var(--text-meta);color:var(--muted);padding-inline:6px; }
-.dex-scope-filter { margin-top:10px; }
+.dex-type-filter { --dex-filter-gap:4px; }
+.dex-type-filter .type-filter-btn { --button-height:32px;--button-radius:6px;padding:3px 8px;border:1px solid transparent; }
+.dex-type-filter .type-filter-btn[aria-pressed=true] { --button-bg:color-mix(in srgb,var(--accent) 12%,var(--panel));--button-color:color-mix(in srgb,var(--accent) 76%,var(--ink));--button-hover:var(--button-bg);border-color:color-mix(in srgb,var(--accent) 50%,var(--panel)); }
+.dex-result-count { color:var(--muted);font-size:var(--text-label);margin:0 1px 6px; }
 .dex-content { display:none;min-width:0; }
 .dex-content.active { display:block; }
 .dex-fullpage-mode .dex-control-body { display:none; }
-.dex-fullpage-mode .dex-control-panel .ui-panel-head { padding-bottom:16px; }
 .dex-table-wrap { overflow:auto;overscroll-behavior:contain;isolation:isolate;scroll-padding-top:44px;border:1px solid var(--line);border-radius:14px;background:var(--panel);max-height:72dvh; }
 .dex-table { width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed; }
-.dex-table th { position:sticky;top:0;z-index:2;background:var(--input);color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--line);height:44px;text-align:left;padding:0 10px; }
-.dex-table td { height:52px;padding:0 10px;border-bottom:1px solid var(--line);background:var(--panel);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.dex-table th { position:sticky;top:0;z-index:2;background:var(--input);color:var(--muted);white-space:nowrap;border-bottom:1px solid var(--line);height:40px;text-align:left;padding:0 8px; }
+.dex-table td { height:44px;padding:0 8px;border-bottom:1px solid var(--line);background:var(--panel);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .dex-table .dex-name-cell { position:sticky;left:0;z-index:1;box-shadow:1px 0 var(--line); }
 .dex-table th:first-child { left:0;z-index:3;box-shadow:1px 0 var(--line); }
 .dex-table tr:last-child td { border-bottom:0; }
@@ -724,30 +727,30 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-pokemon-name-wrap { display:flex;align-items:center;gap:8px;min-width:0; }
 .dex-pokemon-name-text { min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25; }
 .dex-list-sprite { flex:0 0 32px;width:32px;height:36px; }
-.dex-type-cell .type-pill { margin-right:3px; }
+.dex-type-cell .type-pill { margin-inline-end:3px; }
+.dex-type-cell .type-pill:last-child { margin-inline-end:0; }
+.dex-type-cell .type-pill { min-width:0;padding-inline:5px; }
+.dex-table .desc-cell>span { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere; }
 .badge-mega { display:none; }
 .dex-cat-header td { background:var(--input);height:32px;font-size:var(--text-meta);font-weight:650;color:var(--muted); }
-.dex-tag,.dex-var-badge,.dex-reference-note { font-size:var(--text-meta);color:var(--muted); }
+.dex-tag,.dex-var-badge { font-size:var(--text-meta);color:var(--muted); }
 .dex-var-badge { display:block; }
-.dex-reference-note { margin-right:6px; }
-.dex-pagination { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 2px;font-size:var(--text-label);color:var(--muted); }
-.dex-page-actions { display:flex;align-items:center;gap:10px; }
-.dex-page-current { font-variant-numeric:tabular-nums; }
-#dexTablePokemon { min-width:950px; }
-#dexTablePokemon th:first-child { width:190px; }
-#dexTablePokemon th:nth-child(2) { width:100px; }
-#dexTablePokemon th.num { width:43px; }
-#dexTablePokemon th:nth-last-child(-n+3) { width:110px; }
-#dexTableMoves { min-width:760px; }
-#dexTableMoves th:first-child { width:165px; }
-#dexTableMoves th:nth-child(2),#dexTableMoves th:nth-child(3) { width:65px; }
-#dexTableMoves th.num { width:50px; }
-#dexTableMoves th:nth-child(4) { width:6.8em; }
-#dexTableAbilities .dex-en-cell { white-space:normal;overflow-wrap:anywhere; }
-#dexTableAbilities,#dexTableItems { min-width:600px; }
-#dexTableAbilities th:first-child,#dexTableItems th:first-child { width:155px; }
-#dexTableAbilities th:nth-child(2),#dexTableItems th:nth-child(2) { width:160px; }
-#dexTableItems th:last-child { width:80px; }
+#dexTablePokemon { min-width:900px; }
+#dexTablePokemon th:first-child { width:178px; }
+#dexTablePokemon th:nth-child(2) { width:98px; }
+#dexTablePokemon th.num { width:46px; }
+#dexTablePokemon th[data-sort=bst] { width:56px; }
+#dexTablePokemon .dex-bst { border-inline-end:1px solid var(--line); }
+#dexTableMoves { min-width:780px; }
+#dexTableMoves th:first-child { width:158px; }
+#dexTableMoves th:nth-child(2),#dexTableMoves th:nth-child(3) { width:60px; }
+#dexTableMoves th.num { width:46px; }
+#dexTableMoves th[data-sort=bp] { width:82px; }
+#dexTableAbilities .dex-en-cell,#dexTableItems .dex-en-cell { white-space:normal;overflow-wrap:anywhere; }
+#dexTableAbilities,#dexTableItems { min-width:610px; }
+#dexTableAbilities th:first-child,#dexTableItems th:first-child { width:156px; }
+#dexTableAbilities th:nth-child(2),#dexTableItems th:nth-child(2) { width:172px; }
+#dexTableItems th:last-child { width:78px; }
 .dex-fullpage-head { display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line); }
 .dex-fullpage-head-actions { margin-left:auto;display:flex;gap:6px; }
 .dex-fullpage-title-line { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap; }
@@ -809,9 +812,24 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 @media(hover:hover) { .dex-table tbody tr[data-dex-id]:hover td { background:var(--input); } }
 @media(max-width:700px) {
 .dex-table-wrap { max-height:70dvh; }
-#dexTablePokemon th:first-child,#dexTableMoves th:first-child { width:150px; }
+.dex-nav { gap:0;margin-bottom:9px; }
+.dex-tab { flex:1;padding-inline:3px; }
+.dex-control-panel { padding:9px; }
+.dex-type-filter:is([data-category=pokemon],[data-category=moves]) { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px; }
+.dex-type-filter .type-filter-btn { --button-height:32px;padding-inline:2px; }
+.dex-filter-limit { padding:0;text-align:center; }
+.dex-table th,.dex-table td { padding-inline:5px; }
+.dex-type-cell .type-pill { padding-inline:4px; }
+#dexTablePokemon { min-width:758px; }
+#dexTablePokemon th:first-child { width:106px; }
+#dexTablePokemon th.num { width:36px; }
+#dexTablePokemon th[data-sort=bst] { width:46px; }
+#dexTableMoves { min-width:700px; }
+#dexTableMoves th:first-child { width:117px; }
+#dexTableAbilities,#dexTableItems { min-width:540px; }
+#dexTableAbilities th:first-child,#dexTableItems th:first-child { width:110px; }
+#dexTableAbilities th:nth-child(2),#dexTableItems th:nth-child(2) { width:128px; }
 .dex-list-sprite { display:none; }
-.dex-table td { height:48px; }
 .dex-fullpage-head { padding:12px;gap:8px;flex-wrap:wrap; }
 .dex-fullpage-body { padding:14px;gap:20px; }
 .dex-detail-summary { grid-template-columns:minmax(0,1fr);gap:14px; }
@@ -820,9 +838,9 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-detail-sprite { width:56px;height:56px;flex-basis:56px; }
 .dex-modal { --dialog-width:calc(100% - 20px); }
 .dex-modal-body { padding:12px 14px 16px; }
-.dex-pagination { gap:6px;font-size:var(--text-meta); }
-.dex-page-actions { gap:6px; }
-.dex-page-button { padding-inline:8px; }
+}
+@media(max-width:350px) {
+.dex-type-filter:is([data-category=pokemon],[data-category=moves]) { grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
 .dex-learnset-move-link .picker-move-detail { grid-template-columns:4.6em 2.2em minmax(0,1fr); }
 .dex-learnset-count:empty { display:none; }
@@ -971,7 +989,7 @@ width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .matchup-coverage-inputs { grid-template-columns:minmax(0,1fr); }
 .matchup-coverage-card { padding:12px; }
 .matchup-results-panel { margin-top:20px; }
-.matchup-party-names,.matchup-pokemon-name,.matchup-sort { display:none; }
+.matchup-pokemon-name,.matchup-sort { display:none; }
 .matchup-type-col { width:16%; }
 .matchup-count-col { width:12%; }
 .matchup-table-type { min-width:0;padding-inline:3px; }
@@ -1458,7 +1476,7 @@ var(--bg-input);
         <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 타점</button>
       </div>
       <details class="field-panel ui-surface matchup-editor" id="matchupEditor" open>
-        <summary class="ui-disclosure"><strong id="matchupEditorLabel">파티 편집</strong><span class="matchup-party-names muted" id="matchupPartyNames"></span><span class="muted" id="matchupEditorCount"></span><span data-ui-icon="chevron"></span></summary>
+        <summary class="ui-disclosure"><strong id="matchupEditorLabel">파티 편집</strong><span class="muted" id="matchupEditorCount"></span><span data-ui-icon="chevron"></span></summary>
         <div class="matchup-editor-body">
           <div class="matchup-slots" id="matchupSlots"></div>
           <details class="field-panel ui-surface" id="matchupCoverageField" hidden><summary class="ui-disclosure"><span class="field-label"><span data-ui-icon="settings"></span>필드 설정</span><span data-ui-icon="chevron"></span></summary><div class="field-controls">
@@ -1483,29 +1501,25 @@ var(--bg-input);
 
     <section id="page-dex" class="page page-frame dex-surface" role="tabpanel" aria-labelledby="nav-dex" aria-hidden="true" hidden>
       <div class="page-heading"><h2>도감</h2></div>
-      <section class="dex-control-panel ui-panel">
-        <div class="dex-control-head ui-panel-head">
-          <div class="dex-nav" aria-label="도감 분류" role="tablist">
-            <button type="button" id="dex-tab-pokemon" class="ui-button ui-button--filter dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
-            <button type="button" id="dex-tab-moves" class="ui-button ui-button--filter dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
-            <button type="button" id="dex-tab-abilities" class="ui-button ui-button--filter dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
-            <button type="button" id="dex-tab-items" class="ui-button ui-button--filter dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
-          </div>
-        </div>
-        <div class="dex-control-body ui-panel-body">
-          <div class="dex-filter-frame">
-            <div class="dex-search"><label class="ui-search"><span data-ui-icon="search"></span>
+      <div class="dex-nav" aria-label="도감 분류" role="tablist">
+        <button type="button" id="dex-tab-pokemon" class="ui-button dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
+        <button type="button" id="dex-tab-moves" class="ui-button dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
+        <button type="button" id="dex-tab-abilities" class="ui-button dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
+        <button type="button" id="dex-tab-items" class="ui-button dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
+      </div>
+      <div class="dex-control-body dex-control-panel ui-panel">
+        <div class="dex-filter-frame">
+          <div class="dex-search"><label class="ui-search"><span data-ui-icon="search"></span>
 
-              <input class="ui-control" type="search" id="dexSearch" aria-label="도감 검색" placeholder="이름, 특성으로 검색" autocomplete="off"></label><button class="ui-label-action dex-reset-btn" id="dexResetFilters" type="button" aria-label="필터 초기화">초기화</button>
-            </div>
-            <div class="dex-type-filter" id="dexTypeFilter"></div>
-            <div class="dex-scope-filter" id="dexScopeFilter" role="group" aria-label="도감 수록 범위" hidden></div>
+            <input class="ui-control" type="search" id="dexSearch" aria-label="도감 검색" placeholder="이름, 특성으로 검색" autocomplete="off"></label><button class="ui-label-action dex-reset-btn" id="dexResetFilters" type="button" aria-label="필터 초기화">초기화</button>
           </div>
+          <div class="dex-type-filter" id="dexTypeFilter"></div>
         </div>
-      </section>
+      </div>
 
       <div class="dex-content active" id="dex-pokemon" role="tabpanel" aria-labelledby="dex-tab-pokemon" aria-hidden="false">
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-pokemon" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="포켓몬 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTablePokemon">
             <thead>
               <tr>
@@ -1518,7 +1532,7 @@ var(--bg-input);
                 <th class="sortable num" data-sort="spd" aria-sort="none"><button type="button" class="dex-sort-button">특방</button></th>
                 <th class="sortable num" data-sort="spe" aria-sort="none"><button type="button" class="dex-sort-button">속도</button></th>
                 <th class="sortable num" data-sort="bst" aria-sort="none"><button type="button" class="dex-sort-button">합계</button></th>
-                <th>특성 1</th>
+                <th class="dex-primary-ability">특성 1</th>
                 <th>특성 2</th>
                 <th>숨겨진 특성</th>
               </tr>
@@ -1526,11 +1540,11 @@ var(--bg-input);
             <tbody id="dexBodyPokemon"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-pokemon" aria-label="포켓몬 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content" id="dex-moves" role="tabpanel" aria-labelledby="dex-tab-moves" aria-hidden="true" hidden>
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-moves" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="기술 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTableMoves">
             <thead>
               <tr>
@@ -1547,11 +1561,11 @@ var(--bg-input);
             <tbody id="dexBodyMoves"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-moves" aria-label="기술 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content" id="dex-abilities" role="tabpanel" aria-labelledby="dex-tab-abilities" aria-hidden="true" hidden>
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-abilities" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="특성 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTableAbilities">
             <thead>
               <tr>
@@ -1563,11 +1577,11 @@ var(--bg-input);
             <tbody id="dexBodyAbilities"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-abilities" aria-label="특성 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content" id="dex-items" role="tabpanel" aria-labelledby="dex-tab-items" aria-hidden="true" hidden>
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-items" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="도구 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTableItems">
             <thead>
               <tr>
@@ -1580,7 +1594,6 @@ var(--bg-input);
             <tbody id="dexBodyItems"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-items" aria-label="도구 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content ui-panel" id="dexFullPageDetail" role="region" aria-label="도감 상세" aria-hidden="true"></div>
@@ -8756,12 +8769,12 @@ var(--bg-input);
       return { titleKo: pkName(p), titleEn: p.name, body, actions };
     } else if (type === "move") {
       const m = MoveById[id];
-      if (!m) return null;
+      if (!m || !dexEntryIsCurrent(m, "moves")) return null;
       const [body, actions] = renderMoveDetail(m);
       return { titleKo: mvName(m), titleEn: m.name, body, actions };
     } else if (type === "ability") {
       const a = AbilityById[id];
-      if (!a) return null;
+      if (!a || !dexEntryIsCurrent(a, "abilities")) return null;
       const [body, actions] = renderAbilityDetail(a);
       return { titleKo: abName(a), titleEn: a.name, body, actions };
     } else if (type === "item") {
@@ -9077,7 +9090,6 @@ var(--bg-input);
       <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? "—"}</b></div>
       ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ""}
     </div>
-    ${m.referenceTag && m.id !== "struggle" ? `<div class="ui-frame dex-modal-section dex-reference-note">다른 작품의 참고 기술</div>` : ""}
     ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ""}
     ${(m.desc || m.descLong) && descriptionBlock ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descriptionBlock}</div>` : ""}
     <div class="ui-frame dex-modal-section">
@@ -9099,7 +9111,7 @@ var(--bg-input);
     const body = `
     <div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descBlock}</div>
     <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">${!owners.length ? "참고 특성 · " : ""}보유 포켓몬 (${owners.length})</div>
+      <div class="dex-modal-section-title">보유 포켓몬 (${owners.length})</div>
       ${ownerList}
     </div>
   `;
@@ -9368,24 +9380,6 @@ var(--bg-input);
     if (tab === "abilities") return !!PokemonByAbility[entry.id]?.length;
     return true;
   }
-  function dexScopeEntries(entries, tab) {
-    return dexViewState[tab].scope === "all" ? [...entries] : entries.filter((entry) => dexEntryIsCurrent(entry, tab));
-  }
-  function dexReferenceLabel(entry, tab) {
-    return dexEntryIsCurrent(entry, tab) ? "" : "참고 · 수록 포켓몬 중 대상 없음";
-  }
-  function renderDexScopeFilter() {
-    const el = document.getElementById("dexScopeFilter");
-    if (!el) return;
-    el.hidden = !["moves", "abilities"].includes(currentDex);
-    if (el.hidden) return;
-    const scope = dexViewState[currentDex].scope;
-    renderTrustedHTML(el, [["current", "수록 포켓몬 기준"], ["all", "전체 참고"]].map(([value, label]) => uiButton(label, {
-      class: `ui-button ui-button--filter type-filter-btn ${scope === value ? "active" : ""}`,
-      "data-dex-scope": value,
-      "aria-pressed": String(scope === value)
-    })).join(""));
-  }
   function dexTypePill(type, extraClass = "") {
     return `<span class="type-pill dex-type-pill t-${type} ${extraClass}">${TYPE_KO[type] || type}</span>`;
   }
@@ -9459,11 +9453,11 @@ var(--bg-input);
     }
   }
   function renderTypeFilter() {
-    renderDexScopeFilter();
     const el = document.getElementById("dexTypeFilter");
     if (!el) return;
+    el.dataset.category = currentDex;
     if (currentDex === "pokemon" || currentDex === "moves") {
-      el.style.display = "flex";
+      el.hidden = false;
       const isAll = dexTypeFilter.length === 0;
       const all = uiButton("전체", {
         class: `ui-button ui-button--filter type-filter-btn ${isAll ? "active" : ""}`,
@@ -9482,7 +9476,7 @@ var(--bg-input);
       const limit = currentDex === "pokemon" ? '<span class="dex-filter-limit">최대 2개</span>' : "";
       renderTrustedHTML(el, `${all}${buttons}${limit}`);
     } else if (currentDex === "items") {
-      el.style.display = "flex";
+      el.hidden = false;
       const isAll = dexItemCategory === null;
       const all = uiButton("전체", {
         class: `ui-button ui-button--filter type-filter-btn ${isAll ? "active" : ""}`,
@@ -9499,7 +9493,7 @@ var(--bg-input);
       }).join("");
       renderTrustedHTML(el, `${all}${buttons}`);
     } else {
-      el.style.display = "none";
+      el.hidden = true;
     }
   }
   function dexTableWrap(tab = currentDex) {
@@ -9519,7 +9513,7 @@ var(--bg-input);
       state2.itemCategory = dexItemCategory;
     }
     const wrap = dexTableWrap(tab);
-    if (wrap) {
+    if (wrap && !wrap.closest(".dex-content")?.hidden) {
       state2.scrollTop = wrap.scrollTop;
       state2.scrollLeft = wrap.scrollLeft;
     }
@@ -9536,28 +9530,16 @@ var(--bg-input);
   function restoreDexScroll(tab = currentDex) {
     const state2 = dexViewState[tab];
     if (!state2) return;
-    requestAnimationFrame(() => {
-      const wrap = dexTableWrap(tab);
-      if (!wrap) return;
-      wrap.scrollTop = state2.scrollTop || 0;
-      wrap.scrollLeft = state2.scrollLeft || 0;
-    });
-  }
-  function resetDexListPosition(tab = currentDex, { reveal = false } = {}) {
-    const state2 = dexViewState[tab];
-    if (state2) {
-      state2.scrollTop = 0;
-      state2.scrollLeft = 0;
+    const wrap = dexTableWrap(tab);
+    if (wrap) {
+      wrap.scrollTop = state2.scrollTop;
+      wrap.scrollLeft = state2.scrollLeft;
     }
-    requestAnimationFrame(() => {
-      const wrap = dexTableWrap(tab);
-      if (!wrap) return;
-      wrap.scrollTop = 0;
-      wrap.scrollLeft = 0;
-      if (reveal && window.matchMedia("(max-width: 760px)").matches) {
-        wrap.scrollIntoView({ block: "start", behavior: "auto" });
-      }
-    });
+  }
+  function resetDexListPosition(tab = currentDex) {
+    dexViewState[tab].scrollTop = 0;
+    dexViewState[tab].scrollLeft = 0;
+    restoreDexScroll(tab);
   }
   function updateDexSortIndicators(tab = currentDex) {
     const sort = dexSortState[tab] || {};
@@ -9627,36 +9609,9 @@ var(--bg-input);
       return pkName(a).localeCompare(pkName(b), "ko");
     });
   }
-  function resetDexPage(tab = currentDex) {
-    if (dexViewState[tab]) dexViewState[tab].page = 1;
-  }
-  function paginateDex(data, tab = currentDex) {
-    const state2 = dexViewState[tab] || { page: 1 };
-    const pageCount = Math.max(1, Math.ceil(data.length / DEX_PAGE_SIZE));
-    const page = Math.min(Math.max(1, Number(state2.page) || 1), pageCount);
-    state2.page = page;
-    const startIndex = (page - 1) * DEX_PAGE_SIZE;
-    return {
-      items: data.slice(startIndex, startIndex + DEX_PAGE_SIZE),
-      page,
-      pageCount,
-      total: data.length,
-      start: data.length ? startIndex + 1 : 0,
-      end: Math.min(startIndex + DEX_PAGE_SIZE, data.length)
-    };
-  }
-  function renderDexPagination(tab, pageData) {
-    const pagination = document.getElementById(`dexPagination-${tab}`);
-    if (!pagination) return;
-    const { page, pageCount, total } = pageData;
-    renderTrustedHTML(pagination, `
-    <span class="dex-page-status">${total ? `총 ${total}개` : "검색 결과 없음"}</span>
-    <span class="dex-page-actions">
-      <button type="button" class="ui-label-action dex-page-button" data-dex-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>이전</button>
-      <span class="dex-page-current" aria-label="전체 ${pageCount}페이지 중 ${page}페이지">${page} / ${pageCount}</span>
-      <button type="button" class="ui-label-action dex-page-button" data-dex-page="${page + 1}" ${page >= pageCount ? "disabled" : ""}>다음</button>
-    </span>
-  `);
+  function renderDexCount(tab, total) {
+    const count = document.getElementById("dexCount-" + tab);
+    if (count) count.textContent = total ? total + (tab === "pokemon" ? "마리" : "개") : "검색 결과 없음";
   }
   function renderDexContent(query = "") {
     const q = dexSearchText(query).trim();
@@ -9684,39 +9639,43 @@ var(--bg-input);
     applyDexSort(data, "pokemon");
     const tbody = document.getElementById("dexBodyPokemon");
     if (!tbody) return;
-    const pageData = paginateDex(data, "pokemon");
-    renderTrustedHTML(tbody, pageData.items.map((p) => {
+    const compact = !!dexNarrowScreen?.matches;
+    const header = document.getElementById("dexTablePokemon")?.tHead?.rows[0];
+    if (header) {
+      const sum = header.querySelector('[data-sort="bst"]');
+      const next = header.querySelector(compact ? '[data-sort="hp"]' : ".dex-primary-ability");
+      if (sum.nextElementSibling !== next) header.insertBefore(sum, next);
+    }
+    renderTrustedHTML(tbody, data.map((p) => {
+      const totalCell = `<td class="num dex-bst" data-label="합계">${p.bst}</td>`;
       const ab = p.ab || {};
       const nameCell = `<span class="dex-pokemon-name-wrap">${pokemonSpriteSlot(p, { size: "md", className: "dex-list-sprite" })}<span class="dex-pokemon-name-text">${pokemonListName(p)}</span></span>`;
-      return `<tr data-dex-id="${p.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(pkName(p), nameCell)}</td><td class="dex-type-cell" data-label="타입">${p.types.map((t) => dexTypePill(t)).join(" ")}</td><td class="num" data-label="HP">${p.bs.hp}</td><td class="num" data-label="공격">${p.bs.atk}</td><td class="num" data-label="방어">${p.bs.def}</td><td class="num" data-label="특공">${p.bs.spa}</td><td class="num" data-label="특방">${p.bs.spd}</td><td class="num" data-label="스피드">${p.bs.spe}</td><td class="num dex-bst" data-label="합계">${p.bst}</td><td class="dim dex-ability-cell" data-label="특성 1">${dexAbilityLabel(ab[0])}</td><td class="dim dex-ability-cell" data-label="특성 2">${dexAbilityLabel(ab[1])}</td><td class="dim dex-ability-cell" data-label="숨겨진 특성">${dexAbilityLabel(ab.H)}</td></tr>`;
+      return `<tr data-dex-id="${p.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(pkName(p), nameCell)}</td><td class="dex-type-cell" data-label="타입">${p.types.map((t) => dexTypePill(t)).join("")}</td>${compact ? totalCell : ""}<td class="num" data-label="HP">${p.bs.hp}</td><td class="num" data-label="공격">${p.bs.atk}</td><td class="num" data-label="방어">${p.bs.def}</td><td class="num" data-label="특공">${p.bs.spa}</td><td class="num" data-label="특방">${p.bs.spd}</td><td class="num" data-label="스피드">${p.bs.spe}</td>${compact ? "" : totalCell}<td class="dim dex-ability-cell" data-label="특성 1">${dexAbilityLabel(ab[0])}</td><td class="dim dex-ability-cell" data-label="특성 2">${dexAbilityLabel(ab[1])}</td><td class="dim dex-ability-cell" data-label="숨겨진 특성">${dexAbilityLabel(ab.H)}</td></tr>`;
     }).join(""));
-    renderDexPagination("pokemon", pageData);
+    renderDexCount("pokemon", data.length);
   }
   function renderMovesDex(query) {
-    let data = dexScopeEntries(MOVES, "moves");
+    let data = MOVES.filter((move) => dexEntryIsCurrent(move, "moves"));
     if (query) data = data.filter((m) => dexMatches(query, ...moveSearchTerms(m), dexMoveIsVariable(m) ? "가변" : "", m.desc, m.descLong, m.type, TYPE_KO[m.type], m.cat, moveCategoryLabel(m.cat), movePowerNote(m), dexMoveTraits(m).join(" ")));
     if (dexTypeFilter.length > 0) data = data.filter((m) => dexTypeFilter.includes(m.type));
     applyDexSort(data, "moves");
     const tbody = document.getElementById("dexBodyMoves");
     if (!tbody) return;
-    const pageData = paginateDex(data, "moves");
-    renderTrustedHTML(tbody, pageData.items.map((m) => {
+    renderTrustedHTML(tbody, data.map((m) => {
       const powerLabel = movePowerLabel(m);
       const variableBadge = dexMoveIsVariable(m) && powerLabel !== "가변" ? '<span class="dex-var-badge">가변</span>' : "";
-      const reference = dexReferenceLabel(m, "moves");
-      return `<tr data-dex-id="${m.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(mvName(m), escapeHTML(mvName(m)))}</td><td class="dex-type-cell" data-label="타입">${dexTypePill(m.type)}</td><td data-label="분류">${dexMoveCategoryBadge(m.cat)}</td><td class="num dex-power" data-label="위력">${powerLabel}${variableBadge}</td><td class="num" data-label="명중">${moveAccuracyLabel(m)}</td><td class="num" data-label="PP">${m.pp ?? "—"}</td><td class="num" data-label="우선도">${m.pri || 0}</td><td class="desc-cell" data-label="설명">${reference ? `<span class="dex-reference-note">${reference}</span>` : ""}${escapeHTML(m.desc || "")}</td></tr>`;
+      return `<tr data-dex-id="${m.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(mvName(m), escapeHTML(mvName(m)))}</td><td class="dex-type-cell" data-label="타입">${dexTypePill(m.type)}</td><td data-label="분류">${dexMoveCategoryBadge(m.cat)}</td><td class="num dex-power" data-label="위력">${powerLabel}${variableBadge}</td><td class="num" data-label="명중">${moveAccuracyLabel(m)}</td><td class="num" data-label="PP">${m.pp ?? "—"}</td><td class="num" data-label="우선도">${m.pri || 0}</td><td class="desc-cell" data-label="설명"><span>${escapeHTML(m.desc || "")}</span></td></tr>`;
     }).join(""));
-    renderDexPagination("moves", pageData);
+    renderDexCount("moves", data.length);
   }
   function renderAbilitiesDex(query) {
-    let data = dexScopeEntries(ABILITIES, "abilities");
+    let data = ABILITIES.filter((ability) => dexEntryIsCurrent(ability, "abilities"));
     if (query) data = data.filter((a) => dexMatches(query, a.id, a.name, a.koName, ...a.aliases || [], a.desc, a.descLong, ...(PokemonByAbility[a.id] || []).map((p) => pkName(p))));
     applyDexSort(data, "abilities");
     const tbody = document.getElementById("dexBodyAbilities");
     if (!tbody) return;
-    const pageData = paginateDex(data, "abilities");
-    renderTrustedHTML(tbody, pageData.items.map((a) => `<tr data-dex-id="${a.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(abName(a), escapeHTML(abName(a)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(a.name)}</td><td class="desc-cell" data-label="설명">${dexEntryIsCurrent(a, "abilities") ? "" : `<span class="dex-reference-note">${dexReferenceLabel(a, "abilities")}</span>`}${escapeHTML(a.desc || "")}</td></tr>`).join(""));
-    renderDexPagination("abilities", pageData);
+    renderTrustedHTML(tbody, data.map((a) => `<tr data-dex-id="${a.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(abName(a), escapeHTML(abName(a)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(a.name)}</td><td class="desc-cell" data-label="설명"><span>${escapeHTML(a.desc || "")}</span></td></tr>`).join(""));
+    renderDexCount("abilities", data.length);
   }
   function renderItemsDex(query) {
     let data = [...ITEMS];
@@ -9731,20 +9690,19 @@ var(--bg-input);
     });
     const tbody = document.getElementById("dexBodyItems");
     if (!tbody) return;
-    const pageData = paginateDex(data, "items");
     const rows = [];
     let lastCat = null;
-    for (const i of pageData.items) {
+    for (const i of data) {
       const cat = itemCategoryOf(i);
       if (cat !== lastCat) {
         rows.push(`<tr class="dex-cat-header"><td colspan="4">${ITEM_CATEGORY_LABEL[cat]}</td></tr>`);
         lastCat = cat;
       }
       const tag = cat === "mega" ? dexTag("메가스톤", "mega") : cat === "berry" ? dexTag("열매", "berry") : i.isChoice ? dexTag("구애 도구", "choice") : i.isGem ? dexTag("젬", "gem") : dexTag("장착형", "equip");
-      rows.push(`<tr data-dex-id="${i.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(itName(i), escapeHTML(itName(i)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(i.name)}</td><td class="desc-cell" data-label="설명">${escapeHTML(i.desc || "")}</td><td data-label="분류">${tag}</td></tr>`);
+      rows.push(`<tr data-dex-id="${i.id}"><td class="dex-name-cell" data-label="이름">${dexRowOpenButton(itName(i), escapeHTML(itName(i)))}</td><td class="dim dex-en-cell" data-label="영문명">${escapeHTML(i.name)}</td><td class="desc-cell" data-label="설명"><span>${escapeHTML(i.desc || "")}</span></td><td data-label="분류">${tag}</td></tr>`);
     }
     renderTrustedHTML(tbody, rows.join(""));
-    renderDexPagination("items", pageData);
+    renderDexCount("items", data.length);
   }
   function bind0410Dex() {
     if (bind0410DexBound) return;
@@ -9757,9 +9715,10 @@ var(--bg-input);
         const t = typeBtn.dataset.filterType;
         if (t === "") dexTypeFilter = [];
         else toggleTypeFilter(t);
-        resetDexPage();
+        resetDexListPosition();
         renderTypeFilter();
         renderDexContent(dexSearchEl?.value || "");
+        document.querySelector(`#dexTypeFilter [data-filter-type="${t}"]`)?.focus({ preventScroll: true });
         return;
       }
       const catBtn = e.target.closest("[data-filter-itemcat]");
@@ -9767,18 +9726,20 @@ var(--bg-input);
         const c = catBtn.dataset.filterItemcat;
         if (c === "" || dexItemCategory === c) dexItemCategory = null;
         else dexItemCategory = c;
-        resetDexPage();
+        resetDexListPosition();
         renderTypeFilter();
         renderDexContent(dexSearchEl?.value || "");
+        document.querySelector(`#dexTypeFilter [data-filter-itemcat="${c}"]`)?.focus({ preventScroll: true });
         return;
       }
     });
     if (dexSearchEl) {
-      const handleDexSearch = debounce((query) => {
-        resetDexPage();
+      const handleDexSearch = debounce((tab, query) => {
+        if (tab !== currentDex || query !== dexSearchEl.value) return;
+        resetDexListPosition();
         renderDexContent(query);
       }, 200);
-      dexSearchEl.addEventListener("input", (e) => handleDexSearch(e.target.value));
+      dexSearchEl.addEventListener("input", (e) => handleDexSearch(currentDex, e.target.value));
     }
     document.getElementById("dexResetFilters")?.addEventListener("click", () => {
       closeDexDetail();
@@ -9786,32 +9747,10 @@ var(--bg-input);
       dexTypeFilter = [];
       dexItemCategory = null;
       if (dexSortState[currentDex]) dexSortState[currentDex] = { key: null, dir: "asc" };
-      if (dexViewState[currentDex]) {
-        dexViewState[currentDex].query = "";
-        dexViewState[currentDex].typeFilter = [];
-        dexViewState[currentDex].itemCategory = null;
-        dexViewState[currentDex].scope = "current";
-        dexViewState[currentDex].page = 1;
-        dexViewState[currentDex].scrollTop = 0;
-        dexViewState[currentDex].scrollLeft = 0;
-      }
       if (dexSearchEl) dexSearchEl.value = "";
-      const wrap = dexTableWrap(currentDex);
-      if (wrap) {
-        wrap.scrollTop = 0;
-        wrap.scrollLeft = 0;
-      }
+      resetDexListPosition();
       renderTypeFilter();
       renderDexContent("");
-    });
-    document.getElementById("dexScopeFilter")?.addEventListener("click", (e) => {
-      const button = e.target.closest("[data-dex-scope]");
-      if (!button || !["current", "all"].includes(button.dataset.dexScope)) return;
-      dexViewState[currentDex].scope = button.dataset.dexScope;
-      resetDexPage();
-      renderDexScopeFilter();
-      renderDexContent(dexSearchEl?.value || "");
-      document.querySelector(`#dexScopeFilter [data-dex-scope="${button.dataset.dexScope}"]`)?.focus();
     });
     document.querySelectorAll(".dex-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
@@ -9834,7 +9773,7 @@ var(--bg-input);
     document.querySelectorAll(".dex-content .dex-table-wrap").forEach((wrap) => {
       wrap.addEventListener("scroll", () => {
         const tab = wrap.closest(".dex-content")?.id?.replace("dex-", "");
-        if (!tab || !dexViewState[tab]) return;
+        if (tab !== currentDex || wrap.closest(".dex-content").hidden) return;
         dexViewState[tab].scrollTop = wrap.scrollTop;
         dexViewState[tab].scrollLeft = wrap.scrollLeft;
       });
@@ -9850,21 +9789,15 @@ var(--bg-input);
           sort.key = th.dataset.sort;
           sort.dir = th.classList.contains("num") ? "desc" : "asc";
         }
-        resetDexPage(tab);
+        resetDexListPosition(tab);
         renderDexContent(dexSearchEl?.value || "");
       });
     });
-    document.getElementById("page-dex")?.addEventListener("click", (e) => {
-      const button = e.target.closest("[data-dex-page]");
-      if (!button || button.disabled) return;
-      const tab = button.closest(".dex-content")?.id?.replace("dex-", "");
-      if (!tab || tab !== currentDex || !dexViewState[tab]) return;
-      dexViewState[tab].page = Number(button.dataset.dexPage) || 1;
-      renderDexContent(dexSearchEl?.value || "");
-      resetDexListPosition(tab, { reveal: true });
+    dexNarrowScreen?.addEventListener?.("change", () => {
+      if (currentDex === "pokemon") renderPokemonDex(dexSearchText(dexSearchEl?.value).trim());
     });
   }
-  var currentDex, dexTypeFilter, dexItemCategory, DEX_TABS, DEX_PAGE_SIZE, dexViewState, dexSortState, MOVE_CATEGORY_LABEL, FORM_LABEL_KO, DEX_POWER_NOTES, ITEM_CATEGORY_ORDER, ITEM_CATEGORY_LABEL, dexSearchEl, dexNav, bind0410DexBound;
+  var currentDex, dexTypeFilter, dexItemCategory, DEX_TABS, dexViewState, dexSortState, MOVE_CATEGORY_LABEL, FORM_LABEL_KO, DEX_POWER_NOTES, ITEM_CATEGORY_ORDER, ITEM_CATEGORY_LABEL, dexSearchEl, dexNav, dexNarrowScreen, bind0410DexBound;
   var init_dex = __esm({
     "src/js/04-10-dex.js"() {
       init_rotom_ui();
@@ -9875,13 +9808,10 @@ var(--bg-input);
       dexTypeFilter = [];
       dexItemCategory = null;
       DEX_TABS = ["pokemon", "moves", "abilities", "items"];
-      DEX_PAGE_SIZE = 24;
       dexViewState = Object.fromEntries(DEX_TABS.map((tab) => [tab, {
         query: "",
         typeFilter: [],
         itemCategory: null,
-        scope: "current",
-        page: 1,
         scrollTop: 0,
         scrollLeft: 0
       }]));
@@ -9946,6 +9876,7 @@ var(--bg-input);
       ITEM_CATEGORY_LABEL = { equip: "장착형", berry: "열매", mega: "메가스톤" };
       dexSearchEl = document.getElementById("dexSearch");
       dexNav = document.querySelector(".dex-nav");
+      dexNarrowScreen = typeof window !== "undefined" && window.matchMedia?.("(max-width:700px)");
       bind0410DexBound = false;
     }
   });
@@ -10280,7 +10211,6 @@ var(--bg-input);
     const editor = document.getElementById("matchupEditor");
     if (resetEditor || !entries.length || attack && !entered) editor.open = !entries.length || attack && !entered;
     document.getElementById("matchupEditorLabel").textContent = attack ? "파티 · 기술 편집" : "파티 편집";
-    document.getElementById("matchupPartyNames").textContent = entries.map(({ pokemon }) => pkName(pokemon)).join(" · ");
     document.getElementById("matchupEditorCount").textContent = attack ? `기술 입력 ${entered}/${entries.length}` : `${entries.length}마리`;
     document.getElementById("matchupTableTitle").textContent = attack ? "기술 타입별 보유 마릿수" : "방어 일관성";
     document.getElementById("matchupCellDetail").textContent = "";

@@ -389,12 +389,13 @@ async function main() {
     await client.evaluate("activateMainPage('dex',{updateHash:true})",true);
     await client.evaluate("closeDexFullPage();document.querySelector('[data-dex=moves]').click();document.getElementById('dexSearch').value='baddybad';renderDexContent('baddybad')");
     check(await client.evaluate("document.querySelectorAll('#dexBodyMoves tr[data-dex-id]').length===0"), 'default move scope excludes unconnected reference moves');
-    await client.evaluate("document.querySelector('[data-dex-scope=all]').click()");
-    check(await client.evaluate("document.querySelectorAll('#dexBodyMoves tr[data-dex-id]').length>0"), 'all-reference scope can find the additional moves');
-    await client.evaluate("document.querySelector('[data-dex=abilities]').click();document.querySelector('[data-dex=moves]').click()");
-    check(await client.evaluate("dexViewState.moves.scope==='all' && document.getElementById('dexSearch').value==='baddybad'"), 'scope and search survive switching Dex tabs');
+    check(await client.evaluate("!document.querySelector('[data-dex-scope]') && !buildDexContent('move','baddybad')"), 'reference moves have no browsing or detail route');
+    await client.evaluate("document.querySelector('[data-dex=abilities]').click();document.getElementById('dexResetFilters').click()");
+    check(await client.evaluate("document.querySelectorAll('#dexBodyAbilities tr[data-dex-id]').length===ABILITIES.filter(a=>PokemonByAbility[a.id]?.length).length && !buildDexContent('ability','airlock')"),'ability list and detail are limited to roster abilities');
+    await client.evaluate("document.querySelector('[data-dex=moves]').click()");
+    check(await client.evaluate("document.getElementById('dexSearch').value==='baddybad'"), 'search survives switching Dex tabs');
     await client.evaluate("document.getElementById('dexResetFilters').click()");
-    check(await client.evaluate("dexViewState.moves.scope==='current' && !document.getElementById('dexSearch').value && !MOVES.some(m=>m.id.startsWith('gmax')) && MOVES.every(m=>Number.isInteger(m.pp))"), 'reset restores current scope, PP is present, and G-Max moves are absent');
+    check(await client.evaluate("document.querySelectorAll('#dexBodyMoves tr[data-dex-id]').length===MOVES.filter(m=>m.id==='struggle'||PokemonByMove[m.id]?.length).length && !MOVES.some(m=>m.id.startsWith('gmax')) && MOVES.every(m=>Number.isInteger(m.pp))"), 'reset shows all roster moves with PP');
     const summarySpecies=await client.evaluate("['venusaur', [...POKEMON].sort((a,b)=>relatedPokemonForms(b).length-relatedPokemonForms(a).length)[0].id, POKEMON.find(p=>!relatedPokemonForms(p).length).id]");
     for (const width of [1440,768,375,320]) {
       await setViewport(client,width,1000);
@@ -431,7 +432,7 @@ async function main() {
     await captureScreenshot(client,'dex-move-popup-dark');
     await client.evaluate("closeDexDetail();document.documentElement.dataset.theme='light';closeDexFullPage();document.querySelector('[data-dex=moves]').click()");
     check(await client.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),'mobile move list including PP has no page overflow');
-    await checkAxe(client,'Dex move list with scope and PP');
+    await checkAxe(client,'Champions move list with PP');
     await captureScreenshot(client,'dex-move-list-320');
     for (const width of [320,390,768,1440]) {
       await setViewport(client,width,1000);

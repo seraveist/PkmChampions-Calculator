@@ -825,49 +825,22 @@ async function main() {
     const dex = await client.evaluate(`(async () => {
       await activateMainPage('dex', { updateHash: true });
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const firstPageRows = [...document.querySelectorAll('#dexBodyPokemon tr[data-dex-id]')];
-      const firstId = firstPageRows[0]?.dataset.dexId || '';
-      const nextButton = document.querySelector('#dexPagination-pokemon [data-dex-page="2"]');
-      nextButton?.click();
-      await new Promise(resolve => requestAnimationFrame(resolve));
-      const secondPageRows = [...document.querySelectorAll('#dexBodyPokemon tr[data-dex-id]')];
-      const controlHead = document.querySelector('#page-dex .dex-control-head');
-      const tableWrap = document.querySelector('#dex-pokemon .dex-table-wrap');
-      const firstCardRect = secondPageRows[0]?.getBoundingClientRect();
-      const bstCell = secondPageRows[0]?.querySelector('.dex-bst');
-      const bstRect = bstCell?.getBoundingClientRect();
+      const rows = [...document.querySelectorAll('#dexBodyPokemon tr[data-dex-id]')];
+      const wrap = document.querySelector('#dex-pokemon .dex-table-wrap');
+      wrap.scrollTop = wrap.scrollHeight;
+      const last = rows.at(-1);
       return {
         overflow: document.documentElement.scrollWidth - window.innerWidth,
-        firstCount: firstPageRows.length,
-        secondCount: secondPageRows.length,
-        firstId,
-        secondId: secondPageRows[0]?.dataset.dexId || '',
-        pageLabel: document.querySelector('#dexPagination-pokemon .dex-page-current')?.textContent?.trim() || '',
-        cardDisplay: getComputedStyle(secondPageRows[0]).display,
-        labeledStats: secondPageRows[0]?.querySelectorAll('td.num[data-label]').length || 0,
-        controlOverflowY: controlHead ? getComputedStyle(controlHead).overflowY : '',
-        tableOverflowY: tableWrap ? getComputedStyle(tableWrap).overflowY : '',
-        tableMaxHeight: tableWrap ? getComputedStyle(tableWrap).maxHeight : '',
-        bstLayout: bstRect && firstCardRect ? {
-          cardLeft: firstCardRect.left,
-          cardRight: firstCardRect.right,
-          left: bstRect.left,
-          right: bstRect.right,
-          width: bstRect.width,
-          gridColumn: getComputedStyle(bstCell).gridColumn,
-        } : null,
+        allRows: rows.length === POKEMON.length,
+        lastVisible: last.getBoundingClientRect().bottom <= wrap.getBoundingClientRect().bottom + 1,
+        sumThird: last.cells[2].classList.contains('dex-bst'),
         featureResources: performance.getEntriesByType('resource')
           .filter(entry => /feature-(?:dex|matchup|finetune|revcalc)\./.test(entry.name))
           .map(entry => entry.name.split('/').pop()),
       };
     })()`, true);
     check(dex.overflow <= 1, 'mobile dex has no horizontal page overflow', String(dex.overflow));
-    check(dex.firstCount > 0 && dex.firstCount <= 24, 'dex limits the initial Pokemon DOM to 24 rows', JSON.stringify(dex));
-    check(dex.secondCount > 0 && dex.secondCount <= 24 && dex.secondId !== dex.firstId, 'dex pagination renders the next Pokemon slice', JSON.stringify(dex));
-    check(dex.pageLabel.startsWith('2 / '), 'dex pagination exposes the current page', dex.pageLabel);
-    check(dex.cardDisplay === 'grid' && dex.labeledStats === 7, 'mobile dex renders labeled information cards', JSON.stringify(dex));
-    check(dex.bstLayout && dex.bstLayout.left >= dex.bstLayout.cardLeft && dex.bstLayout.right <= dex.bstLayout.cardRight && dex.bstLayout.width > 120, 'mobile dex total stat stays inside the full card row', JSON.stringify(dex.bstLayout));
-    check(dex.controlOverflowY === 'hidden' && dex.tableOverflowY === 'visible' && dex.tableMaxHeight === 'none', 'mobile dex uses one document scroll instead of nested vertical scrollers', JSON.stringify(dex));
+    check(dex.allRows && dex.lastVisible && dex.sumThird, 'mobile Dex scroll reaches the entire roster and shows the stat total by the types', JSON.stringify(dex));
     check(dex.featureResources.length <= 1 && (!dex.featureResources.length || dex.featureResources[0].startsWith('feature-dex.')), 'dex entry requests only its page feature bundle', JSON.stringify(dex.featureResources));
     const dexKeyboard = await client.evaluate(`(() => {
       const sortButton = document.querySelector('#dexTablePokemon th[data-sort="hp"] .dex-sort-button');

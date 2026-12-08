@@ -145,7 +145,7 @@ expectText(template, 'id="dexFullPageDetail"', 'template is missing dex full-pag
 expectText(template, 'id="dexDetailModal"', 'template is missing dex modal dialog');
 expectText(template, 'id="dexDetailBody"', 'template is missing dex modal body');
 expectText(template, 'id="dexDetailActions"', 'template is missing dex modal actions');
-expectText(template, 'id="dexPagination-pokemon"', 'template is missing Pokemon pagination');
+expectText(template, 'id="dexCount-pokemon"', 'template is missing the Pokemon result count');
 expectText(template, 'id="partyPresetOpen"', 'template is missing party preset open button');
 expectText(template, 'data-party-import-target="matchup"', 'template is missing matchup party import target');
 expectText(calcUiSource, 'data-party-import-target="calc:${sideKey}"', 'calculator side party targets remain available');
@@ -162,8 +162,6 @@ expectPattern(viewSource, /applyDexAction\(btn\.dataset\.dexApply, dexFullPageCt
 expectPattern(viewSource, /dexModalCtx = \{ type: null, id: null, parent: null \};/, 'modal context should reset on close');
 expectPattern(viewSource, /row\('1배', 'x1', buckets\.x1\)/, 'defensive matchup should include neutral 1x row');
 expectText(viewSource, 'dexItemUserTerms', 'item search should include dedicated-user aliases');
-expectText(viewSource, 'const DEX_PAGE_SIZE = 24', 'dex should cap each rendered page at 24 rows');
-expectPattern(viewSource, /data\.slice\(startIndex, startIndex \+ DEX_PAGE_SIZE\)/, 'dex pagination should slice filtered data before rendering');
 expectText(viewSource, 'partyPresetExportPayload', 'party preset JSON export helper is missing');
 expectText(viewSource, 'importPartyPresetJsonFile', 'party preset JSON import helper is missing');
 expectText(viewSource, 'partyPresetParseShowdownSet', 'party preset Showdown parser is missing');
@@ -178,7 +176,7 @@ expectPattern(viewSource, /ability \? abName\(ability\)/, 'matchup immunity cell
 expectText(viewSource, 'partyPresetCollapsedParties', 'party preset party collapse state is missing');
 expectText(viewSource, 'partyPresetExpandedSlots', 'party preset slot expand state is missing');
 
-for (const selector of ['.dex-modal', '.dex-modal-body', '.dex-fullpage-head', '.dex-fullpage-body', '.dex-learnset-filter-row', '.dex-pagination', '.dex-matchup-grid', '.dex-matchup-label']) {
+for (const selector of ['.dex-modal', '.dex-modal-body', '.dex-fullpage-head', '.dex-fullpage-body', '.dex-learnset-filter-row', '.dex-result-count', '.dex-matchup-grid', '.dex-matchup-label']) {
   expectText(css, selector, `CSS is missing ${selector}`);
 }
 expectPattern(css, /\.dex-content\s*\{[^}]*display:\s*none;/, 'inactive Dex content is hidden');
@@ -189,7 +187,7 @@ expectPattern(css, /\.dex-modal-actions\s*\{[^}]*display:flex;[^}]*flex-wrap:wra
 expectText(viewSource, 'aria-controls="${bodyId}"', 'party disclosure points to its slot grid');
 expectText(viewSource, 'id="${detailId}" ${collapsed ? \'hidden\' : \'\'}', 'collapsed slot uses native hidden state');
 expectPattern(css, /@media\(max-width:700px\)[\s\S]*\.dex-fullpage-body/, 'Dex detail has a mobile layout');
-expectText(css, '.dex-type-filter,.dex-scope-filter,.dex-learnset-filter-row', 'Dex filters share wrapping rows');
+expectText(css, '.dex-type-filter,.dex-learnset-filter-row', 'Dex filters share wrapping rows');
 
 if (failed) process.exit(1);
 console.log('dex smoke ok');

@@ -70,7 +70,7 @@
   .matchup-coverage-inputs { grid-template-columns:minmax(0,1fr); }
   .matchup-coverage-card { padding:12px; }
   .matchup-results-panel { margin-top:20px; }
-  .matchup-party-names,.matchup-pokemon-name,.matchup-sort { display:none; }
+  .matchup-pokemon-name,.matchup-sort { display:none; }
   .matchup-type-col { width:16%; }
   .matchup-count-col { width:12%; }
   .matchup-table-type { min-width:0;padding-inline:3px; }

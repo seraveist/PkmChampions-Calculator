@@ -382,7 +382,6 @@ function renderMatchupTable({ resetEditor = false } = {}) {
   const editor = document.getElementById('matchupEditor');
   if (resetEditor || !entries.length || (attack && !entered)) editor.open = !entries.length || (attack && !entered);
   document.getElementById('matchupEditorLabel').textContent = attack ? '파티 · 기술 편집' : '파티 편집';
-  document.getElementById('matchupPartyNames').textContent = entries.map(({pokemon}) => pkName(pokemon)).join(' · ');
   document.getElementById('matchupEditorCount').textContent = attack ? `기술 입력 ${entered}/${entries.length}` : `${entries.length}마리`;
   document.getElementById('matchupTableTitle').textContent = attack ? '기술 타입별 보유 마릿수' : '방어 일관성';
   document.getElementById('matchupCellDetail').textContent = '';

@@ -10,6 +10,7 @@ export async function checkDexTableScrolling({client, check, setViewport, captur
     const first=row?.cells[0],second=row?.cells[1],bounds=wrap.getBoundingClientRect();
     const point=el=>{const r=el.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width};};
     return {scrollLeft:wrap.scrollLeft,scrollTop:wrap.scrollTop,
+      sumIndex:table.querySelector('th[data-sort=bst]')?.cellIndex,
       maxX:wrap.scrollWidth-wrap.clientWidth,maxY:wrap.scrollHeight-wrap.clientHeight,
       edge:{left:bounds.left+wrap.clientLeft,top:bounds.top+wrap.clientTop},
       head:point(head),first:first&&point(first),second:second&&point(second),
@@ -36,6 +37,7 @@ export async function checkDexTableScrolling({client, check, setViewport, captur
         if(tab==='pokemon' && theme==='light' && width===650) await captureScreenshot(client,'dex-table-scroll-650');
         check(samples.every(s=>Math.abs(s.head.left-s.edge.left)<=1&&Math.abs(s.head.top-s.edge.top)<=1&&Math.abs(s.first.left-s.edge.left)<=1),`${tab} header and name column stay flush at ${width}px ${theme}`,JSON.stringify(samples));
         check(samples.every(s=>s.cornerOnTop&&s.background===s.nextBackground&&s.pageOverflow<=1&&!s.nonButtonClasses.length),`${tab} has one row surface and a visible sticky corner at ${width}px ${theme}`,JSON.stringify(samples));
+        if(tab==='pokemon') check(baseline.sumIndex===(width<=700?2:8),'stat total follows types on narrow screens and stats on wide screens at '+width+'px');
         if(baseline.maxX>0) check(samples.at(-1).scrollLeft>0&&samples.at(-1).second.left<baseline.second.left,`${tab} data columns scroll behind the fixed name at ${width}px ${theme}`);
         if(width===320&&theme==='dark') await checkAxe(client,`${tab} scrolled table in dark theme`);
       }
