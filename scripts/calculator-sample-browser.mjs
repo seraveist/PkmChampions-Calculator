@@ -390,7 +390,7 @@ async function main() {
 
 
     check(await client.evaluate(`typeof sampleOpenMoveSettings === 'undefined' &&
-      document.querySelector('[data-move-row="0"] .damage-raw').textContent.includes('HP')`), 'shipped sample renders damage with private module bindings');
+      document.querySelector('[data-move-row="0"] .damage-text').textContent === '0 HP'`), 'shipped sample renders damage with private module bindings');
     await client.evaluate(`document.querySelector('[data-move-settings="0"]').click()`);
     check(await client.evaluate("document.getElementById('move-settings').open"), 'shipped settings control opens the move dialog');
     await client.send('Page.navigate', { url: publicServer.url + 'sample-fixture.html' });
@@ -419,7 +419,7 @@ async function main() {
       await captureScreenshot(client,'calculator-sample-'+width+'-light');
       if ([1440,375,320].includes(width)) await checkAxe(client,'sample '+width+' light');
       check(await client.evaluate(`Array.from(document.querySelectorAll('.ko strong')).every(el => {
-        const row=el.closest('.move-row'),damage=row.querySelector('.damage-amount'),probability=el.parentElement.querySelector('.ko-probability');
+        const row=el.closest('.move-row'),damage=row.querySelector('.damage-amount') || document.querySelector('.damage-amount'),probability=el.parentElement.querySelector('.ko-probability');
         const style=getComputedStyle(el),rect=el.getBoundingClientRect();
         const center=box=>box.top+box.height/2;
         return el.scrollWidth<=el.clientWidth && style.fontSize===getComputedStyle(damage).fontSize && Math.abs(rect.height-parseFloat(style.lineHeight))<1 && ['.move-select','.move-settings-button'].every(selector=>Math.abs(center(rect)-center(row.querySelector(selector).getBoundingClientRect()))<1) && (!probability || (parseFloat(getComputedStyle(probability).fontSize)<parseFloat(style.fontSize) && probability.getBoundingClientRect().top>=rect.bottom && probability.getBoundingClientRect().bottom<=row.getBoundingClientRect().bottom));
@@ -474,13 +474,13 @@ async function main() {
     writeFileSync(path.join(ROOT,'docs/calculator-sample-dropdown-review.json'),JSON.stringify(dropdownReview,null,2)+'\n');
     const hpDamage = await client.evaluate("sampleCalculateSlot(1).result.damages");
     check(await client.evaluate("sampleCalculateSlot(0).result.damages.every(n => n === 0)"), 'Flying type immunity gives zero actual and displayed HP damage');
-    check(await client.evaluate("document.querySelector('[data-move-row=\"0\"] .move-notes').textContent.includes('무효')"),'immunity is visible in its result row');
+    check(await client.evaluate("document.querySelector('[data-move-row=\"0\"] .ko strong').textContent.includes('무효')"),'immunity is visible in its result row');
     check(await client.evaluate("document.querySelector('[data-move-row=\"1\"] .ko').textContent.includes('타')"),'KO label includes hit count');
-    check(await client.evaluate(`document.querySelector('[data-move-row="0"] .ko strong').textContent.trim()==='무효'
+    check(await client.evaluate(`document.querySelector('[data-move-row="0"] .ko strong').textContent.trim()==='타입 무효'
       && !document.querySelector('[data-move-row="0"] .ko-probability')`), 'an immune defender has no KO probability');
-    check(await client.evaluate("document.querySelector('[data-move-row=\"0\"] .effect-note').textContent==='땅 무효' && !document.getElementById('move-rows').textContent.includes('피해 산출 제외')"),'result tags use concise immunity wording');
+    check(await client.evaluate("document.querySelector('[data-move-row=\"0\"] .move-notes').textContent==='' && !document.getElementById('move-rows').textContent.includes('피해 산출 제외')"),'result tags use concise immunity wording');
     check(await client.evaluate(`document.querySelector('[data-move-row="2"] .ko strong').textContent === '난수 2타'
-      && document.querySelector('[data-move-row="2"] .ko-probability').textContent === '29.3% 확률'
+      && document.querySelector('[data-move-row="2"] .ko-probability').textContent === '29.3%'
       && !document.querySelector('[data-move-row="1"] .ko-probability')`), 'random and guaranteed KO rows use distinct probability displays');
     await client.evaluate(`let ev=document.querySelector('[data-side="atk"][data-ev="atk"]');ev.value='0';ev.dispatchEvent(new Event('change',{bubbles:true}));`);
     const lessDamage = await client.evaluate("sampleCalculateSlot(1).result.damages");
@@ -529,10 +529,13 @@ async function main() {
       const row=document.querySelector('[data-move-row="0"]');
       const ordinary=sampleCalculateSlot(0).result.damages;
       const range=Math.min(...ordinary)+'–'+Math.max(...ordinary)+' HP';
+      sampleOpenMoveSettings(0);
+      const details=document.querySelector('[data-calc-move-details]').textContent;
+      document.getElementById('move-settings').close();
       return state.def.ability==='eelevate' && Math.min(...ordinary)>0
-        && row.querySelector('.damage-text')?.textContent==='실제 피해 0 HP'
-        && row.querySelector('.damage-basis')?.textContent==='차단 전 일반 피해 '+range
-        && row.querySelector('.ko strong').textContent==='무효' && row.textContent.includes('천정부지');
+        && row.querySelector('.damage-text')?.textContent==='0 HP'
+        && details.includes('차단 전 피해 '+range)
+        && row.querySelector('.ko strong').textContent==='천정부지로 무효';
     })()`), 'Eelevate shows zero damage, the pre-immunity range and the immune KO result');
     const details=await verifyCalculatorSampleDetails({client,check,setViewport,captureScreenshot,checkAxe,sleep});
     writeFileSync(path.join(ROOT,'docs/calculator-sample-details-review.json'),JSON.stringify(details,null,2)+'\n');

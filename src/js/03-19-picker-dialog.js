@@ -90,7 +90,7 @@ function uiWirePickerDialog(control, list, {showOptions,onSelect,onClose} = {}) 
       const empty = list.querySelector('.empty') || document.createElement('div');
       empty.className = 'combobox-option empty';
       empty.setAttribute('role', 'status');
-      empty.textContent = dialog.querySelector('[data-picker-category][aria-pressed="true"]').textContent + ' 기술 검색 결과 없음 · 전체 필터로 다시 볼 수 있습니다.';
+      empty.textContent = dialog.querySelector('[data-picker-category][aria-pressed="true"]').textContent + ' 기술 검색 결과 없음' + (list.querySelector('.combobox-option[data-category][hidden]') ? ' · 전체에서 보기' : '');
       list.append(empty);
     }
     list.scrollTop = 0; list.scrollLeft = 0;

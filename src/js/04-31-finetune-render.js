@@ -6,7 +6,7 @@ import { renderToolFormCombobox, renderToolPokemonSelectSubframe } from './03-11
 import { renderSide } from './03-30-calc-side-render.js';
 import { autoEntryFieldState, mapEntryFieldSources, setAutoEntryEffectsEnabled, syncFieldControls } from './03-40-calc-entry-effects.js';
 import { triggerCalc } from './03-50-calc-results.js';
-import { fineTuneState, ftBuildHpTargets, ftBuildSpeedTable, ftBulkMetrics, ftClampInt, ftComboLabel, ftEvSummary, ftFormatBreakpointDescriptions, ftMySpeed, ftOpponentBaseSpeed, ftRenderMagicCell, ftRenderOppSpeedChipsHtml, ftSetEv, ftStatKeys, ftWireMyComboboxes, ftWireOppComboboxes } from './04-30-finetune.js';
+import { fineTuneState, ftBuildHpTargets, ftBuildSpeedTable, ftBulkMetrics, ftClampInt, ftComboLabel, ftEvSummary, ftFormatBreakpointDescriptions, ftMySpeed, ftOpponentBaseSpeed, ftRenderMagicCell, ftSetEv, ftStatKeys, ftWireMyComboboxes, ftWireOppComboboxes } from './04-30-finetune.js';
 import { ftApplyTarget, ftClearConditions, ftFieldHtml, ftHandlePlannerChange, ftHpTargetHtml, ftPickerHtml, ftSideConditionsHtml, ftSpeedTargetHtml } from './04-32-finetune-planner.js';
 
 /* Fine-tune rendering, DOM events, and calculator handoff. */
@@ -18,7 +18,7 @@ function renderFineTuneHp() {
   if (panel) panel.hidden = !hasPokemon;
   if (!hasPokemon) { renderTrustedHTML(container,''); return; }
   const plan = ftBuildHpTargets(my);
-  const list = targets => '<div class="ft-breakpoint-list">' + targets.map(target => ftHpTargetHtml(plan.currentHp,target)).join('') + '</div>';
+  const list = targets => '<div class="ft-breakpoint-list">' + targets.map(target => ftHpTargetHtml(target)).join('') + '</div>';
   const current = entries => entries.length ? '<div class="ft-hp-current"><span class="ui-state ui-state--positive">현재 충족</span><span>' + escapeHTML(ftFormatBreakpointDescriptions(entries)) + '</span></div>' : '';
   const disclosure = (label,content,kind) => '<details class="ft-hp-disclosure" data-ft-hp-section="' + kind + '"><summary class="ui-disclosure">' + label + RotomUI.icon('chevron') + '</summary>' + content + '</details>';
   renderTrustedHTML(container,'<div class="section-heading"><span class="muted">현재 HP</span><strong>' + plan.currentHp + '</strong></div>' + current(plan.current) +
@@ -36,7 +36,7 @@ function renderFineTuneMy() {
     pokemonId:my.pokemonIdx, value:p ? pkName(p) : '',
     inputClass:'ft-cb-input',inputAttrs:{'data-ft-pick':'my','aria-label':'내 포켓몬'},
     primaryActions:'<button type="button" class="ui-label-action" data-party-import-target="finetune:my">불러오기</button>',
-    titleActions:p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action" data-ft-apply-side="atk">대면 적용 · 내가 공격측</button><button type="button" class="ui-label-action" data-ft-apply-side="def">대면 적용 · 내가 방어측</button></div>' : '',
+    titleActions:p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action" data-ft-apply-side="atk">공격측으로 적용</button><button type="button" class="ui-label-action" data-ft-apply-side="def">방어측으로 적용</button></div>' : '',
     metaActions:renderToolFormCombobox({pokemonId:my.pokemonIdx,inputClass:'ft-cb-input',pickAttr:'data-ft-pick',pickValue:'myForm'}),
   });
   const ev = ftEvSummary(my), bulk = p ? ftBulkMetrics(my) : null;
@@ -46,7 +46,7 @@ function renderFineTuneMy() {
     ${uiStatTable(my,{evAttr:'data-ft-ev',rankAttr:'data-ft-rank-select',magic:NATURE_BY_ID[my.nature]?.up ? key => ftRenderMagicCell(my,key,my.evs[key] || 0) : null})}
     ${ftSideConditionsHtml('my')}
     <div class="metric-strip"><span>물리 내구 <strong>${bulk.phys}</strong></span><span>특수 내구 <strong>${bulk.spec}</strong></span></div>
-` : '<div class="empty-state">포켓몬을 선택하세요.</div>'}`);
+` : ''}`);
   ftWireMyComboboxes();
 }
 
@@ -64,8 +64,7 @@ function renderFineTuneOpp() {
       ${RotomUI.field('속도 종족값',RotomUI.number({id:'ftOppBaseSpe',value:ftOpponentBaseSpeed(opp),readonly:true}))}
       ${RotomUI.field('속도 노력치',RotomUI.number({id:'ftOppPoints',min:0,max:32,value:opp.evs.spe || 0}))}
       ${RotomUI.field('속도 랭크',RotomUI.select(Array.from({length:13},(_,i) => [i-6,i>6 ? `+${i-6}` : i-6]),opp.ranks.spe || 0,{id:'ftOppRank'}))}
-    </div>${ftSideConditionsHtml('opp')}
-    <div class="metric-strip">${ftRenderOppSpeedChipsHtml(opp)}</div>` : ''}${ftFieldHtml()}`);
+    </div>${ftSideConditionsHtml('opp')}` : ''}${ftFieldHtml()}`);
   ftWireOppComboboxes();
 }
 
@@ -79,10 +78,10 @@ function renderFineTuneSpeed() {
     input.setAttribute('aria-invalid', String(!input.validity.valid));
   }
   const my = fineTuneState.my;
-  if (!PokemonById[my.pokemonIdx]) { renderTrustedHTML(container,'<div class="empty-state">내 포켓몬을 선택하세요.</div>'); return; }
+  if (!PokemonById[my.pokemonIdx]) { renderTrustedHTML(container,''); return; }
   const rows = ftBuildSpeedTable(), margin = ftClampInt(fineTuneState.margin,0,999);
   renderTrustedHTML(container,`<div class="ft-speed-summary"><span>내 속도</span><strong>${ftMySpeed(my)}</strong></div>
-    ${rows.length ? `<div class="data-table-scroll" role="region" aria-label="스피드 비교 표" tabindex="0"><table class="ui-data-table data-table ft-speed-table"><thead><tr><th scope="col">상대 배치</th><th scope="col">속도</th><th scope="col">${margin === 0 ? '동속 이상' : '목표'}</th><th scope="col">필요 S</th><th scope="col">적용</th></tr></thead><tbody>${rows.map(row => `<tr class="ft-speed-case ${row.need !== null && !row.shortfall ? 'possible' : 'impossible'}"><th scope="row"><span class="ft-speed-label ${row.kind || ''}">${escapeHTML(row.label)}</span><small>${escapeHTML(row.sub || '')}</small></th><td>${row.oppSpe}</td><td title="${margin === 0 ? '동속 이상' : '+'+margin+' 추월'}">${row.target}</td><td><strong>${row.need === null ? '—' : row.need}</strong></td><td>${ftSpeedTargetHtml(my,row)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty-state">상대 포켓몬 또는 목표 속도를 입력하세요.</div>'}`);
+    ${rows.length ? `<div class="data-table-scroll" role="region" aria-label="스피드 비교 표" tabindex="0"><table class="ui-data-table data-table ft-speed-table"><thead><tr><th scope="col">상대 배치</th><th scope="col">속도</th><th scope="col">${margin === 0 ? '동속 이상' : '목표'}</th><th scope="col">필요 노력치</th><th scope="col">적용</th></tr></thead><tbody>${rows.map(row => `<tr class="ft-speed-case ${row.need !== null && !row.shortfall ? 'possible' : 'impossible'}"><th scope="row"><span class="ft-speed-label ${row.kind || ''}" title="${escapeHTML(row.sub || row.label)}">${escapeHTML(row.label)}${row.ev != null ? ` (S${row.ev})` : ''}</span></th><td>${row.oppSpe}</td><td title="${margin === 0 ? '동속 이상' : '+'+margin+' 추월'}">${row.target}</td><td><strong>${row.need === null ? '—' : row.need}</strong></td><td>${ftSpeedTargetHtml(my,row)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty-state">상대 포켓몬 또는 목표 속도를 입력하세요.</div>'}`);
 }
 
 function renderFineTuneAll() {

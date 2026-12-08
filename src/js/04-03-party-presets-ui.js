@@ -142,22 +142,17 @@ function ensurePartyPresetModal() {
   renderTrustedHTML(modal, `
     <div class="party-preset-modal">
       <div class="dialog-heading party-preset-modal-head">
-        <div>
-
-          <h2 id="partyPresetTitle">파티 프리셋</h2>
-        </div>
+        <h2 id="partyPresetTitle">파티 프리셋</h2>
         <button type="button" class="ui-button icon-button party-preset-close" aria-label="닫기" id="partyPresetClose">${RotomUI.icon('close')}</button>
         <div class="party-preset-modal-actions">
           <span class="party-preset-status" id="partyPresetStatus" aria-live="polite"></span>
-          <button type="button" class="ui-label-action party-preset-action" id="partyPresetUndoImport" disabled>가져오기 되돌리기</button>
-          <button type="button" class="ui-label-action party-preset-action" id="partyPresetImport">JSON 가져오기</button>
-          <button type="button" class="ui-label-action party-preset-action" id="partyPresetExport">JSON 내보내기</button>
+          <button type="button" class="ui-label-action party-preset-action" id="partyPresetUndoImport" hidden disabled>가져오기 되돌리기</button>
+          <button type="button" class="ui-label-action party-preset-action" id="partyPresetImport">전체 복원 (JSON)</button>
+          <button type="button" class="ui-label-action party-preset-action" id="partyPresetExport">전체 백업 (JSON)</button>
           <input type="file" id="partyPresetImportFile" accept=".json,application/json" hidden>
         </div>
       </div>
-      <div class="party-preset-backup-note" id="partyPresetBackupNote" role="note">
-        이 브라우저에 자동 저장 · JSON은 전체 파티 백업 · 직전 가져오기 1회 되돌리기
-      </div>
+      <p class="party-preset-backup-note" id="partyPresetBackupNote">이 브라우저에 자동 저장</p>
       <p class="party-preset-storage-warning" id="partyPresetStorageWarning" role="status" aria-live="polite" hidden></p>
       <div class="party-preset-modal-body ui-frame-body ui-subframe-stack" id="partyPresetBody"></div>
       <dialog class="ui-dialog ui-surface party-preset-text-dialog" id="partyPresetTextDialog" role="dialog" aria-modal="true" aria-labelledby="partyPresetTextTitle" hidden>
@@ -166,7 +161,7 @@ function ensurePartyPresetModal() {
             <h2 id="partyPresetTextTitle">Showdown 텍스트</h2>
             <button type="button" class="ui-button icon-button party-preset-close" aria-label="닫기" id="partyPresetTextClose">${RotomUI.icon('close')}</button>
           </div>
-          <p id="partyPresetEvGuide">EVs는 챔피언스 포인트 단위입니다. 예: 2 HP / 32 SpA / 32 Spe. 일반 EV를 환산하지 않으며 능력당 32, 합계 66을 넘으면 능력치 순서대로 제한합니다.</p>
+          <p id="partyPresetEvGuide"></p>
           <textarea aria-describedby="partyPresetEvGuide" id="partyPresetTextArea" class="ui-control party-preset-textarea" aria-labelledby="partyPresetTextTitle" spellcheck="false"></textarea>
         <p class="party-preset-status" id="partyPresetTextStatus" role="status"></p>
           <div class="party-preset-text-actions">
@@ -247,20 +242,25 @@ function renderPartyPresetPicker() {
   const mode = partyPresetPickerMode(partyPresetPickerTarget);
   title.textContent = mode === 'save' ? '파티에 저장할 슬롯 선택' : mode === 'party' ? '파티 불러오기' : '포켓몬 불러오기';
 
+  if (mode !== 'save' && !partyPresetData.parties.some(p => partyPresetFilledMembers(p).length)) {
+    renderTrustedHTML(body, '<p class="party-preset-picker-empty">저장된 포켓몬 없음</p>');
+    return;
+  }
   if (mode === 'party') {
     renderTrustedHTML(body, `
       <section class="party-preset-picker-section party-preset-picker-party-section ui-surface">
         <div class="party-preset-picker-party-grid">
           ${partyPresetData.parties.map((party, partyIndex) => {
             const members = partyPresetFilledMembers(party);
+            if (!members.length) return '';
             const labels = members.map(entry => pkName(PokemonById[entry.member.pokemon])).join(' · ');
             return `
-              <button type="button" class="ui-button party-preset-picker-party ${members.length ? '' : 'empty'}" data-party-picker-party="${partyIndex}" ${members.length ? '' : 'disabled'}>
+              <button type="button" class="ui-button party-preset-picker-party" data-party-picker-party="${partyIndex}">
                 <span class="party-preset-picker-sprite-row" aria-hidden="true">
                   ${members.map(entry => pokemonSpriteSlot(PokemonById[entry.member.pokemon], { size: 'sm', className: 'party-preset-picker-sprite' })).join('')}
                 </span>
                 <b>${escapeHTML(normalizePartyPresetName(party.name, partyIndex))}</b>
-                <span>${members.length ? escapeHTML(labels) : '저장된 포켓몬 없음'}</span>
+                <span>${escapeHTML(labels)}</span>
               </button>
             `;
           }).join('')}
@@ -272,11 +272,12 @@ function renderPartyPresetPicker() {
 
   renderTrustedHTML(body, partyPresetData.parties.map((party, partyIndex) => {
     const members = mode === 'save' ? party.members.map((member, slotIndex) => ({ member, slotIndex })) : partyPresetFilledMembers(party);
+    if (!members.length) return '';
     return `
       <section class="party-preset-picker-section ui-surface">
         <div class="party-preset-picker-section-head">${escapeHTML(normalizePartyPresetName(party.name, partyIndex))}</div>
         <div class="party-preset-picker-member-grid">
-          ${members.length ? members.map(({ member, slotIndex }) => {
+          ${members.map(({ member, slotIndex }) => {
             const pokemon = PokemonById[member.pokemon];
             return `
               <button type="button" class="ui-button party-preset-picker-member" data-party-picker-party="${partyIndex}" data-party-picker-slot="${slotIndex}">
@@ -285,7 +286,7 @@ function renderPartyPresetPicker() {
                 <b>${pokemon ? escapeHTML(pkName(pokemon)) : '빈 슬롯'}</b>
               </button>
             `;
-          }).join('') : '<div class="party-preset-picker-empty">저장된 포켓몬 없음</div>'}
+          }).join('')}
         </div>
       </section>
     `;
@@ -374,7 +375,8 @@ function openPartyPresetTextDialog(partyIndex, mode) {
   const isExport = mode === 'export';
   title.textContent = `${partyName} Showdown 텍스트 ${isExport ? '내보내기' : '가져오기'}`;
   area.value = isExport ? partyPresetExportShowdownParty(partyIndex) : '';
-  area.placeholder = 'Showdown 텍스트를 붙여넣어 주세요';
+  document.getElementById('partyPresetEvGuide').textContent = isExport ? 'EVs · 챔피언스 포인트' : 'EVs · 챔피언스 포인트 (능력당 32, 합계 66). 일반 EV 환산 없음 · 초과 시 능력치 순서로 제한';
+  area.placeholder = isExport ? '' : 'Showdown 텍스트 붙여넣기';
   area.readOnly = isExport;
   if (applyButton) applyButton.hidden = isExport;
   if (copyButton) copyButton.hidden = !isExport;

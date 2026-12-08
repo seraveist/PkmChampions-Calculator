@@ -293,7 +293,10 @@ function updatePartyPresetBackupControls() {
     if (warning.textContent !== partyPresetStorageWarning) warning.textContent = partyPresetStorageWarning;
   }
   const undo = document.getElementById('partyPresetUndoImport');
-  if (undo) undo.disabled = partyPresetImportBusy || !partyPresetPreviousImport;
+  if (undo) {
+    undo.hidden = !partyPresetPreviousImport;
+    undo.disabled = partyPresetImportBusy || undo.hidden;
+  }
   const input = document.getElementById('partyPresetImport');
   if (input) input.disabled = partyPresetImportBusy;
 }

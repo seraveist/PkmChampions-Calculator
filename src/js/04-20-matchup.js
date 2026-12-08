@@ -304,7 +304,7 @@ function renderMatchupCoverageInputs() {
   renderTrustedHTML(container,matchupSlots.map((id,slot)=>{
     const p=PokemonById[id];
     if(!p) return '';
-    return `<section class="matchup-coverage-card ui-surface"><div class="section-heading"><h3>${escapeHTML(pkName(p))}</h3><span class="type-list">${renderToolTypePills(p.types)}</span></div><div class="matchup-move-grid">${matchupCoverageMoves[slot].map((id,moveIndex)=>{
+    return `<section class="matchup-coverage-card ui-surface"><div class="section-heading"><h3>${escapeHTML(pkName(p))}</h3></div><div class="matchup-move-grid">${matchupCoverageMoves[slot].map((id,moveIndex)=>{
       const m=MoveById[id];
       return `<div class="matchup-move-field"><span class="matchup-move-num">${moveIndex+1}</span><div class="combobox">${RotomUI.trigger(`<span class="picker-label">${escapeHTML(m ? mvName(m) : '기술 선택')}</span><span class="matchup-move-type-slot">${m ? renderToolTypePills([coverageMoveType(slot,m)]) : ''}</span>`,{'data-slot':slot,'data-move-index':moveIndex,'data-cb-type':'move','data-field':`matchup-move-${slot}-${moveIndex}`,value:m ? mvName(m) : '','aria-label':`${pkName(p)} ${moveIndex+1}번 기술`},'cb-input cb-trigger matchup-move-input')}<div class="combobox-options" role="listbox"></div></div><button type="button" class="ui-button icon-button matchup-move-clear" data-slot="${slot}" data-move-index="${moveIndex}" aria-label="${moveIndex+1}번 기술 비우기" ${m ? '' : 'disabled'}>${RotomUI.icon('close')}</button></div>`;
     }).join('')}</div></section>`;
@@ -338,8 +338,6 @@ function renderMatchupCoverageField() {
   const box = document.getElementById('matchupCoverageField');
   if (!box) return;
   box.hidden = matchupMode !== 'coverage';
-  const note = document.getElementById('matchupCoverageNote');
-  if (note) note.hidden = box.hidden;
   for (const key of ['weather', 'terrain']) {
     const select = document.getElementById(`matchup-${key}`);
     if (!select) continue;
@@ -357,17 +355,21 @@ function renderMatchupLegend() {
   if(!box) return;
   if(matchupMode==='coverage') {
     const entries=selectedMatchupEntries(),entered=entries.filter(({slot})=>coverageSlotMoves(slot).length).length;
-    renderTrustedHTML(box,`<span>기술 입력 ${entered} / ${entries.length}</span><span>1 보유 · 0 없음 · — 미입력</span><span>타입당 포켓몬 수 · 특성·날씨·필드 반영</span>`);
+    box.hidden = !entered || entered === entries.length;
+    renderTrustedHTML(box, box.hidden ? '' : `<span>기술 입력 ${entered}/${entries.length}마리 · 0 없음 · — 미입력</span>`);
     return;
   }
   const conditional=[...new Set(selectedMatchupEntries().filter(({abilityId})=>{
     const data=abilityData(abilityId);
     return data.defenseStatBoosts?.length || [...(data.defensiveAttackMods || []),...(data.defensiveFinalMods || []),...(data.immunities || [])].some(rule=>!matchupTypeRule(rule));
   }).map(({abilityId})=>abName(abilityData(abilityId))))];
-  renderTrustedHTML(box,`<span>타입·선택 특성 반영</span><span>마릿수: 약점 / 반감 / 무효</span>${conditional.length ? `<span>조건부 효과 제외: ${escapeHTML(conditional.join(', '))}</span>` : ''}`);
+  box.hidden = !conditional.length;
+  renderTrustedHTML(box, box.hidden ? '' : `<span>조건부 효과 제외 · ${escapeHTML(conditional.join(', '))}</span>`);
 }
 
 function renderMatchupTable() {
+  const title = document.getElementById('matchupTableTitle');
+  if (title) title.textContent = matchupMode === 'coverage' ? '타입별 공격 기술 보유 마릿수' : '방어 상성';
   if (matchupMode === 'coverage') renderCoverageMatchupTable();
   else renderDefenseMatchupTable();
   renderMatchupLegend();
@@ -439,7 +441,7 @@ function renderDefenseMatchupTable() {
     ${entries.map(({ pokemon }) => `<th scope="col" title="${escapeHTML(pkName(pokemon))}">${escapeHTML(pkName(pokemon))}</th>`).join('')}
     <th scope="col" class="summary">마릿수<small>약점 / 반감 / 무효</small></th></tr>`);
   if (!entries.length) {
-    renderTrustedHTML(body, '<tr><td colspan="2" class="empty-state-cell">포켓몬을 선택하면 방어 상성을 표시합니다.</td></tr>');
+    renderTrustedHTML(body, '<tr><td colspan="2" class="empty-state-cell">포켓몬을 선택하세요.</td></tr>');
     return;
   }
   renderTrustedHTML(body, BATTLE_TYPES.map(type => {
@@ -464,9 +466,9 @@ function renderCoverageMatchupTable() {
   configureMatchupTable(table, entries, MATCHUP_COL.coverageSummary);
   renderTrustedHTML(head, `<tr><th scope="col" class="matchup-type-head">기술 타입</th>
     ${entries.map(({ pokemon }) => `<th scope="col" title="${escapeHTML(pkName(pokemon))}">${escapeHTML(pkName(pokemon))}</th>`).join('')}
-    <th scope="col" class="summary">보유 수</th></tr>`);
+    <th scope="col" class="summary">보유 마릿수</th></tr>`);
   if (!entered) {
-    renderTrustedHTML(body, `<tr><td colspan="${entries.length + 2}" class="empty-state-cell">${entries.length ? '사용할 공격 기술을 입력하면 타입별 보유 수를 표시합니다.' : '포켓몬을 선택하고 공격 기술을 입력하세요.'}</td></tr>`);
+    renderTrustedHTML(body, `<tr><td colspan="${entries.length + 2}" class="empty-state-cell">${entries.length ? '공격 기술을 입력하세요.' : '포켓몬을 선택하고 공격 기술을 입력하세요.'}</td></tr>`);
     return;
   }
   renderTrustedHTML(body, BATTLE_TYPES.map(type => {

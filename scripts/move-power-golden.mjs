@@ -111,10 +111,15 @@ test('Aura Guard contact bypass and suppression work through the same final dama
  for(const ability of ['longreach','moldbreaker','neutralizinggas']){a.ability=ability;d.ability='';const plain=damage(a,d,'firepunch');d.ability='auraguard';assert.equal(range(damage(a,d,'firepunch')),range(plain));}
  a.ability='';a.item='punchingglove';d.ability='';const plain=damage(a,d,'firepunch');d.ability='auraguard';assert.equal(range(damage(a,d,'firepunch')),range(plain));
 `);
-test('Actual result markup contains the numeric index, name-only badge and type immunity outcome', `
+test('Cards show actual immunity and survival outcomes and disclose theoretical power', `
  state.atk=side('machamp');state.atk.moves=['seismictoss','closecombat'];state.def=side('gengar');state.field=makeFieldState();
- const markup=powerUiMoveMarkup(0,makeCalcState());assert(markup.includes('class="move-power-value">50<'));assert(markup.includes('>무효<'));assert(!markup.includes('고정 50'));assert(markup.includes('class="move-comparison"'));
- state.def=side('snorlax');state.def.item='focussash';const sash=powerUiMoveMarkup(1,makeCalcState());assert(sash.includes('>기합의띠<'));assert(!sash.includes('기합의띠 생존'));
+ const markup=powerUiMoveMarkup(0,makeCalcState());
+ assert(markup.includes('>0 HP<'));assert(markup.includes('>타입 무효<'));assert(!markup.includes('move-power-value'));
+ assert(powerUiMovePresentation(0,makeCalcState()).details.includes('결정력 50'));
+ state.def=side('snorlax');state.def.item='focussash';
+ assert(!powerUiMoveMarkup(0,makeCalcState()).includes('기합의띠'));
+ state.atk.evs.atk=32;state.atk.nature='adamant';
+ const sash=powerUiMoveMarkup(1,makeCalcState());assert(sash.includes('기합의띠로 1 HP 생존'));assert(sash.includes('생존 효과 적용 전'));
  setMainPageLoadState(null,'loading');assert(document.getElementById('pageLoadStatus').hidden);setMainPageLoadState(null,'error','불러오기 실패');assert(!document.getElementById('pageLoadStatus').hidden);
 `);
 console.log(`Move power policy: ${passed} checks passed${process.exitCode ? ', failures above' : ''}.`);

@@ -179,6 +179,6 @@ test('Basic descriptions omit generic ratings and technical flags, and label typ
   assert(!api.renderAbilityDetail(api.AbilityById.hugepower)[0].includes('필수급'));
   assert(!api.renderMoveDetail(api.MoveById.earthquake)[0].includes('미러 카피'));
   assert(api.dexMoveTraits(api.MoveById.earthquake).includes('방어에 막힘'));
-  assert(api.renderPokemonDetail(api.PokemonById.gengar)[0].includes('특성·도구 제외'));
+  assert(api.renderPokemonDetail(api.PokemonById.gengar)[0].includes('방어 상성 (타입 기준)'));
 });
 console.log(`Dex state: ${passed} PASS, 0 FAIL`);

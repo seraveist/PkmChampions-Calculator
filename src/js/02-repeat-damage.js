@@ -47,8 +47,9 @@ function repeatDamageKo(a, d, move, field, result) {
   const switchItem = ['redcard','ejectbutton'].includes(result.koContext?.defItem) ? result.koContext.defItem : '';
   const switchOnHit = !a.preventSwitch && (pivot || switchItem);
   const issue = repeatCondition(move,a);
+  let firstUseSurvival = '';
   const labelled = (label, turns = '', sub = '', metric = {}) =>
-    withKoMetric({ label, turns, sub, pct: '', cls: 'no' }, metric);
+    withKoMetric({ label, turns, sub, pct: '', cls: 'no', firstUseSurvival }, metric);
   if (damp) return labelled('무효','','습기',{impossible:true});
   if (issue) return labelled('조건 확인','',issue);
   // Determine immunity under battle rules. Display badges are translated output.
@@ -97,7 +98,20 @@ function repeatDamageKo(a, d, move, field, result) {
       const order = powerMoveField(state.a,state.d,move,state.field);
       const cachePrefix = JSON.stringify([hitStateKey(state.a), hitStateKey(state.d), order]);
       const resolve = (atk,def,m,f) => {
-        if (!hitCache.has(cachePrefix)) hitCache.set(cachePrefix,actualHitOutcomes(atk,def,m,f));
+        if (!hitCache.has(cachePrefix)) {
+          const hits = actualHitOutcomes(atk,def,m,f);
+          hitCache.set(cachePrefix,hits);
+          if (turn === 1) {
+            const triggered = hits.filter(hit => hit.survivalSource);
+            if (triggered.length) {
+              const source = triggered[0].survivalSource;
+              const name = (ItemById[source] || AbilityById[source]).koName;
+              const outcome = hits.every(hit => hit.survivalSource && hit.hp === 1) ? (source === 'sturdy' ? '으로' : '로') + ' 1 HP 생존'
+                : triggered.length === hits.length ? ' 발동' : ' 발동 가능';
+              firstUseSurvival = name + outcome;
+            }
+          }
+        }
         return hitCache.get(cachePrefix);
       };
       for (const path of advanceDamageMove(state.a,state.d,move,order,resolve)) {

@@ -423,13 +423,13 @@ async function main() {
       report.push(layout);
       await client.evaluate("document.getElementById('damage-results').scrollIntoView({block:'start'})");
       const comparison=await client.evaluate(`(() => {
-        const row=document.querySelector('.move-row'), power=row.querySelector('.move-power'), damage=row.querySelector('.damage-summary');
+        const row=document.querySelector('.move-row:has(.move-power):has(.damage-bar)'), power=row.querySelector('.move-power'), damage=row.querySelector('.damage-summary');
         const p=power.getBoundingClientRect(),d=damage.getBoundingClientRect();
-        return {count:document.querySelectorAll('.move-power-value').length,sideBySide:p.right<=d.left+1,barWidth:row.querySelector('.damage-bar').getBoundingClientRect().width,
+        return {eligible:[...document.querySelectorAll('.move-row')].filter(card=>card.querySelector('.damage-bar')).length,count:document.querySelectorAll('.move-power-value').length,sideBySide:p.right<=d.left+1,barWidth:row.querySelector('.damage-bar').getBoundingClientRect().width,
           textFits:[...row.querySelectorAll('.damage-amount,.move-power-value')].every(el=>el.scrollWidth<=el.clientWidth+1),
           font:getComputedStyle(power).fontFamily,baseFont:getComputedStyle(document.body).fontFamily};
       })()`);
-      check(comparison.count===4 && comparison.sideBySide && comparison.barWidth<=229 && comparison.textFits && comparison.font===comparison.baseFont,'power index and compact HP bar fit with the original font at '+width+'px',JSON.stringify(comparison));
+      check(comparison.count>0 && comparison.count===comparison.eligible && comparison.sideBySide && comparison.barWidth<=229 && comparison.textFits && comparison.font===comparison.baseFont,'power index and compact HP bar fit with the original font at '+width+'px',JSON.stringify(comparison));
       await captureScreenshot(client,'calculator-remodel-results-'+width);
       await client.evaluate("document.querySelector('[data-move-settings=\"0\"]').click()");
       check(await client.evaluate("document.getElementById('calc-move-settings').open"),'move settings open at '+width+'px');

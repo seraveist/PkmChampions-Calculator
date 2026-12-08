@@ -89,7 +89,7 @@ function powerUiResultNote(note) {
 
 function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(slot,calc)) {
   const {base,move,result,ko,issue,movePower,orderRanges} = calculated;
-  const powerMarkup = `<div class="move-power"><span class="move-power-label">결정력</span><strong class="move-power-value">${typeof movePower.eff === 'number' ? movePower.eff.toLocaleString('ko-KR') : '—'}</strong></div>`;
+  let powerMarkup = base && base.cat !== 'Status' && typeof movePower.eff === 'number' ? `<div class="move-power"><span class="move-power-label">결정력</span><strong class="move-power-value">${movePower.eff.toLocaleString('ko-KR')}</strong></div>` : '';
   let powerText = '';
   if (base && base.cat !== 'Status') {
     const listedPower = movePowerLabel(base);
@@ -98,46 +98,72 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
   }
   const pickerContent = `<span class="move-name picker-label">${powerUiEscape(base ? mvName(base) : '기술 선택')}</span>${base ? `<span class="move-meta">${powerUiType(result?.moveType || move?.type || base.type)}<span>${powerUiCategoryNames[result?.category || base.cat]}</span><span>${powerUiEscape(powerText)}</span></span>` : ''}`;
 
-  let damage = `<span class="empty-damage">${base?.cat === 'Status' ? '변화기' : issue ? '조건 입력 필요' : '—'}</span>`;
-  const notes = [];
-  const addNote = (text, effect = false) => {
-    const label = powerUiResultNote(text);
-    if (label) notes.push(`<span class="ui-tag${effect ? ' effect-note' : ''}"${effect ? ` title="${powerUiEscape(text)}"` : ''}>${powerUiEscape(label)}</span>`);
-  };
+  let damage = issue ? '<span class="empty-damage">' + powerUiEscape(powerUiResultNote(issue)) + '</span>' : '';
+  let koText = [ko?.label,ko?.turns].filter(Boolean).join(' ');
+  let guaranteed = '';
+  const notes = new Set(), details = new Set();
+  const add = text => { if (text) notes.add(text); };
   if (result) {
     const min = Math.min(...result.damages), max = Math.max(...result.damages);
-    const rawLabel = max > 0 && (result.immunityNotes?.length || result.survivalNotes?.length) ? '<span class="damage-basis">일반 피해</span>' : '';
-    damage = `${rawLabel}<div class="damage-text"><span class="damage-amount">${result.minPct.toFixed(1)}–${result.maxPct.toFixed(1)}<small>%</small></span><span class="damage-raw">${min === max ? min : `${min}–${max}`} HP</span></div><div class="ui-meter damage-bar" aria-hidden="true"><span class="ui-meter-fill range" data-damage-width="${Math.min(100,result.maxPct)}"></span><span class="ui-meter-fill" data-damage-width="${Math.min(100,result.minPct)}"></span></div>`;
-    for (const note of [...(result.immunityNotes || []),...(result.survivalNotes || [])]) addNote(note,true);
-    if (!(orderRanges && move.id === 'dragondarts') && result.hitCounts?.some(count=>count>1)) addNote(`${Math.min(...result.hitCounts)===Math.max(...result.hitCounts) ? result.hitCounts[0] : `${Math.min(...result.hitCounts)}–${Math.max(...result.hitCounts)}`}회 적중`);
+    const range = (min === max ? min : min+'–'+max) + ' HP';
+    const blocked = max > 0 && result.immunityNotes?.length && calculateDamage(calc.atk, calc.def, move, {
+      ...powerMoveField(calc.atk, calc.def, move, calc.field), damagePurpose:'observed', resolveHitState:true, singleHitCalculation:true,
+    })?.effectiveness === 0;
+    const immune = result.typeImmune || blocked || ko?.label === '무효';
+    if (immune) {
+      damage = '<strong class="damage-text">0 HP</strong>';
+      let cause = result.typeImmune ? '타입 무효' : (result.immunityNotes || []).map(powerUiResultNote).filter(Boolean).join(' · ') || ko?.sub || '무효';
+      if (!cause.includes('무효')) cause += '로 무효';
+      if (ko?.label === '무효') koText = cause;
+      else add(cause);
+      if (max > 0) details.add('차단 전 피해 ' + range);
+      if (powerMarkup) details.add('결정력 ' + movePower.eff.toLocaleString('ko-KR'));
+      powerMarkup = '';
+    } else {
+      const basis = ko?.firstUseSurvival ? '생존 효과 적용 전' : result.immunityNotes?.length ? '차단 전 피해' : '';
+      const percent = result.minPct === result.maxPct ? result.minPct.toFixed(1) : result.minPct.toFixed(1)+'–'+result.maxPct.toFixed(1);
+      damage = (basis ? '<small class="damage-basis">'+basis+'</small>' : '') + (orderRanges
+        ? '<span class="damage-raw damage-branches">'+powerUiEscape(orderRanges)+'</span>'
+        : `<div class="damage-text"><span class="damage-amount">${percent}<small>%</small></span><span class="damage-raw">${range}</span></div><div class="ui-meter damage-bar" aria-hidden="true"><span class="ui-meter-fill range" data-damage-width="${Math.min(100,result.maxPct)}"></span><span class="ui-meter-fill" data-damage-width="${Math.min(100,result.minPct)}"></span></div>`);
+      for (const note of result.immunityNotes || []) add(note.replace(': 첫 공격 차단',' · 첫 타 차단'));
+      add(ko?.firstUseSurvival);
+      if (!(orderRanges && move.id === 'dragondarts') && result.hitCounts?.some(count=>count>1)) {
+        const lo=Math.min(...result.hitCounts), hi=Math.max(...result.hitCounts);
+        add((lo===hi ? lo : lo+'–'+hi)+'회 적중');
+      }
+      if (orderRanges) details.add(calculated.branchNote || '동속 · 행동 순서에 따라 피해 변동');
+    }
     if (!isFixedPowerMove(move)) {
       const ability = result.koContext?.atkAbility || '';
       const stab = getStabMod(calc.atk,result.moveType,ability,calc.field,result.koContext?.defAbility,move);
       if (stab > 4096) {
         const data = AbilityById[ability];
-        const source = data?.volatileStab || data?.stabBoost ? `${abName(data)} ` : '';
-        addNote(`${source}자속${formatCalcMultiplier(stab)}`);
+        details.add((data?.volatileStab || data?.stabBoost ? abName(data)+' ' : '')+'자속 '+formatCalcMultiplier(stab));
       }
     }
-    if (state.atk.moveCriticalOverrides[slot] && !result.mods?.some(mod => mod.includes('급소'))) addNote('급소');
-    for (const mod of result.mods || []) if (!['테라 매칭 STAB×2','다능 STAB×2.25'].includes(mod)) addNote(mod);
-    if (orderRanges) {
-      damage = rawLabel+'<span class="damage-raw damage-branches">'+powerUiEscape(orderRanges)+'</span>';
-      addNote(calculated.branchNote || '동속 · 기술 설정에서 행동 순서 선택');
+    for (const mod of result.mods || []) {
+      if (['테라 매칭 STAB×2','다능 STAB×2.25'].includes(mod)) continue;
+      if (mod.includes('급소') && !immune) add(powerUiResultNote(mod));
+      else if (powerUiResultNote(mod)) details.add(mod);
     }
-    if (ko?.sub) for (const note of ko.sub.split(' · ')) addNote(note);
-    // Compare direct damage with the pre-immunity range even if residual damage can KO.
-    const blocked = max > 0 && result.immunityNotes?.length && calculateDamage(calc.atk, calc.def, move, {
-      ...powerMoveField(calc.atk, calc.def, move, calc.field), damagePurpose: 'observed', resolveHitState: true, singleHitCalculation: true,
-    })?.effectiveness === 0;
-    if (blocked || (max > 0 && ko?.label === '무효')) {
-      damage = '<strong class="damage-text">실제 피해 0 HP</strong><small class="damage-basis">차단 전 일반 피해 ' + min + '–' + max + ' HP</small>';
+    if (!immune && state.atk.moveCriticalOverrides[slot] && !result.mods?.some(mod=>mod.includes('급소'))) add('급소');
+    if (state.atk.moveBpOverrides?.[slot] != null || state.atk.moveTypeOverrides?.[slot]) add('수동 설정');
+    for (const note of (ko?.sub || '').split(' · ')) {
+      if (/^\d+타 이내 확정$/.test(note)) guaranteed = note.replace(' 이내 확정',' 확정');
+      else if (note === '현재 필드 유지 기준') details.add(note);
+      else if (note && !(immune && koText.includes(note))) add(powerUiResultNote(note));
     }
-  } else if (issue) addNote(issue);
-  const koMarkup = ko ? `<strong>${powerUiEscape([ko.label,ko.turns].filter(Boolean).join(' '))}</strong>${ko.pct ? ` <span class="ko-probability">${powerUiEscape(ko.pct)} 확률</span>` : ''}` : '';
+  }
+  const koDetails = [
+    ko?.pct && '<span class="ko-probability">'+powerUiEscape(ko.pct)+'</span>',
+    guaranteed && '<span class="ko-guaranteed">'+powerUiEscape(guaranteed)+'</span>',
+  ].filter(Boolean).join(' · ');
+  const koMarkup = ko ? '<strong>'+powerUiEscape(koText)+'</strong>'
+    + (koDetails ? '<small class="ko-details">'+koDetails+'</small>' : '') : '';
   return {
-    powerMarkup,  pickerContent, damage, koMarkup,
-    koRandom: ko?.label === '난수', notes: [...new Set(notes)].join(''),
+    powerMarkup, pickerContent, damage, koMarkup,
+    koRandom: ko?.label === '난수', notes: [...notes].map(n=>'<span class="ui-tag">'+powerUiEscape(n)+'</span>').join(''),
+    details: [...details].map(powerUiEscape).join(' · '),
     moveName: base ? mvName(base) : '',
     pickerDisabled: !PokemonById[state.atk.pokemonIdx],
     settingsDisabled: !base || base.cat === 'Status',
@@ -147,7 +173,7 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
 function powerUiMoveMarkup(slot, calc, view = powerUiMovePresentation(slot, calc)) {
   // Structural controls are only constructed for a new row, never for a refresh.
   const moveButton = powerUiMovePickerMarkup(slot,view);
-  return `<article class="move-row" data-move-row="${slot}"><span class="move-number" aria-hidden="true">0${slot+1}</span>${moveButton}<div class="move-comparison">${view.powerMarkup}<div class="damage-summary">${view.damage}</div></div><div class="ko${view.koRandom ? ' ko--random' : ''}">${view.koMarkup}</div><button type="button" class="ui-button icon-button move-settings-button" data-move-settings="${slot}" aria-haspopup="dialog" aria-controls="calc-move-settings" aria-label="기술 ${slot+1} 조건 설정" ${view.settingsDisabled ? 'disabled' : ''}>${RotomUI.icon('settings')}</button><div class="move-notes">${view.notes}</div></article>`;
+  return `<article class="move-row" data-move-row="${slot}">${moveButton}<div class="move-comparison">${view.powerMarkup}<div class="damage-summary">${view.damage}</div></div><div class="ko${view.koRandom ? ' ko--random' : ''}">${view.koMarkup}</div><button type="button" class="ui-button icon-button move-settings-button" data-move-settings="${slot}" aria-haspopup="dialog" aria-controls="calc-move-settings" aria-label="기술 ${slot+1} 조건 설정" ${view.settingsDisabled ? 'disabled' : ''}>${RotomUI.icon('settings')}</button><div class="move-notes">${view.notes}</div></article>`;
 }
 
 function powerUiMovePickerMarkup(slot, view) {

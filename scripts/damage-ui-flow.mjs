@@ -18,7 +18,7 @@ export async function readDamageUiFlow() {
   const card = () => {
     const row = query('[data-move-row="0"]');
     return { hp:row.querySelector('.damage-raw')?.textContent, damageText:row.querySelector('.damage-text')?.textContent,
-      ko:row.querySelector('.ko')?.textContent,
+      ko:row.querySelector('.ko strong')?.textContent,
       notes:row.querySelector('.move-notes')?.textContent, basis:row.querySelector('.damage-basis')?.textContent || '' };
   };
   const result = {};
@@ -120,6 +120,9 @@ export async function readDamageUiFlow() {
   select('atk','moves.0','땅고르기','bulldoze');
   select('def','pokemonIdx','저리더프','eelektross');
   result.immune = card();
+  query('[data-move-settings="0"]').click();
+  result.immuneDetails = query('[data-calc-move-details]').textContent;
+  query('#calc-move-settings').close();
   query('#gravity').click();
   result.gravity = card();
   query('#defReflect').click();
@@ -188,17 +191,17 @@ export function checkDamageUiFlow(r) {
   assert.ok(!r.doublesAuto.notes.includes('2회 적중'));
   assert.equal(r.doublesOne.hp, '48–57 HP');
   assert.equal(r.doublesOne.ko, '확정 5타');
-  assert.deepEqual(r.hpInitial, {value:'235',max:'235',header:'235'});
-  assert.deepEqual(r.hpPreset, {value:'267',max:'267',header:'267'});
+  assert.deepEqual(r.hpInitial, {value:'235',max:'235',header:'235 / 235'});
+  assert.deepEqual(r.hpPreset, {value:'267',max:'267',header:'267 / 267'});
   assert.deepEqual(r.hpClamped, r.hpPreset);
   assert.equal(r.overPercent,'100');
-  assert.equal(r.minHp,'1');
-  assert.equal(r.immune.damageText, '실제 피해 0 HP');
-  assert.equal(r.immune.basis, '차단 전 일반 피해 80–96 HP');
-  assert.equal(r.immune.ko, '무효');
-  assert.ok(r.immune.notes.includes('부유'));
+  assert.equal(r.minHp,'1 / 267');
+  assert.equal(r.immune.damageText, '0 HP');
+  assert.equal(r.immune.basis, '');
+  assert.equal(r.immune.ko, '부유로 무효');
+  assert.ok(!r.immune.notes.includes('부유'));
   assert.equal(r.gravity.hp, '80–96 HP');
-  assert.equal(r.immune.basis, `차단 전 일반 피해 ${r.gravity.hp}`);
+  assert.ok(r.immuneDetails.includes(`차단 전 피해 ${r.gravity.hp}`));
   assert.ok(r.gravity.ko.includes('타'));
   assert.equal(r.reverseGravity, true);
   assert.equal(r.reflectDealt, true);

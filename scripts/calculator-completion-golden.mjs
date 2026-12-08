@@ -305,7 +305,7 @@ test('Power editing explicitly switches modes even at base BP; empty input resto
 `);
 test('Result cards show exact random KO chance, immunity and healing without the removed summary button', `
   state.atk=makeSideState('pikachu');state.atk.moves=['thunderbolt'];state.def=makeSideState('garchomp');state.def.item='sitrusberry';state.field=makeFieldState();autoEntryEffects=false;
-  runCalc();const summary=document.getElementById('calc-results-body').innerHTML;assert(summary.includes('무효'));assert(!summary.includes('회복'));assert(summary.includes('>무효<'));assert.equal(document.getElementById('calcMobileSummary').innerHTML,'');
+  runCalc();const summary=document.getElementById('calc-results-body').innerHTML;assert(summary.includes('무효'));assert(!summary.includes('회복'));assert(summary.includes('>타입 무효<'));assert.equal(document.getElementById('calcMobileSummary').innerHTML,'');
   const derived=makeCalcState(),r=power(derived.atk,derived.def,'thunderbolt',derived.field),label=ko(r,derived.def);
   state.def=makeSideState('snorlax');state.def.ability='';setSideCurrentHp(state.def,power(state.atk,state.def,'thunderbolt').damages[0]+1);runCalc();const random=ko(power(state.atk,state.def,'thunderbolt'),state.def);assert(random.pct);assert(document.getElementById('calc-results-body').innerHTML.includes(random.pct));
   state.field.weather='Rain';state.atk.tailwind=true;runCalc();assert(document.getElementById('calc-field-summary').textContent.includes('비'));assert(makeCalcState().atk.tailwind);

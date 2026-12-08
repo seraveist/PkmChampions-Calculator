@@ -1,4 +1,4 @@
-import { abilityStatStageText, movePowerLabel, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STAT_LABEL, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot } from './01-core.js';
+import { movePowerLabel, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, STAT_LABEL, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot } from './01-core.js';
 import { uiClassNames } from './01-20-html-structure.js';
 import { CALC_FIELD_OPTION_SETS, calcAbilityDisplayLabel, calcFieldOptionLabel, calcMoveCategoryLabel, calcNatureLabel, calcPokemonFormLabel, calcPokemonOptionMetaLabel, calcStatusDisplayLabel, manualTypeForSlot, sideTypeId, state } from './03-10-calc-state.js';
 import { renderToolTypePills } from './03-11-calc-shared-render.js';
@@ -70,7 +70,7 @@ function calcRenderMoveOption(option,currentId) {
 
 function calcRenderAbilityOption(option,currentId) {
   const a = option?.raw || AbilityById[option?.id] || option;
-  return calcRenderDescriptionOption(option.id,option.label || abName(a),[a.desc || a.descLong || option.sub, abilityStatStageText(a)].filter(Boolean).join(' · '),currentId,'ability');
+  return calcRenderDescriptionOption(option.id,option.label || abName(a),a.desc || a.descLong || option.sub || '',currentId,'ability');
 }
 
 function calcRenderItemOption(option,currentId) {
@@ -122,7 +122,7 @@ function calcRenderComboboxOption(type, option, currentId) {
 function calcComboboxExtraOptions(type) {
   if (type === 'item') return [{ id: '', label: '없음' }];
   if (type === 'move') return [{ id: '', label: '\uC5C6\uC74C' }];
-  if (type === 'ability') return [{ id: '', label: '없음', sub: '특성 효과를 적용하지 않음' }];
+  if (type === 'ability') return [{ id: '', label: '없음', sub: '' }];
   return [];
 }
 

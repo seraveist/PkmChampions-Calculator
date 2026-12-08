@@ -17,13 +17,11 @@ function rcRenderStartConditions(role) {
     RotomUI.select(rcStatusOptions().map(s=>[s.id,s.label]),side.status,{'data-rc-action':own ? 'myStatus' : 'oppStatus','aria-label':own ? '내 상태' : '상대 상태'},'ui-select--choice rc-start-status') + '</div>';
 }
 
-function rcSetStagePanelState(panelId, state, label) {
+function rcSetStagePanelState(panelId, state) {
   const panel = document.getElementById(panelId);
   if (!panel) return;
   panel.dataset.stageState = state;
   panel.setAttribute('aria-disabled', state === 'locked' ? 'true' : 'false');
-  const status = panel.querySelector('.rc-stage-status');
-  if (status && label !== undefined) status.textContent = label;
 }
 
 function renderRevCalcMy() {
@@ -37,7 +35,7 @@ function renderRevCalcMy() {
     <div class="section-heading stat-heading"><h3>관측 시작 능력치</h3><span class="budget">노력치 <strong>${total}</strong> / 66</span></div>
     ${uiStatTable(my,{evAttr:'data-rc-ev',rankAttr:'data-rc-rank-select'})}
     ${rcRenderStartConditions('my')}
-    <section class="rc-moves-section"><div class="section-heading"><h3>내 기술배치</h3></div><div class="rc-move-set-grid">${rcMoveSet().map((id,slot)=>rcRenderMoveCombobox('moveslot',id,{slot})).join('')}</div></section>` : '<div class="empty-state">포켓몬을 선택하세요.</div>'}`);
+    <section class="rc-moves-section"><div class="section-heading"><h3>내 기술배치</h3></div><div class="rc-move-set-grid">${rcMoveSet().map((id,slot)=>rcRenderMoveCombobox('moveslot',id,{slot})).join('')}</div></section>` : ''}`);
   rcWireMyComboboxes();
   rcWireMoveComboboxes(container);
 }
@@ -51,7 +49,7 @@ function renderRevCalcOpp() {
   renderTrustedHTML(container,`${picker}${p ? `${rcRenderStartConditions('opp')}
     <div class="section-heading stat-heading"><h3>관측 시작 랭크</h3></div>
     <table class="stat-table" aria-label="상대 관측 시작 능력치"><colgroup><col>${keys.map(()=>'<col>').join('')}</colgroup><thead><tr><th scope="col"><span class="sr-only">구분</span></th>${names.map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">종족값</th>${keys.map(key=>`<td class="stat-base">${p.bs[key]}</td>`).join('')}</tr><tr><th scope="row">랭크</th>${keys.map((key,i)=>`<td>${key==='hp' ? '—' : RotomUI.select(Array.from({length:13},(_,j)=>[j-6,j>6 ? `+${j-6}` : j-6]),opp.ranks?.[key] || 0,{'data-rc-opp-rank-select':key,'aria-label':`상대 ${names[i]} 랭크`},'ui-select--rank')}</td>`).join('')}</tr></tbody></table>
-    <section class="rc-moves-section"><div class="section-heading"><h3>상대 기술배치</h3></div><div class="rc-move-set-grid">${Array.from({length:RC_MOVESET_SIZE},(_,slot)=>rcRenderMoveCombobox('knownOppMove',revCalcState.knownOppMoves?.[slot] || '',{slot})).join('')}</div></section>` : '<div class="empty-state">포켓몬을 선택하세요.</div>'}`);
+    <section class="rc-moves-section"><div class="section-heading"><h3>상대 기술배치</h3></div><div class="rc-move-set-grid">${Array.from({length:RC_MOVESET_SIZE},(_,slot)=>rcRenderMoveCombobox('knownOppMove',revCalcState.knownOppMoves?.[slot] || '',{slot})).join('')}</div></section>` : ''}`);
   rcWireOppComboboxes();
   rcWireMoveComboboxes(container);
 }
@@ -109,7 +107,7 @@ function renderRevCalcInputs() {
       <section class="rc-action-block"><h3>상대 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('oppMove',revCalcState.oppMove)}</div>${RotomUI.field('내 남은 HP',RotomUI.number({'data-rc-action':'observedMyHp',value:revCalcState.observedMyHp,min:0,max:calcStats(my).hp,placeholder:'실수치'}))}</div></section>
     </div>
     <div class="rc-facts-grid">${RotomUI.field('행동 순서',RotomUI.select(rcTurnOrderOptions().map(s=>[s.id,s.label]),revCalcState.turnOrder,{'data-rc-action':'turnOrder'}))}<div class="form-field"><span>관측 도구</span>${rcRenderOppItemCombobox(revCalcState.oppItemKnown)}</div>${RotomUI.field('관측 특성',RotomUI.select([['unknown','미관측'],...rcPokemonAbilityIds(oppP).map(id=>[id,abName(AbilityById[id] || {name:id})])],revCalcState.oppAbilityKnown,{'data-rc-action':'oppAbilityKnown'}))}</div>
-    <p class="rc-timing-note">싱글 대면 기준 · HP는 회복·열매 발동 후 입력</p>
+    <p class="rc-timing-note">싱글 기준 · 회복·열매 발동 후 남은 HP를 입력하세요.</p>
     <details class="field-panel ui-surface rc-extra-observation"><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon('settings')}필드 · 추가 관측</span>${RotomUI.icon('chevron')}</summary><div class="rc-extra-body">
       <div class="form-grid form-grid--three">${RotomUI.field('날씨',RotomUI.select(CALC_WEATHER_OPTIONS.map(s=>[s.id,s.label]),revCalcState.field.weather,{'data-rc-field':'weather'}))}${RotomUI.field('필드',RotomUI.select(CALC_TERRAIN_OPTIONS.map(s=>[s.id,s.label]),revCalcState.field.terrain,{'data-rc-field':'terrain'}))}${RotomUI.field('트릭룸',RotomUI.select([['false','해제'],['true','적용']],!!revCalcState.field.trickRoom,{'data-rc-field':'trickRoom'}))}${RotomUI.check('중력',{'data-rc-field':'isGravity',checked:!!revCalcState.field.isGravity})}</div>
       <div class="rc-input-grid">${conditions('dealt','내 공격 조건')}${conditions('received','상대 공격 조건')}</div>
@@ -124,16 +122,20 @@ function rcResultRange(min, max, digits = null) {
   return min === max ? format(min) : format(min) + '~' + format(max);
 }
 
-function rcRenderFollowupMoveChip(analysis, role = 'my') {
+function rcOrderLabel(analysis, role) {
+  const order = analysis.summary?.order || '';
+  const first = order === (role === 'my' ? '내 선공' : '상대 선공');
+  return first ? '선공' : role === 'my' ? ({'후보에 따라 선후공 다름':'선공 변동','상대 기술 미확인':'선공 미확인','선후공 확인 필요':'선공 미확인','동속':'동속'})[order] || '' : '';
+}
+
+function rcRenderFollowupMoveChip(analysis, role = 'my', hideOrder = false) {
   if (!analysis?.move) return '';
   const move = analysis.move, summary = analysis.summary;
   const types = analysis.types?.length ? analysis.types : [move.type];
   const category = analysis.categories?.length === 1 ? analysis.categories[0] : move.cat;
   const typeBadges = renderToolTypePills(types.filter(Boolean));
-  const order = summary?.order || '';
-  const first = order === (role === 'my' ? '내 선공' : '상대 선공');
-  const orderLabel = first ? '선공' : role === 'my' ? ({'후보에 따라 선후공 다름':'선공 변동','상대 기술 미확인':'선공 미확인','선후공 확인 필요':'선공 미확인','동속':'동속'})[order] || '' : '';
-  const orderClass = first ? 'first' : 'mixed';
+  const orderLabel = hideOrder ? '' : rcOrderLabel(analysis, role);
+  const orderClass = orderLabel === '선공' ? 'first' : 'mixed';
   const name = '<div class="rc-followup-move"><b>' + escapeHTML(mvName(move)) + '</b><span class="rc-followup-meta">' + typeBadges + '<span>' + escapeHTML(calcMoveCategoryLabel(category)) + '</span></span></div>';
   if (analysis.statusMove || analysis.unavailable || !summary) {
     const reason = analysis.statusMove ? '변화기' : (analysis.badges || []).join(' · ')
@@ -196,14 +198,8 @@ function renderRevCalcResults() {
   const analyzeButton = document.getElementById('rcAnalyze');
   const participantsReady = !!PokemonById[revCalcState.my.pokemonIdx]
     && !!PokemonById[revCalcState.opp.pokemonIdx];
-  const resultState = !participantsReady
-    ? ['locked', '대기']
-    : revCalcState.analyzing
-      ? ['working', '분석 중']
-      : revCalcState.results
-        ? ['complete', '분석 완료']
-        : ['ready', '분석 준비'];
-  rcSetStagePanelState('rc-results-panel', resultState[0], resultState[1]);
+  const resultState = !participantsReady ? 'locked' : revCalcState.analyzing ? 'working' : revCalcState.results ? 'complete' : 'ready';
+  rcSetStagePanelState('rc-results-panel', resultState);
   if (analyzeButton) {
     analyzeButton.textContent = revCalcState.analyzing ? '분석 취소' : '형태 분석';
     analyzeButton.classList.toggle('is-analyzing', !!revCalcState.analyzing);
@@ -216,7 +212,7 @@ function renderRevCalcResults() {
     renderTrustedHTML(container, `
       <div class="rc-analysis-progress ui-control-frame ui-subframe" role="status" aria-live="polite">
         <span class="rc-analysis-spinner" aria-hidden="true"></span>
-        <span class="rc-analysis-copy"><strong>형태 분석 중</strong><span>후보 조합을 계산하고 있습니다.</span></span>
+        <span class="rc-analysis-copy"><strong>형태 분석 중</strong></span>
         <span class="rc-analysis-track" aria-hidden="true"><span></span></span>
       </div>
     `);
@@ -224,25 +220,23 @@ function renderRevCalcResults() {
   }
   const r = revCalcState.results;
   if (revCalcState.resultsStale && !r) {
-    rcSetStagePanelState('rc-results-panel', 'ready', '재분석 필요');
-    renderTrustedHTML(container, '<div class="empty-state ui-empty" role="status">입력 조건이 바뀌었습니다. 형태 분석을 다시 실행해 주세요.</div>');
+    rcSetStagePanelState('rc-results-panel', 'ready');
+    renderTrustedHTML(container, '<div class="empty-state ui-empty" role="status">관측 변경 · 형태 분석을 다시 실행하세요.</div>');
     return;
   }
   if (!r) {
-    renderTrustedHTML(container, participantsReady
-      ? '<div class="empty-state ui-empty ui-empty--compact ui-empty--guide">피해량과 선후공 정보를 입력하고 형태 분석을 실행하세요.</div>'
-      : '<div class="empty-state ui-empty ui-empty--compact ui-empty--guide">참가 포켓몬을 선택하면 형태 분석을 준비합니다.</div>');
+    renderTrustedHTML(container, '');
     return;
   }
   if (r.error) {
-    rcSetStagePanelState('rc-results-panel', 'error', '입력 확인');
+    rcSetStagePanelState('rc-results-panel', 'error');
     renderTrustedHTML(container, `<div class="empty-state error ui-empty">분석 오류: ${escapeHTML(r.error)}</div>`);
     return;
   }
 
   if (!r.results.length) {
     renderTrustedHTML(container, `
-      <div class="empty-state ui-empty">대표 성격 10종의 HP 우선 배분과 현재 관측을 함께 만족하는 형태가 없습니다. 최종 HP, 행동 순서, 관측 도구와 기술 조건을 확인해 주세요. 기합의띠가 실제로 발동해 1 HP로 생존한 경로는 내구 추정에서 제외합니다.</div>
+      <div class="empty-state ui-empty">대표 성격 10종의 HP 우선 배분에서 일치하는 후보가 없습니다. 남은 HP와 행동 순서를 확인하세요.</div>
     `);
     return;
   }
@@ -251,8 +245,13 @@ function renderRevCalcResults() {
     .map(v => parseInt(v,10)).filter(v => Number.isInteger(v) && v >= 0 && v < r.results.length));
   const rows = r.results.map((c,i) => {
     const expanded = openIndexes.has(i), report = c.cardReport?.key === rcForecastKey() ? c.cardReport : null;
-    const moves = (role,title,note) => '<section class="' + (role === 'my' ? 'rc-followup-panel' : 'rc-prediction-panel') + '"><div class="rc-followup-head"><h4><span>' + title + '</span></h4><small>' + note + '</small></div><div class="rc-followup-grid">' +
-      ((report?.[role] || []).map(analysis=>rcRenderFollowupMoveChip(analysis,role)).join('') || '<span class="rc-mini-note">기술 미입력</span>') + '</div></section>';
+    const moves = (role,title,note) => {
+      const group = report?.[role] || [];
+      const labels = group.filter(move => move.summary && !move.statusMove && !move.unavailable).map(move => rcOrderLabel(move,role));
+      const common = labels.length > 1 && labels.every(label => label === labels[0]) ? labels[0] : '';
+      return '<section class="' + (role === 'my' ? 'rc-followup-panel' : 'rc-prediction-panel') + '"><div class="rc-followup-head"><h4><span>' + title + '</span></h4><small>' + [note,common].filter(Boolean).join(' · ') + '</small></div><div class="rc-followup-grid">' +
+      (group.map(analysis=>rcRenderFollowupMoveChip(analysis,role,!!common)).join('') || '<span class="rc-mini-note">기술 미입력</span>') + '</div></section>';
+    };
     return '<article class="rc-result-row rc-form-result ' + (expanded ? 'open' : 'collapsed') + '">' +
       rcRenderCandidateHeader(c,i,r.speedActive,expanded) +
       '<div class="rc-result-expanded-body" id="rc-candidate-details-' + i + '" ' + (expanded ? '' : 'hidden') + '>' +
@@ -262,7 +261,7 @@ function renderRevCalcResults() {
   }).join('');
   renderTrustedHTML(container,
     (r.hpTolerance ? '<p class="rc-hp-approx" role="status">HP 근사 일치 · ±1%p</p>' : '') +
-    '<p class="rc-mini-note">상대 형태 검색 범위 · 대표 성격 10종 · HP 우선 배분</p>' + rcRenderExchangeSummary(r) +
+    '<p class="rc-mini-note">대표 성격 10종 · HP 우선 배분</p>' + rcRenderExchangeSummary(r) +
     '<div class="rc-briefing"><h3>예상 형태</h3></div><div class="rc-results-list">' + rows + '</div>');
   container.querySelectorAll('[data-rc-hp-fill]').forEach(el => { el.style.width = el.dataset.rcHpFill + '%'; });
   rcWireMoveComboboxes(container);
