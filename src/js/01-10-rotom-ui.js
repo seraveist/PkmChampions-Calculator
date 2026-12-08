@@ -7,6 +7,7 @@ const RotomUI = (() => {
     .map(([key,value]) => value === true ? ` ${key}` : ` ${key}="${escape(value)}"`).join('');
   const paths = {
     chevron:'<path d="m6 9 6 6 6-6"/>',
+    details:'<path d="M3 5h18M3 12h11M3 19h18" stroke-width="2.4"/>',
     close:'<path d="m6 6 12 12M18 6 6 18"/>',
     search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
     settings:'<path d="M4 7h16M4 17h16M9 4v6m6 4v6"/>',
