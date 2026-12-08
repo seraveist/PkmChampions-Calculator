@@ -257,7 +257,7 @@ verify('탈 / 오버히트', makeSide('charizard','blaze'), mimikyu(), 'overheat
 verify('탈 / 탁쳐서떨구기', makeSide('weavile','pressure'), Object.assign(mimikyu(), {item:'leftovers'}), 'knockoff', {},
   { hp: [114,114], post: { defItem:'', times:1 } });
 verify('탈 / 유턴', makeSide('scizor','technician'), mimikyu(), 'uturn', {},
-  { hp: [114,114], ko:'연속 KO 불가', post:{times:1} });
+  { hp: [114,114], ko:'교체', post:{times:1} });
 verify('메가히드런 / 물 피해 후 방어 +2', makeSide('milotic','marvelscale'),
   makeSide('heatranmega','watercompaction',{item:'heatranite'}), 'surf', {}, {post:{defDef:2}});
 verify('탈 / 부가효과', garchomp(), mimikyu(), 'bulldoze', {}, { post:{spe:-1} });

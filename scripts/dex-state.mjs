@@ -172,8 +172,8 @@ test('Default scope includes Struggle and connected entries; other reference ent
   assert(!api.dexScopeEntries(api.ABILITIES, 'abilities').some(a => a.id === 'airlock'));
   api.dexViewState.moves.scope = 'all';
   assert(api.dexScopeEntries(api.MOVES, 'moves').some(m => m.id === 'baddybad'));
-  assert(api.renderMoveDetail(api.MoveById.baddybad)[0].includes('현재 수록 포켓몬 중 학습 대상 없음'));
-  assert(api.renderAbilityDetail(api.AbilityById.airlock)[0].includes('현재 수록 포켓몬 중 보유 대상 없음'));
+  assert(api.renderMoveDetail(api.MoveById.baddybad)[0].includes('학습 포켓몬 (0)'));
+  assert(api.renderAbilityDetail(api.AbilityById.airlock)[0].includes('참고 특성 · 보유 포켓몬 (0)'));
 });
 test('Basic descriptions omit generic ratings and technical flags, and label type-only matchups', () => {
   assert(!api.renderAbilityDetail(api.AbilityById.hugepower)[0].includes('필수급'));

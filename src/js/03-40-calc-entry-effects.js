@@ -159,6 +159,13 @@ function resetAutoEntryFieldState() {
   applyEntryFieldsFromSide('def');
 }
 
+function entryRankText(before, after) {
+  return Object.entries(after).map(([stat,value]) => {
+    const delta = value - (before[stat] || 0);
+    return delta ? STAT_LABEL[stat] + ' ' + (delta > 0 ? '+' : '') + delta : '';
+  }).filter(Boolean).join(' · ');
+}
+
 function appendActiveEntryFieldMeta(meta) {
   if (!autoEntryEffects) return;
   for (const fieldKey of AUTO_ENTRY_FIELD_KEYS) {
@@ -166,7 +173,7 @@ function appendActiveEntryFieldMeta(meta) {
     const effect = owner ? entryFieldEffectForSide(owner, fieldKey) : null;
     if (!effect || state.field[fieldKey] !== effect.value) continue;
     meta.fields[fieldKey] = effect;
-    meta.logs.push(`${sideEntryLabel(owner)} 진입: ${effect.label}`);
+    meta.logs.push(sideEntryLabel(owner) + ' ' + displayName(AbilityById[state[owner].ability]) + ' · ' + effect.label.replace(/^진입 시 /,''));
   }
 }
 
@@ -188,11 +195,10 @@ function applyDerivedEntryRankEffects(calcState, meta) {
     if (!effect) continue;
 
     if (effect.selfBoost) {
-      let changed = false;
-      for (const [stat, n] of Object.entries(effect.selfBoost)) {
-        changed = applyRankDelta(side, meta, sideKey, stat, n) !== 0 || changed;
-      }
-      if (changed) meta.logs.push(`${sideEntryLabel(sideKey)} 진입: ${effect.label}`);
+      const before = { ...side.ranks };
+      for (const [stat, n] of Object.entries(effect.selfBoost)) applyRankDelta(side, meta, sideKey, stat, n);
+      const changes = entryRankText(before,side.ranks);
+      if (changes) meta.logs.push(sideEntryLabel(sideKey)+' '+displayName(AbilityById[abilities.atkAb])+' · '+changes);
     }
 
     if (effect.opponentBoost) {
@@ -205,17 +211,19 @@ function applyDerivedEntryRankEffects(calcState, meta) {
         meta.blocked.push(log);
         meta.logs.push(log);
       } else {
-        let changed = false;
+        const before = { ...other.ranks };
         for (const [stat, n] of Object.entries(effect.opponentBoost)) {
           const delta = otherAb === 'contrary' || otherAb === 'guarddog' ? -n : otherAb === 'simple' ? n * 2 : n;
           const applied = applyRankDelta(other, meta, otherKey, stat, delta);
-          changed = applied !== 0 || changed;
           if (applied < 0 && otherAb === 'defiant') applyRankDelta(other, meta, otherKey, 'atk', 2);
           if (applied < 0 && otherAb === 'competitive') applyRankDelta(other, meta, otherKey, 'spa', 2);
           if (effect.blockable && otherAb === 'rattled') applyRankDelta(other, meta, otherKey, 'spe', 1);
         }
-        if (changed) meta.logs.push(`${sideEntryLabel(sideKey)} 진입: ${effect.label}`);
-        if (['defiant', 'competitive', 'contrary', 'simple', 'guarddog', 'rattled'].includes(otherAb)) meta.logs.push(`${sideEntryLabel(otherKey)} ${displayName(AbilityById[otherAb])} 반응 반영`);
+        const changes = entryRankText(before,other.ranks);
+        if (changes) {
+          const reaction = ['defiant','competitive','contrary','simple','guarddog','rattled'].includes(otherAb) ? displayName(AbilityById[otherAb])+' ' : '';
+          meta.logs.push(sideEntryLabel(sideKey)+' 위협 · '+sideEntryLabel(otherKey)+' '+reaction+changes);
+        }
       }
     }
 
@@ -223,7 +231,7 @@ function applyDerivedEntryRankEffects(calcState, meta) {
       const otherStats = calcStats(other);
       const stat = otherStats.def < otherStats.spd ? 'atk' : 'spa';
       if (applyRankDelta(side, meta, sideKey, stat, 1) !== 0) {
-        meta.logs.push(`${sideEntryLabel(sideKey)} 다운로드: 자기 ${STAT_LABEL[stat]} +1`);
+        meta.logs.push(`${sideEntryLabel(sideKey)} 다운로드 · ${STAT_LABEL[stat]} +1`);
       }
     }
   }
@@ -240,7 +248,7 @@ function applyContinuousAbilityEffects(calcState, meta) {
       if (fieldKey && !manualAutoFieldOverrides[fieldKey] && !calcState.field[fieldKey]) {
         calcState.field[fieldKey] = true;
         meta.fields[fieldKey] = { sideKey, value: true, label: effect.label };
-        meta.logs.push(`${sideEntryLabel(sideKey)} 진입: ${effect.label}`);
+        meta.logs.push(`${sideEntryLabel(sideKey)} ${effect.label.replace(': ',' · ')}`);
       }
     }
   }

@@ -57,21 +57,21 @@ test('Emergency Exit ends only surviving paths that cross half HP, including Cha
   a.ability='voltabsorb';d.ability='emergencyexit';
   const koFor=(a,d,id)=>repeatDamageKo(a,d,MoveById[id],f,power(a,d,id,f));
   const move='thunderbolt';
-  assert.equal(koFor(a,d,move).label,'교체로 대면 종료');
+  assert.equal(koFor(a,d,move).label,'교체');
   assert.equal(koFor(a,{...d,noReserve:true},move).metric.guaranteedTurn,2);
   a.evs.spa=4;
   const mixed=koFor(a,d,move);assert.equal(mixed.metric.oneMoveKoChance,1/16);
-  assert.equal(mixed.metric.guaranteedTurn,null);assert.match(mixed.sub,/2타 이내 확정/);
+  assert.equal(mixed.metric.guaranteedTurn,null);assert.match(mixed.switchAlternative,/2타 이내 확정/);
   a.evs.spa=32;assert.equal(koFor(a,d,move).metric.guaranteedTurn,1);
   const t=makeSideState('machamp');t.ability='guts';
-  setSideCurrentHp(d,125);assert.equal(koFor(t,d,'seismictoss').label,'교체로 대면 종료');
+  setSideCurrentHp(d,125);assert.equal(koFor(t,d,'seismictoss').label,'교체');
   setSideCurrentHp(d,75);assert.equal(koFor(t,d,'seismictoss').metric.guaranteedTurn,2);
   setSideCurrentHp(d,125);d.item='sitrusberry';
   assert.equal(koFor(t,d,'seismictoss').metric.cumulative.length,2);
   setSideCurrentHp(d,84);d.status='Burn';
   const recovered=finishDamageTurn(d,t,f);assert.equal(battleHp(recovered),112);assert.equal(recovered.item,'');
   const r=makeSideState('rampardos');r.ability='sheerforce';d.item='';d.status='none';setSideCurrentHp(d,150);
-  assert.equal(koFor(r,d,'thunderpunch').label,'교체로 대면 종료');
+  assert.equal(koFor(r,d,'thunderpunch').label,'교체');
 `);
 
 test('Defender settings expose the independent Disguise checkbox with empty move slots', `
@@ -264,13 +264,13 @@ test('Legal Machamp Knock Off removes Sitrus before healing: HP 150 -> 73-85 and
   d.ability='';d.item='sitrusberry';setSideCurrentHp(d,150);
   const r=power(a,d,'knockoff'),out=resolvePowerMoveUse(r.koContext.powerModel,150,false);
   equal(range(r),[65,77]);equal([Math.min(...out.map(o=>o.hp)),Math.max(...out.map(o=>o.hp))],[73,85]);
-  const label=ko(r,d);assert.equal(label.label,'확정');assert.equal(label.turns,'3타');assert(!label.sub.includes('회복 반영'));assert(label.sub.includes('제거'));
+  const label=ko(r,d);assert.equal(label.label,'확정');assert.equal(label.turns,'3타');assert(!label.sub.includes('자뭉열매 +'));assert(label.sub.includes('제거'));
 `);
 test('Sticky Hold retains the berry; Unnerve prevents its recovery (controlled ability fixture)', `
   const a=makeSideState('machamp'),d=makeSideState('snorlax');d.ability='stickyhold';d.item='sitrusberry';setSideCurrentHp(d,150);
-  let r=power(a,d,'knockoff');assert(ko(r,d).sub.includes('자뭉열매 회복 반영'));
+  let r=power(a,d,'knockoff');assert(ko(r,d).sub.includes('자뭉열매 +58 HP'));
   assert(resolvePowerMoveUse(r.koContext.powerModel,150,false).every(o=>o.hp>=131&&o.hp<=143));
-  a.ability='unnerve';r=power(a,d,'knockoff');assert(!ko(r,d).sub.includes('회복 반영'));
+  a.ability='unnerve';r=power(a,d,'knockoff');assert(!ko(r,d).sub.includes('자뭉열매 +'));
 `);
 test('Knock Off preserves damage-time resist berry and Cheek Pouch consumption (controlled type fixture)', `
   const m=controlledModel([30],{consumeResistBerry:true,cheekPouch:true});m.removeItemOnHit=true;
@@ -305,7 +305,7 @@ test('Power editing explicitly switches modes even at base BP; empty input resto
 `);
 test('Result cards show exact random KO chance, immunity and healing without the removed summary button', `
   state.atk=makeSideState('pikachu');state.atk.moves=['thunderbolt'];state.def=makeSideState('garchomp');state.def.item='sitrusberry';state.field=makeFieldState();autoEntryEffects=false;
-  runCalc();const summary=document.getElementById('calc-results-body').innerHTML;assert(summary.includes('무효'));assert(!summary.includes('회복'));assert(summary.includes('>타입 무효<'));assert.equal(document.getElementById('calcMobileSummary').innerHTML,'');
+  runCalc();const summary=document.getElementById('calc-results-body').innerHTML;assert(summary.includes('무효'));assert(!summary.includes('회복'));assert(summary.includes('>무효<'));assert.equal(document.getElementById('calcMobileSummary').innerHTML,'');
   const derived=makeCalcState(),r=power(derived.atk,derived.def,'thunderbolt',derived.field),label=ko(r,derived.def);
   state.def=makeSideState('snorlax');state.def.ability='';setSideCurrentHp(state.def,power(state.atk,state.def,'thunderbolt').damages[0]+1);runCalc();const random=ko(power(state.atk,state.def,'thunderbolt'),state.def);assert(random.pct);assert(document.getElementById('calc-results-body').innerHTML.includes(random.pct));
   state.field.weather='Rain';state.atk.tailwind=true;runCalc();assert(document.getElementById('calc-field-summary').textContent.includes('비'));assert(makeCalcState().atk.tailwind);
@@ -415,7 +415,7 @@ test('A selected single-use attack can KO at the end of the same turn', `
   const f=makeFieldState();const power=calculatePowerDamage(a,d,MoveById.fakeout,f);
   setSideCurrentHp(d,power.damages.at(-1)+1);
   const ko=repeatDamageKo(a,d,MoveById.fakeout,f,calculatePowerDamage(a,d,MoveById.fakeout,f));
-  assert.equal(ko.label,'확정');assert.equal(ko.turns,'1타');assert.match(ko.sub,/턴 종료 피해/);
+  assert.equal(ko.label,'확정');assert.equal(ko.turns,'1타');assert.equal(ko.sub.split(" · ").filter(note=>note.includes("독")).join(),"독 29 HP");
 `);
 
 console.log(`Calculator completion: ${passed} checks passed${process.exitCode ? ', failures above' : ''}.`);

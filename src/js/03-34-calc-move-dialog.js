@@ -23,16 +23,16 @@ function powerUiMoveSettingsMarkup(slot) {
     const [min, max] = moveHitCountRange(m, state.field);
     html += select('moveHitCounts',m.id === 'dragondarts' && state.field.gameType === 'Doubles' ? '이 대상 적중 횟수' : '적중 횟수',[['','자동'],...Array.from({length:max-min+1},(_,i) => [min+i,`${min+i}회`])],validMoveHitCount(m, s.moveHitCounts[slot], state.field) ?? '','slot');
   }
-  if (m.id === 'ragefist') html += number('timesAttacked','등장 후 맞은 횟수 (6회 이상은 6)',s.timesAttacked || 0,0,6);
+  if (m.id === 'ragefist') html += number('timesAttacked','피격 횟수 (0~6)',s.timesAttacked || 0,0,6);
   if (['uturn','voltswitch','flipturn','dragontail','circlethrow'].includes(m.id) || ['redcard','ejectbutton'].includes(state.def.item))
-    html += flag('preventSwitch','대기 포켓몬이 없거나 교체할 수 없음');
-  if (AbilityById[s.ability]?.switchAtHalfHp) html += flag('noReserve','공격측 교체할 포켓몬 없음');
-  if (AbilityById[state.def.ability]?.switchAtHalfHp) html += flag('noReserve','방어측 교체할 포켓몬 없음','def-condition',state.def.noReserve);
-  if (m.id === 'upperhand') html += flag('targetPriorityAttack','상대가 선제 공격기를 준비 중');
+    html += flag('preventSwitch','교체 불가');
+  if (AbilityById[s.ability]?.switchAtHalfHp) html += flag('noReserve','공격측 교체 불가');
+  if (AbilityById[state.def.ability]?.switchAtHalfHp) html += flag('noReserve','방어측 교체 불가','def-condition',state.def.noReserve);
+  if (m.id === 'upperhand') html += flag('targetPriorityAttack','상대 선제 공격');
   if (m.id === 'lastresort') html += flag('usedOtherMoves','다른 보유 기술을 모두 사용함');
   if (m.id === 'belch') html += flag('ateBerry','이전에 열매를 먹음');
-  if (['suckerpunch','thunderclap'].includes(m.id)) html += flag('targetAttacking','상대가 공격을 준비 중');
-  if (m.fixedDamageKind === 'receivedDamage') html += number('receivedDamage','마지막 타격의 받은 피해',s.receivedDamage,0,calcStats(s).hp-1) + select('receivedDamageCategory','받은 공격',[['Physical','물리'],['Special','특수']],s.receivedDamageCategory);
+  if (['suckerpunch','thunderclap'].includes(m.id)) html += flag('targetAttacking','상대 공격');
+  if (m.fixedDamageKind === 'receivedDamage') html += number('receivedDamage','마지막 피격량 (HP)',s.receivedDamage,0,calcStats(s).hp-1) + select('receivedDamageCategory','받은 공격',[['Physical','물리'],['Special','특수']],s.receivedDamageCategory);
   if (m.variableBpKind === 'stockpile') html += select('stockpileCount','비축',[0,1,2,3].map(n => [n,`${n}회`]),s.stockpileCount);
   if (m.variableBpKind === 'fickleBeam') html += select('fickleBeamMode','강화',[['auto','확률 반영'],['normal','일반'],['boosted','강화']],s.fickleBeamMode);
   if (m.variableBpKind === 'fallenAllies' || AbilityById[s.ability]?.supremeOverlord) html += number('fallenAllies','쓰러진 아군',s.fallenAllies,0,battleMaxFallenAllies(state.field));

@@ -75,6 +75,9 @@ export async function readDamageUiFlow() {
   select('def','pokemonIdx','갑주무사','golisopod');
   select('atk','moves.0','10만볼트','thunderbolt');
   result.withReserve = card();
+  query('[data-move-settings="0"]').click();
+  result.switchDetails = query('[data-calc-move-details]').textContent;
+  query('#calc-move-settings').close();
   toggleMoveSetting('[data-def-condition="noReserve"]');
   result.noReserve = card();
   toggleMoveSetting('[data-def-condition="noReserve"]');
@@ -173,8 +176,9 @@ export function checkDamageUiFlow(r) {
   assert.equal(r.ordinaryUse.hp,'63–75 HP');
   assert.equal(r.ordinaryUse.ko,'확정 4타');
   assert.equal(r.withReserve.hp,'120–144 HP');
-  assert.equal(r.withReserve.ko,'교체로 대면 종료');
-  assert.ok(r.withReserve.notes.includes('교체할 포켓몬이 없으면 확정 2타'));
+  assert.equal(r.withReserve.ko,'교체');
+  assert.equal(r.withReserve.notes,'위기회피');
+  assert.ok(r.switchDetails.includes('교체 불가 시 확정 2타'));
   assert.equal(r.noReserve.ko,'확정 2타');
   assert.equal(r.noReserve.hp,r.withReserve.hp);
   assert.ok(r.handInitial.disabled && !r.handInitial.checked);
@@ -198,8 +202,8 @@ export function checkDamageUiFlow(r) {
   assert.equal(r.minHp,'1 / 267');
   assert.equal(r.immune.damageText, '0 HP');
   assert.equal(r.immune.basis, '');
-  assert.equal(r.immune.ko, '부유로 무효');
-  assert.ok(!r.immune.notes.includes('부유'));
+  assert.equal(r.immune.ko, '무효');
+  assert.equal(r.immune.notes,'부유');
   assert.equal(r.gravity.hp, '80–96 HP');
   assert.ok(r.immuneDetails.includes(`차단 전 피해 ${r.gravity.hp}`));
   assert.ok(r.gravity.ko.includes('타'));

@@ -1373,6 +1373,10 @@ function koRecoveryOptions(koContext, effectiveness = 1, moveType = '') {
   };
 }
 
+function berryRecoveryAmount(maxHp, recovery) {
+  return Math.floor((recovery.amount ?? Math.floor(maxHp * fractionValue(recovery.fraction, 1 / 4))) * (recovery.multiplier || 1));
+}
+
 function recoverPowerHit(currentHp, maxHp, used, options, damage) {
   if (currentHp <= 0 || used) return { hp: currentHp, used: used || !!(options.consumeResistBerry && damage > 0) };
   const recovery = options.hpRecovery;
@@ -1380,7 +1384,7 @@ function recoverPowerHit(currentHp, maxHp, used, options, damage) {
   const eatsResistBerry = options.consumeResistBerry && damage > 0;
   if (!eatsRecoveryBerry && !eatsResistBerry) return { hp: currentHp, used };
   let amount = 0;
-  if (eatsRecoveryBerry) amount = Math.floor((recovery.amount ?? Math.floor(maxHp * fractionValue(recovery.fraction, 1 / 4))) * (recovery.multiplier || 1));
+  if (eatsRecoveryBerry) amount = berryRecoveryAmount(maxHp, recovery);
   if (options.cheekPouch) amount += Math.floor(maxHp / 3);
   return { hp: Math.min(maxHp, currentHp + amount), used: true,
     recoveryMask: amount > 0 ? (eatsRecoveryBerry ? 1 : 0) | (options.cheekPouch ? 2 : 0) : 0 };
@@ -1396,7 +1400,7 @@ function recoverFlungBerry(model, currentHp, used, options, damage) {
   if (!berry?.isBerry || resisted.hp <= 0 || damage <= 0) return resisted;
   const recovery = berry.hpRecovery;
   const multiplier = AbilityById[model.defAbility]?.resistBerryMod === 'x0_25' ? 2 : 1;
-  let amount = recovery ? Math.floor((recovery.amount ?? Math.floor(model.maxHp * fractionValue(recovery.fraction, 1 / 4))) * multiplier) : 0;
+  let amount = recovery ? berryRecoveryAmount(model.maxHp, { ...recovery, multiplier }) : 0;
   const pouch = model.defAbility === 'cheekpouch';
   if (pouch) amount += Math.floor(model.maxHp / 3);
   return { ...resisted, hp: Math.min(model.maxHp, resisted.hp + amount),
@@ -1809,10 +1813,18 @@ function hkoLabel(damages, hp, defSide, field, koContext = null, hitProfile = nu
   const chance = possible ? distribution.cumulative[possible - 1] : 0;
   const notes = [];
   const recoveryMask = distribution.recoveryMask;
-  if (recoveryMask === undefined ? guaranteed !== 1 && (hpRecovery || item?.residualRecovery) : recoveryMask & 5) notes.push(`${displayName(item)} 회복 반영`);
-  if (recoveryMask === undefined ? guaranteed !== 1 && defAbility === 'cheekpouch' && !blockedBerry && (hpRecovery || koContext?.consumeResistBerry) : recoveryMask & 2) notes.push('볼주머니 회복 반영');
-  if (recoveryMask & 8) notes.push(`던진 ${displayName(koContext.powerModel.flungItem)} 회복 반영`);
-  if (koContext?.powerModel?.removeItemOnHit && (hpRecovery || item?.residualRecovery)) notes.push(`${displayName(item)} 제거 · 이후 회복 없음`);
+  if (recoveryMask === undefined ? guaranteed !== 1 && (hpRecovery || item?.residualRecovery) : recoveryMask & 5) {
+    const amount = hpRecovery ? berryRecoveryAmount(hp, hpRecovery) : Math.max(1, Math.floor(hp * fractionValue(item.residualRecovery.fraction, 1/16)));
+    notes.push(displayName(item) + ' +' + amount + ' HP');
+  }
+  if (recoveryMask === undefined ? guaranteed !== 1 && defAbility === 'cheekpouch' && !blockedBerry && (hpRecovery || koContext?.consumeResistBerry) : recoveryMask & 2)
+    notes.push('볼주머니 +' + Math.floor(hp/3) + ' HP');
+  if (recoveryMask & 8) {
+    const berry = koContext.powerModel.flungItem;
+    const amount = berryRecoveryAmount(hp, { ...berry.hpRecovery, multiplier: AbilityById[defAbility]?.resistBerryMod === 'x0_25' ? 2 : 1 });
+    notes.push('던진 ' + displayName(berry) + ' +' + amount + ' HP');
+  }
+  if (koContext?.powerModel?.removeItemOnHit && (hpRecovery || item?.residualRecovery) && !(recoveryMask & 1)) notes.push(displayName(item) + ' 제거');
   if (startHp < hp) notes.push(`현재 HP ${startHp} 기준`);
   if (!certain && guaranteed) notes.push(`${guaranteed}타 이내 확정`);
   return withKoMetric({
@@ -1880,4 +1892,4 @@ function firstMover(movePri, atkSpe, defSpe) {
   return "tie";
 }
 
-export { abilityMoveTypeChange, prepareDamageAttacker, breaksDamageScreens, BERRY_BLOCKING_ABILITIES, MECHANIC_MODS, mechanicMod, formatCalcMultiplier, formatModLabel, displayName, displayType, normalizeParadoxItemState, sideParadoxItemActive, asArray, fieldMechanics, moveHasRuleFlag, fieldRuleApplies, applyFieldRuleMods, firstMatchingFieldRule, conditionListIncludes, pokemonMatchesCondition, statBoostApplies, fractionValue, categoryMatches, statusMatches, sideCurrentHp, sideIsPinch, battleMaxFallenAllies, battleFallenAllies, abilityRuleApplies, applyAbilityRuleMods, damageBlockApplies, normalizedStatus, isBurnStatus, isPoisonStatus, isToxicStatus, attackerBlocksBerries, canRemovePowerItem, fixedDamageAmount, flingItemForMove, specialMoveInputIssue, fixedDamageResult, computeVariableBp, finishDamageStage, makeDamageContext, resolveDamagePreludeStage, calculateBasePowerStage, calculateAttackStage, activeParadoxBoost, highestBattleStat, calculateDefenseStage, calculateBaseDamageStage, calculateFinalDamageStage, resolveMultiHitVariants, sampleMultiHitCounts, calculateDamage, isSpreadDamage, powerMoveField, calculatePowerDamage, koRecoveryOptions, recoverPowerHit, recoverFlungBerry, beatUpParticipants, powerAttackProfile, makePowerAttackModel, resolvePowerMoveUse, simulatePowerKo, attachKoContext, calcHazardDamage, simulateKO, koRollWeights, simulateMoveKoDistribution, simulateOneMoveKoChance, withKoMetric, hkoLabel, effectiveSpeed, firstMover };
+export { berryRecoveryAmount, abilityMoveTypeChange, prepareDamageAttacker, breaksDamageScreens, BERRY_BLOCKING_ABILITIES, MECHANIC_MODS, mechanicMod, formatCalcMultiplier, formatModLabel, displayName, displayType, normalizeParadoxItemState, sideParadoxItemActive, asArray, fieldMechanics, moveHasRuleFlag, fieldRuleApplies, applyFieldRuleMods, firstMatchingFieldRule, conditionListIncludes, pokemonMatchesCondition, statBoostApplies, fractionValue, categoryMatches, statusMatches, sideCurrentHp, sideIsPinch, battleMaxFallenAllies, battleFallenAllies, abilityRuleApplies, applyAbilityRuleMods, damageBlockApplies, normalizedStatus, isBurnStatus, isPoisonStatus, isToxicStatus, attackerBlocksBerries, canRemovePowerItem, fixedDamageAmount, flingItemForMove, specialMoveInputIssue, fixedDamageResult, computeVariableBp, finishDamageStage, makeDamageContext, resolveDamagePreludeStage, calculateBasePowerStage, calculateAttackStage, activeParadoxBoost, highestBattleStat, calculateDefenseStage, calculateBaseDamageStage, calculateFinalDamageStage, resolveMultiHitVariants, sampleMultiHitCounts, calculateDamage, isSpreadDamage, powerMoveField, calculatePowerDamage, koRecoveryOptions, recoverPowerHit, recoverFlungBerry, beatUpParticipants, powerAttackProfile, makePowerAttackModel, resolvePowerMoveUse, simulatePowerKo, attachKoContext, calcHazardDamage, simulateKO, koRollWeights, simulateMoveKoDistribution, simulateOneMoveKoChance, withKoMetric, hkoLabel, effectiveSpeed, firstMover };

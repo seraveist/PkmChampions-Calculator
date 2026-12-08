@@ -102,12 +102,12 @@ function renderRevCalcInputs() {
   rcNormalizeObservedMyMove();
   const conditions=(role,title)=>`<div class="rc-observation-conditions"><h4>${title}</h4>${rcRenderObservationMoveOptions(role === 'dealt' ? 'my' : 'opp')}<div class="field-checks">${[['defReflect','리플렉터'],['defLightScreen','빛의장막'],['isCritical','급소']].map(([key,label])=>RotomUI.check(label,{'data-rc-observed-field':role,'data-rc-field-key':key,checked:revCalcState.observedFields[role][key]})).join('')}</div></div>`;
   renderTrustedHTML(container,`
+    <div class="section-heading"><h3>회복 후 남은 HP</h3></div>
     <div class="rc-input-grid">
-      <section class="rc-action-block"><h3>내 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('myMove',revCalcState.myMove)}</div>${RotomUI.field('상대 남은 HP %',RotomUI.number({'data-rc-action':'observedTheirPct',value:revCalcState.observedTheirPct,min:0,max:100,placeholder:'0~100'}))}</div></section>
+      <section class="rc-action-block"><h3>내 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('myMove',revCalcState.myMove)}</div>${RotomUI.field('상대 남은 HP (%)',RotomUI.number({'data-rc-action':'observedTheirPct',value:revCalcState.observedTheirPct,min:0,max:100,placeholder:'0~100'}))}</div></section>
       <section class="rc-action-block"><h3>상대 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('oppMove',revCalcState.oppMove)}</div>${RotomUI.field('내 남은 HP',RotomUI.number({'data-rc-action':'observedMyHp',value:revCalcState.observedMyHp,min:0,max:calcStats(my).hp,placeholder:'실수치'}))}</div></section>
     </div>
     <div class="rc-facts-grid">${RotomUI.field('행동 순서',RotomUI.select(rcTurnOrderOptions().map(s=>[s.id,s.label]),revCalcState.turnOrder,{'data-rc-action':'turnOrder'}))}<div class="form-field"><span>관측 도구</span>${rcRenderOppItemCombobox(revCalcState.oppItemKnown)}</div>${RotomUI.field('관측 특성',RotomUI.select([['unknown','미관측'],...rcPokemonAbilityIds(oppP).map(id=>[id,abName(AbilityById[id] || {name:id})])],revCalcState.oppAbilityKnown,{'data-rc-action':'oppAbilityKnown'}))}</div>
-    <p class="rc-timing-note">싱글 기준 · 회복·열매 발동 후 남은 HP를 입력하세요.</p>
     <details class="field-panel ui-surface rc-extra-observation"><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon('settings')}필드 · 추가 관측</span>${RotomUI.icon('chevron')}</summary><div class="rc-extra-body">
       <div class="form-grid form-grid--three">${RotomUI.field('날씨',RotomUI.select(CALC_WEATHER_OPTIONS.map(s=>[s.id,s.label]),revCalcState.field.weather,{'data-rc-field':'weather'}))}${RotomUI.field('필드',RotomUI.select(CALC_TERRAIN_OPTIONS.map(s=>[s.id,s.label]),revCalcState.field.terrain,{'data-rc-field':'terrain'}))}${RotomUI.field('트릭룸',RotomUI.select([['false','해제'],['true','적용']],!!revCalcState.field.trickRoom,{'data-rc-field':'trickRoom'}))}${RotomUI.check('중력',{'data-rc-field':'isGravity',checked:!!revCalcState.field.isGravity})}</div>
       <div class="rc-input-grid">${conditions('dealt','내 공격 조건')}${conditions('received','상대 공격 조건')}</div>
@@ -137,8 +137,9 @@ function rcRenderFollowupMoveChip(analysis, role = 'my', hideOrder = false) {
   const orderLabel = hideOrder ? '' : rcOrderLabel(analysis, role);
   const orderClass = orderLabel === '선공' ? 'first' : 'mixed';
   const name = '<div class="rc-followup-move"><b>' + escapeHTML(mvName(move)) + '</b><span class="rc-followup-meta">' + typeBadges + '<span>' + escapeHTML(calcMoveCategoryLabel(category)) + '</span></span></div>';
-  if (analysis.statusMove || analysis.unavailable || !summary) {
-    const reason = analysis.statusMove ? '변화기' : (analysis.badges || []).join(' · ')
+  if (analysis.statusMove) return '<div class="rc-followup-chip status">' + name + '</div>';
+  if (analysis.unavailable || !summary) {
+    const reason = (analysis.badges || []).join(' · ')
       .replace('이 대면의 첫 행동 이후 사용 불가','첫 턴 전용').replace('전기 타입 소실로 재사용 불가','재사용 불가').replace('다음 턴 피격에 따라 결정되는 기술','피격량에 따라 결정');
     return '<div class="rc-followup-chip status">' + name + '<span class="rc-move-unavailable">' + escapeHTML(reason || '조건 확인') + '</span></div>';
   }
@@ -221,7 +222,7 @@ function renderRevCalcResults() {
   const r = revCalcState.results;
   if (revCalcState.resultsStale && !r) {
     rcSetStagePanelState('rc-results-panel', 'ready');
-    renderTrustedHTML(container, '<div class="empty-state ui-empty" role="status">관측 변경 · 형태 분석을 다시 실행하세요.</div>');
+    renderTrustedHTML(container, '<div class="empty-state ui-empty" role="status">재분석 필요</div>');
     return;
   }
   if (!r) {

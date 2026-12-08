@@ -340,7 +340,7 @@ async function saveCalcPartySlot(partyIndex, slotIndex) {
     }
     closePartyPresetPicker();
     const status = document.getElementById('calculation-status');
-    if (status) status.textContent = (partyIndex + 1) + '번 파티의 ' + (slotIndex + 1) + '번 슬롯에 저장했습니다.';
+    if (status) status.textContent = '파티 ' + (partyIndex + 1) + ' · 슬롯 ' + (slotIndex + 1) + ' 저장';
   } finally {
     partySlotSavePending = false;
   }

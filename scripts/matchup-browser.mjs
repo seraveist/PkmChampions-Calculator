@@ -376,7 +376,7 @@ async function main() {
     check(await client.evaluate("!matchupCoverageMoves[0][0] && !document.querySelector('.matchup-move-type-slot').innerText && document.querySelector('.matchup-move-clear').disabled"),'clearing the selected move clears its type badge');
     await client.evaluate("matchupCoverageMoves[0][0]='weatherball';renderMatchupCoverageInputs();renderMatchupTable()");
     await client.evaluate("matchupSetSlotPokemon(1,'blastoise');renderMatchupSlots();renderMatchupCoverageInputs();renderMatchupTable()");
-    check(await client.evaluate("document.querySelectorAll('.coverage-pending').length===18 && document.getElementById('matchupLegend').innerText.includes('입력 1/2마리')"),'partially entered party distinguishes unknown from zero');
+    check(await client.evaluate("document.querySelectorAll('.coverage-pending').length===18 && document.getElementById('matchupLegend').innerText.includes('기술 입력 1/2 · — 미입력')"),'partially entered party distinguishes unknown from zero');
     await client.evaluate("document.querySelector('.matchup-move-clear:not(:disabled)').click()");
     check(await client.evaluate("!matchupCoverageMoves[0][0] && document.getElementById('matchupBody').innerText.includes('공격 기술을 입력')"),'clearing the last move restores the prompt');
     await client.evaluate("['charizard','blastoise','venusaur','snorlax','delphoxmega','vaporeon'].forEach((id,i)=>matchupSetSlotPokemon(i,id));matchupSetSlotPokemon(3,'snorlax',{abilityId:'thickfat'});matchupCoverageMoves[0]=['weatherball','flamethrower',null,null];matchupCoverageMoves[1]=['surf',null,null,null];renderMatchupSlots();renderMatchupCoverageInputs();renderMatchupTable()");

@@ -114,12 +114,40 @@ test('Aura Guard contact bypass and suppression work through the same final dama
 test('Cards show actual immunity and survival outcomes and disclose theoretical power', `
  state.atk=side('machamp');state.atk.moves=['seismictoss','closecombat'];state.def=side('gengar');state.field=makeFieldState();
  const markup=powerUiMoveMarkup(0,makeCalcState());
- assert(markup.includes('>0 HP<'));assert(markup.includes('>타입 무효<'));assert(!markup.includes('move-power-value'));
+ assert(markup.includes('>0 HP<'));assert(markup.includes('>무효<'));assert(!markup.includes('move-power-value'));
  assert(powerUiMovePresentation(0,makeCalcState()).details.includes('결정력 50'));
  state.def=side('snorlax');state.def.item='focussash';
  assert(!powerUiMoveMarkup(0,makeCalcState()).includes('기합의띠'));
  state.atk.evs.atk=32;state.atk.nature='adamant';
- const sash=powerUiMoveMarkup(1,makeCalcState());assert(sash.includes('기합의띠로 1 HP 생존'));assert(sash.includes('생존 효과 적용 전'));
+ const sash=powerUiMoveMarkup(1,makeCalcState());assert(sash.includes('기합의띠 1 HP'));assert(!sash.includes('생존 효과 적용 전'));assert(sash.includes('234 HP'));
+ assert(powerUiMovePresentation(1,makeCalcState()).details.includes('생존 효과 적용 전'));
  setMainPageLoadState(null,'loading');assert(document.getElementById('pageLoadStatus').hidden);setMainPageLoadState(null,'error','불러오기 실패');assert(!document.getElementById('pageLoadStatus').hidden);
+`);
+test('Binding reports a single applied tick and honors item strength or prevention', `
+ state.field=makeFieldState();state.atk=side('heatran');state.atk.moves=['magmastorm'];state.def=side('snorlax');
+ const tags=()=>powerUiMovePresentation(0,makeCalcState()).notes;
+ assert.equal(tags(),'<span class="ui-tag">조이기 29 HP</span>');
+ state.atk.item='bindingband';assert(tags().includes('조이기 39 HP'));
+ state.def.ability='magicguard';assert(!tags().includes('조이기'));
+ state.def.ability='';setSideCurrentHp(state.def,1);assert(!tags().includes('조이기'));
+`);
+test('Immunity separates cause from verdict; a surviving immune target can still faint to poison', `
+ state.field=makeFieldState();state.atk=side('heatran');state.atk.moves=['earthpower'];state.def=side('jolteon');state.def.item='airballoon';
+ const view=()=>powerUiMovePresentation(0,makeCalcState());
+ assert.equal(view().koMarkup,'<strong>무효</strong>');assert.equal(view().notes,'<span class="ui-tag">풍선</span>');
+ state.def.status='Poison';setSideCurrentHp(state.def,1);assert(view().koMarkup.includes('확정 1타'));assert(view().notes.includes('풍선'));assert(view().notes.includes('독 '));
+ state.field.isGravity=true;assert(!view().notes.includes('풍선'));
+`);
+test('A shield blocks one hit; remaining hits still contribute their actual damage', `
+ state.field=makeFieldState();state.atk=side('scizor');state.atk.moves=['ironhead','bulletseed'];state.def=side('mimikyu');state.def.ability='disguise';
+ let view=powerUiMovePresentation(0,makeCalcState());assert(view.damage.includes('>0 HP<'));assert.equal(view.notes,'<span class="ui-tag">탈</span>');assert(view.details.includes('차단 전 피해'));
+ state.atk.moveHitCounts[1]=2;view=powerUiMovePresentation(1,makeCalcState());assert(view.notes.includes('탈'));assert(view.damage.includes('damage-raw'));assert(view.details.includes('차단 전 피해'));
+ state.def.disguiseBroken=true;assert(!powerUiMovePresentation(0,makeCalcState()).notes.includes('탈'));
+`);
+test('Required inputs and manual overrides are shown at their point of use', `
+ state.field=makeFieldState();state.atk=side('machamp');state.def=side('snorlax');state.atk.moves=['suckerpunch','counter','firepunch'];
+ const view=i=>powerUiMovePresentation(i,makeCalcState());
+ assert.equal(view(0).koMarkup,'<strong>실패</strong>');assert(view(0).notes.includes('상대 공격 필요'));assert.equal(view(0).damage,'');
+ assert.equal(view(1).koMarkup,'<strong>피격량 입력</strong>');state.atk.moveBpOverrides[2]=120;assert(view(2).pickerContent.includes('위력 120 (수동)'));assert(!view(2).notes.includes('수동'));
 `);
 console.log(`Move power policy: ${passed} checks passed${process.exitCode ? ', failures above' : ''}.`);

@@ -356,7 +356,7 @@ function renderMatchupLegend() {
   if(matchupMode==='coverage') {
     const entries=selectedMatchupEntries(),entered=entries.filter(({slot})=>coverageSlotMoves(slot).length).length;
     box.hidden = !entered || entered === entries.length;
-    renderTrustedHTML(box, box.hidden ? '' : `<span>기술 입력 ${entered}/${entries.length}마리 · 0 없음 · — 미입력</span>`);
+    renderTrustedHTML(box, box.hidden ? '' : `<span>기술 입력 ${entered}/${entries.length} · — 미입력</span>`);
     return;
   }
   const conditional=[...new Set(selectedMatchupEntries().filter(({abilityId})=>{

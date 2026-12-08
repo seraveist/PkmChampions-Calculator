@@ -476,7 +476,7 @@ async function main() {
     check(await client.evaluate("sampleCalculateSlot(0).result.damages.every(n => n === 0)"), 'Flying type immunity gives zero actual and displayed HP damage');
     check(await client.evaluate("document.querySelector('[data-move-row=\"0\"] .ko strong').textContent.includes('무효')"),'immunity is visible in its result row');
     check(await client.evaluate("document.querySelector('[data-move-row=\"1\"] .ko').textContent.includes('타')"),'KO label includes hit count');
-    check(await client.evaluate(`document.querySelector('[data-move-row="0"] .ko strong').textContent.trim()==='타입 무효'
+    check(await client.evaluate(`document.querySelector('[data-move-row="0"] .ko strong').textContent.trim()==='무효'
       && !document.querySelector('[data-move-row="0"] .ko-probability')`), 'an immune defender has no KO probability');
     check(await client.evaluate("document.querySelector('[data-move-row=\"0\"] .move-notes').textContent==='' && !document.getElementById('move-rows').textContent.includes('피해 산출 제외')"),'result tags use concise immunity wording');
     check(await client.evaluate(`document.querySelector('[data-move-row="2"] .ko strong').textContent === '난수 2타'
@@ -535,7 +535,7 @@ async function main() {
       return state.def.ability==='eelevate' && Math.min(...ordinary)>0
         && row.querySelector('.damage-text')?.textContent==='0 HP'
         && details.includes('차단 전 피해 '+range)
-        && row.querySelector('.ko strong').textContent==='천정부지로 무효';
+        && row.querySelector('.ko strong').textContent==='무효' && row.querySelector('.move-notes').textContent==='천정부지';
     })()`), 'Eelevate shows zero damage, the pre-immunity range and the immune KO result');
     const details=await verifyCalculatorSampleDetails({client,check,setViewport,captureScreenshot,checkAxe,sleep});
     writeFileSync(path.join(ROOT,'docs/calculator-sample-details-review.json'),JSON.stringify(details,null,2)+'\n');

@@ -1746,7 +1746,7 @@ assertDeepEqual(
   };
   assertDeepEqual(
     api.hkoLabel(new Array(16).fill(110), 100, sitrusDef, field(), null, twoHitProfile),
-    { label: '확정', turns: '2타', pct: '', cls: 'ohko', sub: '자뭉열매 회복 반영' },
+    { label: '확정', turns: '2타', pct: '', cls: 'ohko', sub: '자뭉열매 +25 HP' },
     'multi-hit KO applies sitrus recovery between hits',
   );
 }

@@ -33,7 +33,7 @@ function powerUiCalculateSlot(slot, calc = makeCalcState(), input = calc.input |
   if (move.id === 'dragondarts' && calc.field.gameType === 'Doubles' && !move.hitCount) {
     const split = calculatePowerDamage(calc.atk,calc.def,{ ...move,hitCount:1 },field);
     const range = x => x.damages[0]+'–'+x.damages.at(-1)+' HP';
-    return {base,move,result,calc,movePower,orderRanges:'분산 '+range(split)+' / 집중 '+range(result), branchNote:'기술 설정에서 이 대상 적중 횟수 선택'};
+    if (!result.typeImmune && !result.immunityNotes?.length && split && range(split) !== range(result)) return {base,move,result,calc,movePower,orderRanges:'분산 '+range(split)+' / 집중 '+range(result), branchNote:'기술 설정에서 이 대상 적중 횟수 선택'};
   }
   const orderSensitive = (!move.manualBp && ['userMovesFirstDouble','userMovesSecondDouble'].includes(move.variableBpKind))
     || AbilityById[result.koContext?.atkAbility]?.bpBoosts?.some(rule => rule.movesSecond);
@@ -55,16 +55,21 @@ function powerUiResultNote(note) {
   const text = String(note).trim();
   if (/^현재 HP \d+ 기준$/.test(text) || text === '타격별 피해·열매 소비 반영') return '';
   if (text === '이후 회복 없음' || text === '고정 대미지' || text === '효과 없음') return '';
+  if (/ [+-]?\d+(?:–\d+)? HP$| 제거$/.test(text)) return text;
   if (!text.includes('자속')) {
     const namedEffect = powerUiNamedEffects()
       .find(name => text === name || [':', '×', ' '].some(separator => text.startsWith(name+separator)));
     if (namedEffect) return namedEffect;
   }
-  if (text.startsWith('이번 턴 마지막으로 받은 HP 피해량')) return '마지막 피격량 필요';
-  if (text.startsWith('받은 공격의 물리·특수 분류')) return '피격 분류 필요';
+  if (text.startsWith('이번 턴 마지막으로 받은 HP 피해량')) return '피격량 입력';
+  if (text.startsWith('받은 공격의 물리·특수 분류')) return '피격 분류 선택';
   if (text.startsWith('던질 수 있는 도구를 선택')) return '내던지기 도구 필요';
   if (text.startsWith('비축 횟수를 1~3회')) return '비축 1–3회 필요';
   return text
+    .replace('상대가 선제 공격기를 준비 중인 조건 필요', '상대 선제 공격 필요')
+    .replace('상대가 공격을 준비 중인 조건 필요', '상대 공격 필요')
+    .replace('다른 보유 기술을 모두 사용한 조건 필요', '다른 기술 사용 필요')
+    .replace('열매를 먹은 조건 필요', '열매 섭취 필요')
     .replace(/^.+? 타입: (.+ 무효)$/, '$1')
     .replace(/^(.+?): .+ 무효$/, '$1 무효')
     .replace(': 첫 공격 차단', ' 차단')
@@ -89,21 +94,33 @@ function powerUiResultNote(note) {
 
 function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(slot,calc)) {
   const {base,move,result,ko,issue,movePower,orderRanges} = calculated;
+  const manualPower = calc.atk.moveBpOverrides?.[slot] != null;
+  const manualType = !!calc.atk.moveTypeOverrides?.[slot];
   let powerMarkup = base && base.cat !== 'Status' && typeof movePower.eff === 'number' ? `<div class="move-power"><span class="move-power-label">결정력</span><strong class="move-power-value">${movePower.eff.toLocaleString('ko-KR')}</strong></div>` : '';
   let powerText = '';
   if (base && base.cat !== 'Status') {
     const listedPower = movePowerLabel(base);
-    const power = isFixedPowerMove(base) ? listedPower : result?.bp || listedPower;
+    const power = manualPower ? calc.atk.moveBpOverrides[slot] : isFixedPowerMove(base) ? listedPower : result?.bp || listedPower;
     powerText = typeof power === 'number' || power === '80/160' ? '위력 ' + power : power;
+    if (manualPower) powerText += ' (수동)';
   }
-  const pickerContent = `<span class="move-name picker-label">${powerUiEscape(base ? mvName(base) : '기술 선택')}</span>${base ? `<span class="move-meta">${powerUiType(result?.moveType || move?.type || base.type)}<span>${powerUiCategoryNames[result?.category || base.cat]}</span><span>${powerUiEscape(powerText)}</span></span>` : ''}`;
+  const pickerContent = `<span class="move-name picker-label">${powerUiEscape(base ? mvName(base) : '기술 선택')}</span>${base ? `<span class="move-meta">${powerUiType(result?.moveType || move?.type || base.type)}${manualType ? '<span>(수동)</span>' : ''}<span>${powerUiCategoryNames[result?.category || base.cat]}</span><span>${powerUiEscape(powerText)}</span></span>` : ''}`;
 
-  let damage = issue ? '<span class="empty-damage">' + powerUiEscape(powerUiResultNote(issue)) + '</span>' : '';
+  let damage = '';
   let koText = [ko?.label,ko?.turns].filter(Boolean).join(' ');
   let guaranteed = '';
   const notes = new Set(), details = new Set();
   const add = text => { if (text) notes.add(text); };
-  if (result) {
+  if (issue) {
+    const hint = powerUiResultNote(issue);
+    if (hint === '피격량 입력' || hint === '피격 분류 선택') koText = hint;
+    else { koText = '실패'; add(hint); }
+    powerMarkup = '';
+  }
+  if (ko?.label === '실패') {
+    add(powerUiResultNote(ko.sub));
+    powerMarkup = '';
+  } else if (result) {
     const min = Math.min(...result.damages), max = Math.max(...result.damages);
     const range = (min === max ? min : min+'–'+max) + ' HP';
     const blocked = max > 0 && result.immunityNotes?.length && calculateDamage(calc.atk, calc.def, move, {
@@ -112,20 +129,27 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
     const immune = result.typeImmune || blocked || ko?.label === '무효';
     if (immune) {
       damage = '<strong class="damage-text">0 HP</strong>';
-      let cause = result.typeImmune ? '타입 무효' : (result.immunityNotes || []).map(powerUiResultNote).filter(Boolean).join(' · ') || ko?.sub || '무효';
-      if (!cause.includes('무효')) cause += '로 무효';
-      if (ko?.label === '무효') koText = cause;
-      else add(cause);
+      for (const reason of result.immunityNotes || []) {
+        if (reason.includes('무효') && !reason.includes(' 타입:')) add(reason.split(':')[0]);
+      }
       if (max > 0) details.add('차단 전 피해 ' + range);
       if (powerMarkup) details.add('결정력 ' + movePower.eff.toLocaleString('ko-KR'));
       powerMarkup = '';
     } else {
-      const basis = ko?.firstUseSurvival ? '생존 효과 적용 전' : result.immunityNotes?.length ? '차단 전 피해' : '';
-      const percent = result.minPct === result.maxPct ? result.minPct.toFixed(1) : result.minPct.toFixed(1)+'–'+result.maxPct.toFixed(1);
-      damage = (basis ? '<small class="damage-basis">'+basis+'</small>' : '') + (orderRanges
+      const adjusted = ko?.firstHitRange;
+      const [low,high] = adjusted || [min,max];
+      const hpRange = low === high ? low + ' HP' : low + '–' + high + ' HP';
+      const minPct = adjusted ? low / result.defHP * 100 : result.minPct;
+      const maxPct = adjusted ? high / result.defHP * 100 : result.maxPct;
+      const percent = minPct === maxPct ? minPct.toFixed(1) : minPct.toFixed(1)+'–'+maxPct.toFixed(1);
+      if (adjusted) details.add((ko.firstUseSurvival ? '생존 효과 적용 전 ' : '차단 전 피해 ') + range);
+      damage = orderRanges
         ? '<span class="damage-raw damage-branches">'+powerUiEscape(orderRanges)+'</span>'
-        : `<div class="damage-text"><span class="damage-amount">${percent}<small>%</small></span><span class="damage-raw">${range}</span></div><div class="ui-meter damage-bar" aria-hidden="true"><span class="ui-meter-fill range" data-damage-width="${Math.min(100,result.maxPct)}"></span><span class="ui-meter-fill" data-damage-width="${Math.min(100,result.minPct)}"></span></div>`);
-      for (const note of result.immunityNotes || []) add(note.replace(': 첫 공격 차단',' · 첫 타 차단'));
+        : !high ? '<strong class="damage-text">0 HP</strong>'
+        : `<div class="damage-text"><span class="damage-amount">${percent}<small>%</small></span><span class="damage-raw">${hpRange}</span></div><div class="ui-meter damage-bar" aria-hidden="true"><span class="ui-meter-fill range" data-damage-width="${Math.min(100,maxPct)}"></span><span class="ui-meter-fill" data-damage-width="${Math.min(100,minPct)}"></span></div>`;
+      if (adjusted) for (const reason of result.immunityNotes || []) {
+        if (reason.includes('첫 공격 차단')) add(reason.split(':')[0]);
+      }
       add(ko?.firstUseSurvival);
       if (!(orderRanges && move.id === 'dragondarts') && result.hitCounts?.some(count=>count>1)) {
         const lo=Math.min(...result.hitCounts), hi=Math.max(...result.hitCounts);
@@ -147,18 +171,18 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
       else if (powerUiResultNote(mod)) details.add(mod);
     }
     if (!immune && state.atk.moveCriticalOverrides[slot] && !result.mods?.some(mod=>mod.includes('급소'))) add('급소');
-    if (state.atk.moveBpOverrides?.[slot] != null || state.atk.moveTypeOverrides?.[slot]) add('수동 설정');
+    if (ko?.switchAlternative) details.add(ko.switchAlternative);
     for (const note of (ko?.sub || '').split(' · ')) {
       if (/^\d+타 이내 확정$/.test(note)) guaranteed = note.replace(' 이내 확정',' 확정');
       else if (note === '현재 필드 유지 기준') details.add(note);
-      else if (note && !(immune && koText.includes(note))) add(powerUiResultNote(note));
+      else if (note) add(powerUiResultNote(note));
     }
   }
   const koDetails = [
     ko?.pct && '<span class="ko-probability">'+powerUiEscape(ko.pct)+'</span>',
     guaranteed && '<span class="ko-guaranteed">'+powerUiEscape(guaranteed)+'</span>',
   ].filter(Boolean).join(' · ');
-  const koMarkup = ko ? '<strong>'+powerUiEscape(koText)+'</strong>'
+  const koMarkup = koText ? '<strong>'+powerUiEscape(koText)+'</strong>'
     + (koDetails ? '<small class="ko-details">'+koDetails+'</small>' : '') : '';
   return {
     powerMarkup, pickerContent, damage, koMarkup,
