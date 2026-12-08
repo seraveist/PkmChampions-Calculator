@@ -380,6 +380,16 @@ async function main() {
       await captureScreenshot(client,'party-remodel-'+width);
       const layout=await client.evaluate("({width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,body:document.getElementById('partyPresetBody').scrollWidth-document.getElementById('partyPresetBody').clientWidth,outerScroll:document.getElementById('partyPresetModal').scrollHeight-document.getElementById('partyPresetModal').clientHeight})");
       check(layout.overflow<=1 && layout.body<=1 && layout.outerScroll<=1,'party editor fits '+width+'px',JSON.stringify(layout));report.push(layout);
+      const detailBeforePicker = await client.evaluate(`(() => {
+        const row = document.querySelector('.party-preset-slot.filled .party-preset-slot-head');
+        const toggle = row.querySelector('[data-party-slot-toggle]');
+        const sprite = row.querySelector('.pokemon-sprite-slot');
+        const picker = row.querySelector('[data-preset-field=pokemon]');
+        return toggle.getBoundingClientRect().right <= sprite.getBoundingClientRect().left &&
+          sprite.getBoundingClientRect().right <= picker.getBoundingClientRect().left &&
+          !!toggle.querySelector('svg:not(.ui-chevron)') && !!picker.querySelector('.ui-chevron');
+      })()`);
+      check(detailBeforePicker,'member details have a distinct icon before the sprite at '+width+'px');
       await client.evaluate("document.querySelector('[data-preset-field=pokemon]').click()");
       check(await client.evaluate("document.querySelector('dialog.picker-dialog[data-kind=pokemon][open]') && document.querySelector('.pokemon-option .picker-pokemon-types')"),'party Pokemon picker shares stat/type columns at '+width+'px');
       await captureScreenshot(client,'party-remodel-picker-'+width);

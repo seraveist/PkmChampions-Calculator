@@ -28,13 +28,14 @@ function renderPartyPresetSlot(member,partyIndex,slotIndex,clearedSlot) {
   const total=STATS.reduce((sum,stat)=>sum+(member.evs?.[stat] || 0),0);
   const attrs=`data-party-index="${partyIndex}" data-slot-index="${slotIndex}"`;
   const detailId=`party-${partyIndex}-slot-${slotIndex}`;
+  const detailAction = collapsed ? '상세 펼치기' : '상세 접기';
   const side=p && {...makeSideState(member.pokemon),evs:member.evs,nature:member.nature};
   return `<section class="party-preset-slot ui-surface${p ? ' filled' : ''}${collapsed ? ' collapsed' : ''}" ${attrs}>
     <div class="party-preset-slot-head">
-      <span class="party-preset-slot-label">${slotIndex+1}</span>${p ? pokemonSpriteSlot(p) : ''}
+      <span class="party-preset-slot-label">${slotIndex+1}</span>
+      ${p ? `<button type="button" class="ui-button icon-button party-preset-slot-toggle" ${attrs} data-party-slot-toggle aria-label="${escapeHTML(pkName(p))} ${detailAction}" title="${detailAction}" aria-expanded="${!collapsed}" aria-controls="${detailId}">${RotomUI.icon('details')}</button>${pokemonSpriteSlot(p)}` : ''}
       ${partyPresetComboboxHtml({partyIndex,slotIndex,type:'pokemon',value:member.pokemon,label:partyPresetCurrentLabel('pokemon',member)})}
       ${p ? `<button type="button" class="ui-button icon-button party-preset-clear" ${attrs} aria-label="포켓몬 ${slotIndex+1} 비우기">${RotomUI.icon('close')}</button>` : ''}
-      ${p ? `<button type="button" class="ui-button icon-button party-preset-slot-toggle" ${attrs} data-party-slot-toggle aria-label="포켓몬 ${slotIndex+1} 설정" aria-expanded="${!collapsed}" aria-controls="${detailId}">${RotomUI.icon('chevron')}</button>` : ''}
     </div>
     ${!p && clearedSlot?.partyIndex === partyIndex && clearedSlot.slotIndex === slotIndex ? '<button type="button" class="ui-label-action" data-undo-cleared-slot>비우기 되돌리기</button>' : ''}
     ${p ? `<div class="party-preset-detail" id="${detailId}" ${collapsed ? 'hidden' : ''}>

@@ -41,13 +41,14 @@
 .party-preset-empty-list { display:grid;gap:6px; }
 .party-preset-empty-list .party-preset-party.collapsed { border-color:transparent; }
 .party-preset-empty-list .party-preset-party-head { padding-block:4px; }
-.party-preset-slot-head { display:grid;grid-template-columns:18px 40px minmax(0,1fr) 32px 32px;align-items:center;gap:4px;padding:8px; }
+.party-preset-slot-head { display:grid;grid-template-columns:18px 36px 40px minmax(0,1fr) 36px;align-items:center;gap:4px;padding:8px; }
 .party-preset-slot-label { font-size:var(--text-label);text-align:center;color:var(--muted); }
 .party-preset-slot-head>.pokemon-sprite-slot { width:40px;height:40px; }
 .party-preset-slot-head .party-preset-input { width:100%;padding:6px;font-size:16px;font-weight:750; }
 .party-preset-slot-head .picker-label { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .party-preset-slot-head .icon-button { --button-height:36px;--ui-icon-size:18px; }
-.party-preset-slot-toggle[aria-expanded="true"]>.ui-chevron,[data-party-toggle][aria-expanded="true"]>.ui-chevron { transform:rotate(180deg); }
+.party-preset-slot-toggle[aria-expanded="true"] { --button-bg:var(--input);--button-color:var(--color-side-defense-strong); }
+[data-party-toggle][aria-expanded="true"]>.ui-chevron { transform:rotate(180deg); }
 .party-preset-detail { border-top:1px solid var(--line);padding:10px 12px 12px; }
 .party-preset-detail>.section-heading { display:flex;justify-content:flex-start;gap:5px;margin-bottom:8px; }
 .party-preset-detail .budget { margin-left:auto; }
@@ -94,7 +95,7 @@ body.party-preset-open { overflow:hidden; }
   .party-preset-party-head { padding:8px; }
   .party-preset-slot-grid { padding:8px;gap:6px; }
   .party-preset-party-action { padding-inline:8px;font-size:var(--text-meta); }
-  .party-preset-slot-head { grid-template-columns:14px 30px minmax(0,1fr) 28px 28px;padding:6px;gap:2px; }
+  .party-preset-slot-head { grid-template-columns:14px 28px 30px minmax(0,1fr) 28px;padding:6px;gap:2px; }
   .party-preset-slot-head>.pokemon-sprite-slot { width:30px;height:30px; }
   .party-preset-slot-head .icon-button { min-width:28px; }
   .party-preset-slot-head .party-preset-input { font-size:15px;padding-inline:3px; }
