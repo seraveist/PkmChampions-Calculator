@@ -19,7 +19,7 @@ function renderFineTuneHp() {
   if (!hasPokemon) { renderTrustedHTML(container,''); return; }
   const plan = ftBuildHpTargets(my);
   const list = targets => '<div class="ft-breakpoint-list">' + targets.map(target => ftHpTargetHtml(target)).join('') + '</div>';
-  const current = entries => entries.length ? '<div class="ft-hp-current"><span class="ui-state ui-state--positive">현재 충족</span><span>' + escapeHTML(ftFormatBreakpointDescriptions(entries)) + '</span></div>' : '';
+  const current = entries => entries.length ? '<div class="ft-hp-current"><span class="ui-state ui-state--positive">현재 충족</span><span>' + escapeHTML(ftFormatBreakpointDescriptions(entries,plan.currentHp)) + '</span></div>' : '';
   const disclosure = (label,content,kind) => '<details class="ft-hp-disclosure" data-ft-hp-section="' + kind + '"><summary class="ui-disclosure">' + label + RotomUI.icon('chevron') + '</summary>' + content + '</details>';
   renderTrustedHTML(container,'<div class="section-heading"><span class="muted">현재 HP</span><strong>' + plan.currentHp + '</strong></div>' + current(plan.current) +
     (plan.investment.length ? '<section class="ft-hp-investment" data-ft-hp-section="investment"><div class="section-heading"><h3>추가 투자</h3></div>' + list(plan.investment) + '</section>' : '') +

@@ -394,7 +394,7 @@ function renderMoveDetail(m) {
   const users = (PokemonByMove[m.id] || []).slice().sort((a,b) => (a.koName||a.name).localeCompare(b.koName||b.name, 'ko'));
   const userList = users.length > 0
     ? `<div class="dex-link-list">${users.map(p => uiButton(escapeHTML(pkName(p)), { class: 'ui-label-action dex-link', 'data-dex-link': 'pokemon', 'data-id': p.id })).join('')}</div>`
-    : dexEmptyText(m.id === 'struggle' ? '학습 기술이 아닙니다. 사용할 수 있는 기술이 없을 때 사용하는 공통 기술입니다.' : '참고 기술 · 현재 수록 포켓몬 중 학습 대상 없음');
+    : m.id === 'struggle' ? dexEmptyText('사용 가능한 기술이 없을 때 사용') : '';
 
   const body = `
     <div class="ui-frame dex-modal-section">
@@ -410,11 +410,11 @@ function renderMoveDetail(m) {
       <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? '—'}</b></div>
       ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ''}
     </div>
-    ${m.referenceTag && users.length ? `<div class="ui-frame dex-modal-section dex-reference-note">다른 작품의 참고 기술</div>` : ''}
+    ${m.referenceTag && m.id !== 'struggle' ? `<div class="ui-frame dex-modal-section dex-reference-note">다른 작품의 참고 기술</div>` : ''}
     ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ''}
     ${(m.desc || m.descLong) && descriptionBlock ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descriptionBlock}</div>` : ''}
     <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">수록 포켓몬 중 학습 대상 (${users.length})</div>
+      <div class="dex-modal-section-title">학습 포켓몬 (${users.length})</div>
       ${userList}
     </div>
   `;
@@ -433,7 +433,7 @@ function renderAbilityDetail(a) {
   const owners = (PokemonByAbility[a.id] || []).slice().sort((x,y) => (x.koName||x.name).localeCompare(y.koName||y.name, 'ko'));
   const ownerList = owners.length > 0
     ? `<div class="dex-link-list">${owners.map(p => uiButton(escapeHTML(pkName(p)), { class: 'ui-label-action dex-link', 'data-dex-link': 'pokemon', 'data-id': p.id })).join('')}</div>`
-    : dexEmptyText('참고 특성 · 현재 수록 포켓몬 중 보유 대상 없음');
+    : '';
 
   const stage = abilityStatStageText(a);
   const descBlock = dexDescriptionBlock(a.desc, a.descLong, a.descSource) + (stage ? '<p class="dex-detail-note">' + stage + '</p>' : '');
@@ -441,7 +441,7 @@ function renderAbilityDetail(a) {
   const body = `
     <div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descBlock}</div>
     <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">보유 포켓몬 (${owners.length})</div>
+      <div class="dex-modal-section-title">${!owners.length ? '참고 특성 · ' : ''}보유 포켓몬 (${owners.length})</div>
       ${ownerList}
     </div>
   `;

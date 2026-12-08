@@ -47,11 +47,26 @@ function repeatDamageKo(a, d, move, field, result) {
   const switchItem = ['redcard','ejectbutton'].includes(result.koContext?.defItem) ? result.koContext.defItem : '';
   const switchOnHit = !a.preventSwitch && (pivot || switchItem);
   const issue = repeatCondition(move,a);
-  let firstUseSurvival = '';
-  const labelled = (label, turns = '', sub = '', metric = {}) =>
-    withKoMetric({ label, turns, sub, pct: '', cls: 'no', firstUseSurvival }, metric);
+  let firstUseSurvival = '', firstHitRange = null, switchAlternative = '';
+  const effects = new Map();
+  const recordEffect = (source, amount, causedKo) => {
+    if (amount < 0 && !causedKo && !['조이기','소금절이'].includes(source)) return;
+    const previous = effects.get(source);
+    if (!previous) effects.set(source,[amount,amount]);
+    else if (amount < previous[0]) previous[0] = amount;
+    else if (amount > previous[1]) previous[1] = amount;
+  };
+  const labelled = (label, turns = '', sub = '', metric = {}) => {
+    const notes = [];
+    for (const [source, [min,max]] of effects) {
+      const low = Math.min(Math.abs(min),Math.abs(max)), high = Math.max(Math.abs(min),Math.abs(max));
+      notes.push(source + ' ' + (min > 0 ? '+' : '') + (low === high ? low : low+'–'+high) + ' HP');
+    }
+    if (sub) notes.push(sub);
+    return withKoMetric({ label, turns, sub:notes.join(' · '), pct:'', cls:'no', firstUseSurvival, firstHitRange, switchAlternative }, metric);
+  };
   if (damp) return labelled('무효','','습기',{impossible:true});
-  if (issue) return labelled('조건 확인','',issue);
+  if (issue) return labelled('실패','',issue);
   // Determine immunity under battle rules. Display badges are translated output.
   const firstHit = calculateDamage(a,d,move,{...field, damagePurpose:'observed', resolveHitState:true, singleHitCalculation:true});
   const immune = firstHit?.effectiveness === 0;
@@ -79,7 +94,8 @@ function repeatDamageKo(a, d, move, field, result) {
   const charge = move.flags?.charge && !(move.id === 'electroshot' && ['Rain','Heavy Rain'].includes(field.weather))
     && !(['solarbeam','solarblade'].includes(move.id) && ['Sun','Harsh Sunshine'].includes(field.weather));
   const impactTurn = n => delayed ? n * 3 : charge ? n * 2 - (a.item === 'powerherb' ? 1 : 0) : move.flags?.recharge ? n * 2 - 1 : n;
-  let work = 0, residualKo = false, exitChance = 0;
+  let earliestIdleKo = Infinity;
+  let work = 0, exitChance = 0, switchedOnHit = false;
   for (let turn = 1; turn <= 10 && active.length; turn++) {
     const next = new Map();
     for (let state of active) {
@@ -87,7 +103,8 @@ function repeatDamageKo(a, d, move, field, result) {
       let exited = false;
       for (let idle = 0; idle < wait; idle++) {
         const before = state;
-        state = { ...state, a:finishDamageTurn(state.a,state.d,state.field), d:finishDamageTurn(state.d,state.a,state.field) };
+        state = { ...state, a:finishDamageTurn(state.a,state.d,state.field), d:finishDamageTurn(state.d,state.a,state.field,recordEffect) };
+        if (!battleHp(state.d)) earliestIdleKo = Math.min(earliestIdleKo, impactTurn(turn)-wait+idle+1);
         if (!battleHp(state.a) || !battleHp(state.d)) break;
         exited = crossesHalf(defExit,before.d,state.d) || crossesHalf(atkExit,before.a,state.a);
         if (exited) break;
@@ -99,14 +116,18 @@ function repeatDamageKo(a, d, move, field, result) {
       const cachePrefix = JSON.stringify([hitStateKey(state.a), hitStateKey(state.d), order]);
       const resolve = (atk,def,m,f) => {
         if (!hitCache.has(cachePrefix)) {
-          const hits = actualHitOutcomes(atk,def,m,f);
+          const hits = actualHitOutcomes(atk,def,m,f,recordEffect);
           hitCache.set(cachePrefix,hits);
           if (turn === 1) {
             const triggered = hits.filter(hit => hit.survivalSource);
+            if (triggered.length || (!def.disguiseBroken && hits.some(hit => hit.broken))) {
+              const amounts = hits.map(hit => hit.damage);
+              firstHitRange = [Math.min(...amounts), Math.max(...amounts)];
+            }
             if (triggered.length) {
               const source = triggered[0].survivalSource;
               const name = (ItemById[source] || AbilityById[source]).koName;
-              const outcome = hits.every(hit => hit.survivalSource && hit.hp === 1) ? (source === 'sturdy' ? '으로' : '로') + ' 1 HP 생존'
+              const outcome = hits.every(hit => hit.survivalSource && hit.hp === 1) ? ' 1 HP'
                 : triggered.length === hits.length ? ' 발동' : ' 발동 가능';
               firstUseSurvival = name + outcome;
             }
@@ -118,14 +139,20 @@ function repeatDamageKo(a, d, move, field, result) {
         const chance = state.chance * path.chance;
         if (battleHp(path.d) <= 0) { total += chance; doubleFaint ||= battleHp(path.a) <= 0; continue; }
         if (battleHp(path.a) <= 0 || (switchOnHit && path.landed && (pivot || path.d.item === switchItem))) {
-          ended += chance; endReason = battleHp(path.a) <= 0 ? (stop || '공격자 기절') : '교체 가능 여부에 따라 대면 종료'; continue;
+          ended += chance;
+          if (battleHp(path.a) <= 0) endReason = stop || '공격자 기절';
+          else {
+            switchedOnHit = true; exitChance += chance;
+            if (!pivot) exitNames.add(ItemById[switchItem].koName);
+          }
+          continue;
         }
         if (exitsAtHalf(defExit,path.exitThresholdCrossed,path.d) || crossesHalf(atkExit,state.a,path.a)) {
           ended += chance; exitChance += chance; continue;
         }
-        const defender = finishDamageTurn(path.d,path.a,path.field);
+        const defender = finishDamageTurn(path.d,path.a,path.field,recordEffect);
         const attacker = finishDamageTurn(path.a,path.d,path.field);
-        if (battleHp(defender) <= 0) { total += chance; residualKo = true; continue; }
+        if (battleHp(defender) <= 0) { total += chance; continue; }
         if (battleHp(attacker) <= 0) { ended += chance; endReason = '공격자 기절'; continue; }
         if (crossesHalf(defExit,path.d,defender) || crossesHalf(atkExit,path.a,attacker)) {
           ended += chance; exitChance += chance; continue;
@@ -153,25 +180,24 @@ function repeatDamageKo(a, d, move, field, result) {
   }
   const metric = { possibleTurn, guaranteedTurn, oneMoveKoChance:cumulative[0] || 0, cumulative, impossible:!active.length && !possibleTurn };
   const notes = [];
-  if (move.bindsTarget && !immune && result.koContext?.defAbility !== 'magicguard')
-    notes.push('조이기 턴 종료 피해 포함');
   if (exitChance > 0) {
-    notes.push([...exitNames].join('·')+'로 교체');
-    const withoutReserve = repeatDamageKo(atkExit ? {...a,noReserve:true} : a,
+    notes.push(...exitNames);
+    const withoutReserve = repeatDamageKo({...a, noReserve:a.noReserve || !!atkExit, preventSwitch:a.preventSwitch || switchedOnHit},
       defExit ? {...d,noReserve:true} : d,move,field,result);
     const { possibleTurn: earliest, guaranteedTurn: latest } = withoutReserve.metric;
     const alternative = latest && latest !== earliest ? latest+'타 이내 확정'
       : [withoutReserve.label,withoutReserve.turns,withoutReserve.pct].filter(Boolean).join(' ');
-    notes.push('교체할 포켓몬이 없으면 '+alternative);
+    if (possibleTurn && !exitNames.size) notes.push('교체 가능');
+    switchAlternative = '교체 불가 시 '+alternative;
   }
   if (endReason) notes.push(endReason);
-  if (residualKo) notes.push('턴 종료 피해로 KO되는 경로 포함');
-  if (doubleFaint) notes.push('동시 기절 경로 포함');
+  if (doubleFaint) notes.push('동시 기절 가능');
   if (move.ohko) notes.push('명중 시');
-  if (possibleTurn && impactTurn(possibleTurn) !== possibleTurn) notes.push('첫 KO 가능 시점 '+impactTurn(possibleTurn)+'턴째');
+  const earliestKo = possibleTurn && Math.min(earliestIdleKo, impactTurn(possibleTurn));
+  if (earliestKo && earliestKo !== possibleTurn) notes.push('최초 KO '+earliestKo+'턴째');
   if (field.weather !== 'none' || field.terrain !== 'none') notes.push('현재 필드 유지 기준');
   if (a.hangry || a.ability === 'hungerswitch') notes.push('턴 종료 폼 변화');
-  if (!possibleTurn && !active.length && exitChance > 0 && exitChance === ended) return labelled('교체로 대면 종료','',notes.join(' · '),metric);
+  if (!possibleTurn && !active.length && exitChance > 0 && exitChance === ended) return labelled('교체','',notes.join(' · '),metric);
   if (!possibleTurn) return labelled(ended && !active.length ? '연속 KO 불가' : '10타 초과','',notes.join(' · '),metric);
   const certain = possibleTurn === guaranteedTurn;
   if (!certain && guaranteedTurn) notes.push(guaranteedTurn + '타 이내 확정');

@@ -1,7 +1,7 @@
 import { renderToolStatMagicCell, renderToolStatNatureMark, toolStatApplyPointValue } from './01-20-html-structure.js';
 import { compareKoreanNames, AbilityById, ItemById, NATURE_BY_ID, POKEMON, PokemonById, STATS, TYPE_KO, abName, battleAbilityContext, calcStats, effectiveBattleItem, effectiveTypes, escapeHTML, isGrounded, itName, pkName, renderTrustedHTML, typeEff } from './01-core.js';
 import { updateEntryFieldSource } from './03-40-calc-entry-effects.js';
-import { effectiveSpeed, fractionValue } from './02-engine.js';
+import { berryRecoveryAmount, effectiveSpeed, fractionValue } from './02-engine.js';
 import { applyPokemonFormToSideState, calcFormOptionDataForPokemon, calcNatureLabel, calcPokemonFormLabel, cloneCalcValue, defaultPokemonItemId, deriveHpFlags, makeFieldState, makeSideState } from './03-10-calc-state.js';
 import { uiWirePickerDialog } from './03-19-picker-dialog.js';
 import { calcAbilityOptionDataForPokemon, calcItemOptionData, calcNatureOptionData } from './03-20-calc-combobox.js';
@@ -331,12 +331,12 @@ function ftHpBreakpointRules(side) {
   if (itemId === 'lifeorb' && !guard) add('lifeorb', 10, 9, '생명의구슬 반동', 'damage');
   if (item.residualRecovery?.kind === 'endTurn') {
     const denom = Math.round(1 / fractionValue(item.residualRecovery.fraction, 1 / 16));
-    add(itemId, denom, 0, `${itName(item)} 회복`, 'heal');
+    add(itemId, denom, 0, itName(item), 'heal');
   }
   if (item.hpRecovery) {
     const fraction = fractionValue(item.hpRecovery.fraction, 0);
     rules.push({ id: itemId, rule: fraction ? `${Math.round(1 / fraction)}n` : '2n',
-      desc: `${itName(item)} 발동·회복`, kind: 'berry', recovery: item.hpRecovery,
+      desc: itName(item), kind: 'berry', recovery: { ...item.hpRecovery, multiplier: AbilityById[ability]?.resistBerryMod === 'x0_25' ? 2 : 1 },
       predicate: hp => hp % (fraction ? Math.round(1 / fraction) : 2) === 0, relevant: true });
   }
   const rockEff = typeEff('Rock', effectiveTypes(side));
@@ -468,8 +468,12 @@ function ftHpRulePriority(rule) {
   return /^(sr|spikes)-/.test(rule.id) ? 1 : 0;
 }
 
-function ftFormatBreakpointDescriptions(entries) {
-  const labels = [...new Set(entries.filter(info => !info.rule.id.startsWith('spikes-')).map(info => info.rule.desc))];
+function ftFormatBreakpointDescriptions(entries, hp) {
+  const labels = [...new Set(entries.filter(info => !info.rule.id.startsWith('spikes-')).map(({rule}) => {
+    if (rule.kind === 'berry') return rule.desc + ' +' + berryRecoveryAmount(hp,rule.recovery) + ' HP';
+    if (rule.kind === 'heal') return rule.desc + ' +' + Math.max(1, Math.floor(hp * rule.fraction)) + ' HP';
+    return rule.desc;
+  }))];
   const layers = entries.filter(info => info.rule.id.startsWith('spikes-')).map(info => info.rule.id.split('-')[1]).sort();
   if (layers.length) labels.push('압정 ' + layers.join('·') + '중');
   return labels.join(' · ');

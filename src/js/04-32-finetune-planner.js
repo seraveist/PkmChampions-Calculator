@@ -55,7 +55,7 @@ function ftHpTargetHtml(target) {
     ? '<span class="ui-state ui-state--warning">' + target.shortfall + 'pt 부족</span>'
     : '<button type="button" class="ui-label-action ui-action--apply" data-ft-target="hp" data-ft-point="' + target.ev + '" aria-label="HP ' + target.hp + ', 노력치 ' + target.ev + ' 적용">적용</button>';
   return '<div class="ui-frame ft-hp-target" data-ft-target-hp="' + target.hp + '"><div class="ft-hp-target-head"><div class="ft-hp-target-values"><span class="ft-hp-target-hp">HP <strong>' + target.hp + '</strong></span><span>H<strong>' + target.ev + ' (' + delta + ')</strong></span></div>' + action + '</div>' +
-    '<div class="ft-breakpoint-description">' + escapeHTML(ftFormatBreakpointDescriptions(target.entries)) + '</div><details class="ft-hp-formulas"><summary class="ui-disclosure">계산식 ' + RotomUI.icon('chevron') + '</summary>' + escapeHTML(ftUniqueJoin(target.entries.map(info => info.rule.rule))) + '</details></div>';
+    '<div class="ft-breakpoint-description">' + escapeHTML(ftFormatBreakpointDescriptions(target.entries,target.hp)) + '</div><details class="ft-hp-formulas"><summary class="ui-disclosure">계산식 ' + RotomUI.icon('chevron') + '</summary>' + escapeHTML(ftUniqueJoin(target.entries.map(info => info.rule.rule))) + '</details></div>';
 }
 
 function ftSpeedTargetHtml(side, row) {

@@ -1,5 +1,5 @@
 import { TYPE_KO, AbilityById, ItemById, PokemonById, abName, battleAbilityContext, calcMaxHp, effectiveBattleItem, effectiveWeather, effectiveTypes, proteanCanActivate, isGrounded, itName, mvName, } from './01-core.js';
-import { abilityMoveTypeChange, calculateDamage, damageBlockApplies, breaksDamageScreens, fractionValue, isPoisonStatus, koRecoveryOptions, koRollWeights, makePowerAttackModel, recoverFlungBerry, recoverPowerHit } from './02-engine.js';
+import { berryRecoveryAmount, abilityMoveTypeChange, calculateDamage, damageBlockApplies, breaksDamageScreens, fractionValue, isPoisonStatus, koRecoveryOptions, koRollWeights, makePowerAttackModel, recoverFlungBerry, recoverPowerHit } from './02-engine.js';
 
 import { sourceMoveFailure, withBattleHp, battleHp, activateTerrainSeed, rememberBerry, prepareDamageSide, berryCures, updateHeldBerry, eligibleContact, applyCertainStatus, transferHitItem } from './02-damage-events.js';
 import { recordHitEvent, applyHitRank, suppressedSecondary, targetSecondaryAllowed, applyTargetDrop, restoreWhiteHerb, applyGuaranteedTargetDrops } from './02-rank-events.js';
@@ -21,7 +21,7 @@ function battleAbilityForStatus(a, d, move) {
   return { atkAbility: atkAb, defAbility: defAb, moveType: change?.type || moveType };
 }
 
-function actualHitOutcomes(a, d, move, field) {
+function actualHitOutcomes(a, d, move, field, onEffect) {
   if (!move || move.cat === 'Status') return [{ ...battleAbilityForStatus(a, d, move), hp: battleHp(d), broken: !!d.disguiseBroken, item: d.item, chance: 1, damage: 0, lastDamage: 0, hits: 0, category: '' }];
   const hitField = { ...field, damagePurpose: 'observed', resolveHitState: true, singleHitCalculation: true, powerHitIndex: 0 };
   const first = calculateDamage(a, d, move, hitField);
@@ -86,6 +86,13 @@ function actualHitOutcomes(a, d, move, field) {
           const berserk = first.koContext.defAbility === 'berserk' && !suppressedSecondary(move,{atkAbility:first.koContext.atkAbility})
             && before.hp > 0 && before.hp <= model.maxHp/2 && before.hp + current.damage + damage > model.maxHp/2;
           const recovered = recoverPowerHit(before.hp, model.maxHp, before.used || removed, recovery, damage);
+          if (onEffect) {
+            if (recovered.recoveryMask & 1) onEffect(itName(ItemById[hit.koContext.defItem]), berryRecoveryAmount(model.maxHp, recovery.hpRecovery));
+            if ((before.recoveryMask | recovered.recoveryMask) & 2) onEffect('볼주머니', Math.floor(model.maxHp/3));
+            if (before.recoveryMask & 8) onEffect('던진 ' + itName(model.flungItem), berryRecoveryAmount(model.maxHp, {
+              ...model.flungItem.hpRecovery, multiplier: AbilityById[model.defAbility]?.resistBerryMod === 'x0_25' ? 2 : 1,
+            }));
+          }
           add({ contactLoss, exitThresholdCrossed, berserk, focusSashActivated, survivalSource, hp: Math.max(0, recovered.hp), broken: current.broken || !!blocked, used: recovered.used, damage: current.damage + damage,
             lastDamage: damage, chance: probability * (band ? .9 : 1), hits: current.hits + (blocked || damage > 0 ? 1 : 0) });
         }
@@ -285,7 +292,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
   });
 }
 
-function finishDamageTurn(side, opposingSide, field) {
+function finishDamageTurn(side, opposingSide, field, onEffect) {
   if (battleHp(side) <= 0) return side;
   side = { ...side, ranks: { ...side.ranks }, wasHit:false, receivedDamage:null, flinched:false };
   const max = calcMaxHp(side);
@@ -294,27 +301,43 @@ function finishDamageTurn(side, opposingSide, field) {
   const itemId = effectiveBattleItem(side, ability), item = ItemById[itemId] || {};
   const weather = effectiveWeather(field, ability, otherAbility);
   const types = effectiveTypes(side, field, ability, otherAbility);
-  const heal = fraction => { if (hp > 0 && !side.healBlock) hp = Math.min(max, hp + Math.max(1, Math.floor(max * fraction))); };
-  const hurt = fraction => {
-    if (ability === 'magicguard') return;
-    hp = Math.max(0, hp - Math.max(1, Math.floor(max * fraction)));
-    hp = updateHeldBerry(side,hp,ability,otherAbility);
+  const heal = (fraction, source) => {
+    if (hp <= 0 || hp === max || side.healBlock) return;
+    const amount = Math.max(1, Math.floor(max * fraction));
+    hp = Math.min(max, hp + amount);
+    onEffect?.(source, amount);
   };
-  if (weather === 'Sand' && !types.some(t => ['Rock', 'Ground', 'Steel'].includes(t)) && !['overcoat', 'sandveil', 'sandrush', 'sandforce'].includes(ability) && itemId !== 'safetygoggles') hurt(1 / 16);
-  if (ability === 'dryskin') { if (weather === 'Rain') heal(1 / 8); else if (weather === 'Sun') hurt(1 / 8); }
-  if (ability === 'solarpower' && weather === 'Sun') hurt(1 / 8);
-  if (ability === 'raindish' && weather === 'Rain') heal(1 / 16);
-  if (ability === 'icebody' && ['Snow', 'Hail'].includes(weather)) heal(1 / 16);
-  if (field.terrain === 'Grassy' && isGrounded(side, field, ability, itemId)) heal(1 / 16);
-  if (item.residualRecovery?.kind === 'endTurn') heal(fractionValue(item.residualRecovery.fraction, 1 / 16));
-  if (itemId === 'blacksludge') { if (types.includes('Poison')) heal(1 / 16); else hurt(1 / 8); }
-  if (ability === 'poisonheal' && isPoisonStatus(side.status)) heal(1 / 8);
+  const updateBerry = () => {
+    const before = hp, berry = side.item;
+    hp = updateHeldBerry(side,hp,ability,otherAbility);
+    if (onEffect && hp > before) {
+      const options = koRecoveryOptions({defItem:berry, defAbility:ability, atkAbility:otherAbility});
+      if (options.hpRecovery) onEffect(itName(ItemById[berry]), berryRecoveryAmount(max, options.hpRecovery));
+      if (options.cheekPouch) onEffect('볼주머니', Math.floor(max/3));
+    }
+  };
+  const hurt = (fraction, source) => {
+    if (hp <= 0 || ability === 'magicguard') return;
+    const amount = Math.max(1, Math.floor(max * fraction));
+    hp = Math.max(0, hp - amount);
+    onEffect?.(source, -amount, hp === 0);
+    updateBerry();
+  };
+  if (weather === 'Sand' && !types.some(t => ['Rock', 'Ground', 'Steel'].includes(t)) && !['overcoat', 'sandveil', 'sandrush', 'sandforce'].includes(ability) && itemId !== 'safetygoggles') hurt(1 / 16, '모래바람');
+  if (ability === 'dryskin') { if (weather === 'Rain') heal(1 / 8, '건조피부'); else if (weather === 'Sun') hurt(1 / 8, '건조피부'); }
+  if (ability === 'solarpower' && weather === 'Sun') hurt(1 / 8, '선파워');
+  if (ability === 'raindish' && weather === 'Rain') heal(1 / 16, '젖은접시');
+  if (ability === 'icebody' && ['Snow', 'Hail'].includes(weather)) heal(1 / 16, '아이스바디');
+  if (field.terrain === 'Grassy' && isGrounded(side, field, ability, itemId)) heal(1 / 16, '그래스필드');
+  if (item.residualRecovery?.kind === 'endTurn') heal(fractionValue(item.residualRecovery.fraction, 1 / 16), itName(item));
+  if (itemId === 'blacksludge') { if (types.includes('Poison')) heal(1 / 16, itName(item)); else hurt(1 / 8, itName(item)); }
+  if (ability === 'poisonheal' && isPoisonStatus(side.status)) heal(1 / 8, '포이즌힐');
   else if (ability !== 'magicguard') {
-    if (side.status === 'Burn') hurt(ability === 'heatproof' ? 1 / 32 : 1 / 16);
-    if (isPoisonStatus(side.status)) hurt(side.status === 'Toxic' ? Math.min(15,(side.toxicTurns || 0) + 1) / 16 : 1 / 8);
+    if (side.status === 'Burn') hurt(ability === 'heatproof' ? 1 / 32 : 1 / 16, '화상');
+    if (isPoisonStatus(side.status)) hurt(side.status === 'Toxic' ? Math.min(15,(side.toxicTurns || 0) + 1) / 16 : 1 / 8, side.status === 'Toxic' ? '맹독' : '독');
   }
   if (side.status === 'Toxic') side.toxicTurns = (side.toxicTurns || 0) + 1;
-  if (side.boundTurns && --side.boundTurns > 0 && battleHp(opposingSide)>0) hurt(1/side.boundDivisor);
+  if (side.boundTurns && --side.boundTurns > 0 && battleHp(opposingSide)>0) hurt(1/side.boundDivisor, '조이기');
   if (side.syrupTurns && battleHp(opposingSide)>0) {
     side.syrupTurns--;
     applyTargetDrop(side,'spe',-1,'시럽봄',ability,itemId);
@@ -326,8 +349,8 @@ function finishDamageTurn(side, opposingSide, field) {
     side.cudBerry='';
   }
   if (side.soundBlockTurns) side.soundBlockTurns--;
-  if (side.saltCure) hurt(types.some(type => type === 'Steel' || type === 'Water') ? 1 / 8 : 1 / 16);
-  if (side.healBlock && --side.healBlock === 0) hp = updateHeldBerry(side,hp,ability,otherAbility);
+  if (side.saltCure) hurt(types.some(type => type === 'Steel' || type === 'Water') ? 1 / 8 : 1 / 16, '소금절이');
+  if (side.healBlock && --side.healBlock === 0) updateBerry();
   if (ability === 'hungerswitch') side.hangry = !(side.hangry ?? (side.pokemonIdx === 'morpekohangry'));
   if (hp !== battleHp(side)) recordHitEvent(side, `턴 종료 HP ${hp > battleHp(side) ? '+' : ''}${hp - battleHp(side)}`);
   if (hp > 0 && ability === 'speedboost') applyHitRank(side, 'spe', 1, '가속');
