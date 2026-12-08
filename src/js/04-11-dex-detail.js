@@ -1,3 +1,4 @@
+import { RotomUI } from './01-10-rotom-ui.js';
 import { abilityStatStageText, AbilityById, BATTLE_TYPES, ItemById, MoveById, POKEMON, PokemonById, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
 import { pokemonLearnsMove } from './01-05-roster.js';
 import { syncUiPanels, uiButton } from './01-20-html-structure.js';
@@ -387,7 +388,7 @@ function renderMoveDetail(m) {
   const generated = m.descSource === '기술 데이터 요약';
   const description = generated ? m.desc.split(' · ').filter(part => !/^(물리 공격|특수 공격|기본 위력 \d+|명중 (필중|\d+%)|우선도 [+-]?\d+)$/.test(part)).join(' · ') : m.desc;
   const descriptionBlock = description || !generated ? dexDescriptionBlock(description, m.descLong, m.descSource)
-    : m.descLong ? `<details class="dex-desc-long"><summary>영문 참고</summary><small>Showdown · 다른 룰의 조건 포함 가능</small><p>${escapeHTML(m.descLong)}</p></details>` : '';
+    : m.descLong ? `<details class="dex-desc-long"><summary class="ui-disclosure">영문 참고 ${RotomUI.icon('chevron')}</summary><small>Showdown · 다른 룰의 조건 포함 가능</small><p>${escapeHTML(m.descLong)}</p></details>` : '';
 
   // 사용 가능 포켓몬
   const users = (PokemonByMove[m.id] || []).slice().sort((a,b) => (a.koName||a.name).localeCompare(b.koName||b.name, 'ko'));

@@ -5448,7 +5448,7 @@ var(--bg-input);
     if (!html) return;
     setPowerUiMoveSlot(slot);
     powerUiEl("calc-move-settings-title").textContent = `${mvName(MoveById[state.atk.moves[slot]])} · 조건`;
-    renderTrustedHTML(powerUiEl("calc-move-settings-body"), html + "<details data-calc-move-details><summary>계산 내역</summary><p></p></details>");
+    renderTrustedHTML(powerUiEl("calc-move-settings-body"), html + '<details data-calc-move-details><summary class="ui-disclosure">계산 내역 ' + RotomUI.icon("chevron") + "</summary><p></p></details>");
     updateMoveDetails(slot);
     powerUiEl("calc-move-settings").showModal();
   }
@@ -8860,7 +8860,7 @@ var(--bg-input);
     const variableNote = movePowerNote(m);
     const generated = m.descSource === "기술 데이터 요약";
     const description = generated ? m.desc.split(" · ").filter((part) => !/^(물리 공격|특수 공격|기본 위력 \d+|명중 (필중|\d+%)|우선도 [+-]?\d+)$/.test(part)).join(" · ") : m.desc;
-    const descriptionBlock = description || !generated ? dexDescriptionBlock(description, m.descLong, m.descSource) : m.descLong ? `<details class="dex-desc-long"><summary>영문 참고</summary><small>Showdown · 다른 룰의 조건 포함 가능</small><p>${escapeHTML(m.descLong)}</p></details>` : "";
+    const descriptionBlock = description || !generated ? dexDescriptionBlock(description, m.descLong, m.descSource) : m.descLong ? `<details class="dex-desc-long"><summary class="ui-disclosure">영문 참고 ${RotomUI.icon("chevron")}</summary><small>Showdown · 다른 룰의 조건 포함 가능</small><p>${escapeHTML(m.descLong)}</p></details>` : "";
     const users = (PokemonByMove[m.id] || []).slice().sort((a, b) => (a.koName || a.name).localeCompare(b.koName || b.name, "ko"));
     const userList = users.length > 0 ? `<div class="dex-link-list">${users.map((p) => uiButton(escapeHTML(pkName(p)), { class: "ui-label-action dex-link", "data-dex-link": "pokemon", "data-id": p.id })).join("")}</div>` : dexEmptyText(m.id === "struggle" ? "학습 기술이 아닙니다. 사용할 수 있는 기술이 없을 때 사용하는 공통 기술입니다." : "참고 기술 · 현재 수록 포켓몬 중 학습 대상 없음");
     const body = `
@@ -9086,6 +9086,7 @@ var(--bg-input);
   var PokemonByAbility, PokemonByMove, PokemonFormsByBase, dexFullPageCtx, dexModalCtx, bind0411DexDetailBound;
   var init_dex_detail = __esm({
     "src/js/04-11-dex-detail.js"() {
+      init_rotom_ui();
       init_core();
       init_roster();
       init_html_structure();
@@ -9213,7 +9214,7 @@ var(--bg-input);
     const english = longDesc && longDesc !== shortDesc;
     const main = shortDesc || longDesc;
     const provenance = [source, english ? "Showdown 영문 참고 · 다른 룰의 조건 포함 가능" : ""].filter(Boolean).map(escapeHTML).join(" · ");
-    return `<div class="dex-desc-main">${escapeHTML(main)}</div>` + (provenance ? `<details class="dex-desc-long"><summary>원문·출처</summary><small>${provenance}</small>${english && shortDesc ? "<p>" + escapeHTML(longDesc) + "</p>" : ""}</details>` : "");
+    return `<div class="dex-desc-main">${escapeHTML(main)}</div>` + (provenance ? `<details class="dex-desc-long"><summary class="ui-disclosure">원문·출처 ${RotomUI.icon("chevron")}</summary><small>${provenance}</small>${english && shortDesc ? "<p>" + escapeHTML(longDesc) + "</p>" : ""}</details>` : "");
   }
   function pokemonFormLabel(p) {
     if (!p?.forme) return "";
@@ -9666,6 +9667,7 @@ var(--bg-input);
   var currentDex, dexTypeFilter, dexItemCategory, DEX_TABS, DEX_PAGE_SIZE, dexViewState, dexSortState, MOVE_CATEGORY_LABEL, FORM_LABEL_KO, DEX_POWER_NOTES, ITEM_CATEGORY_ORDER, ITEM_CATEGORY_LABEL, dexSearchEl, dexNav, bind0410DexBound;
   var init_dex = __esm({
     "src/js/04-10-dex.js"() {
+      init_rotom_ui();
       init_core();
       init_html_structure();
       init_dex_detail();
@@ -10274,7 +10276,7 @@ var(--bg-input);
   function ftHpTargetHtml(target) {
     const delta = (target.delta > 0 ? "+" : "") + target.delta;
     const action = target.shortfall ? '<span class="ui-state ui-state--warning">' + target.shortfall + "pt 부족</span>" : '<button type="button" class="ui-label-action ui-action--apply" data-ft-target="hp" data-ft-point="' + target.ev + '" aria-label="HP ' + target.hp + ", 노력치 " + target.ev + ' 적용">적용</button>';
-    return '<div class="ui-frame ft-hp-target" data-ft-target-hp="' + target.hp + '"><div class="ft-hp-target-head"><div class="ft-hp-target-values"><span class="ft-hp-target-hp">HP <strong>' + target.hp + "</strong></span><span>H<strong>" + target.ev + " (" + delta + ")</strong></span></div>" + action + '</div><div class="ft-breakpoint-description">' + escapeHTML(ftFormatBreakpointDescriptions(target.entries)) + '</div><details class="ft-hp-formulas"><summary>계산식</summary>' + escapeHTML(ftUniqueJoin(target.entries.map((info) => info.rule.rule))) + "</details></div>";
+    return '<div class="ui-frame ft-hp-target" data-ft-target-hp="' + target.hp + '"><div class="ft-hp-target-head"><div class="ft-hp-target-values"><span class="ft-hp-target-hp">HP <strong>' + target.hp + "</strong></span><span>H<strong>" + target.ev + " (" + delta + ")</strong></span></div>" + action + '</div><div class="ft-breakpoint-description">' + escapeHTML(ftFormatBreakpointDescriptions(target.entries)) + '</div><details class="ft-hp-formulas"><summary class="ui-disclosure">계산식 ' + RotomUI.icon("chevron") + "</summary>" + escapeHTML(ftUniqueJoin(target.entries.map((info) => info.rule.rule))) + "</details></div>";
   }
   function ftSpeedTargetHtml(side, row) {
     const status = (label, kind) => '<span class="ui-state ui-state--' + kind + ' ft-speed-outcome">' + label + "</span>";

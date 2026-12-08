@@ -59,7 +59,7 @@ function powerUiOpenMoveSettings(slot) {
   if(!html) return;
   setPowerUiMoveSlot(slot);
   powerUiEl('calc-move-settings-title').textContent=`${mvName(MoveById[state.atk.moves[slot]])} · 조건`;
-  renderTrustedHTML(powerUiEl('calc-move-settings-body'),html + '<details data-calc-move-details><summary>계산 내역</summary><p></p></details>');
+  renderTrustedHTML(powerUiEl('calc-move-settings-body'),html + '<details data-calc-move-details><summary class="ui-disclosure">계산 내역 ' + RotomUI.icon('chevron') + '</summary><p></p></details>');
   updateMoveDetails(slot);
   powerUiEl('calc-move-settings').showModal();
 }

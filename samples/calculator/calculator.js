@@ -262,7 +262,7 @@ function sampleOpenMoveSettings(slot) {
   if (m.variableBpKind === 'lastMoveFailedDouble') html += flag('lastMoveFailed','직전 기술 실패');
   if (m.variableBpKind === 'beatUpApprox') for (let i=0;i<battleMaxFallenAllies(state.field);i++) html += select(String(i),`참여 동료 ${i+1}`,[['','없음'],...POKEMON.filter(p => !p.mega).map(p => [p.id,pkName(p)])],s.beatUpParty[i] || '','member');
   sampleEl('move-settings-body').innerHTML = `<div class="move-settings-primary">${primary}</div>${html ? `<div class="move-settings-extra">${html}</div>` : ''}`;
-  sampleEl('move-settings-body').insertAdjacentHTML('beforeend','<details data-calc-move-details><summary>계산 내역</summary><p></p></details>');
+  sampleEl('move-settings-body').insertAdjacentHTML('beforeend','<details data-calc-move-details><summary class="ui-disclosure">계산 내역 ' + SampleUI.icon('chevron') + '</summary><p></p></details>');
   sampleUpdateMoveDetails();
   sampleEl('move-settings').showModal();
 }

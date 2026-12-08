@@ -1,3 +1,4 @@
+import { RotomUI } from './01-10-rotom-ui.js';
 import { movePowerLabel, moveSearchTerms, compareKoreanNames, ABILITIES, AbilityById, BATTLE_TYPES, ITEMS, MOVES, POKEMON, PokemonById, TYPE_KO, abName, debounce, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId } from './01-core.js';
 import { bindUiTabKeyboard, syncUiPanels, syncUiTabs, uiButton } from './01-20-html-structure.js';
 import { PokemonByAbility, PokemonByMove, closeDexDetail, closeDexFullPage, dexMoveTraits } from './04-11-dex-detail.js';
@@ -141,7 +142,7 @@ function dexDescriptionBlock(shortDesc, longDesc, source = '') {
   const main = shortDesc || longDesc;
   const provenance = [source, english ? 'Showdown 영문 참고 · 다른 룰의 조건 포함 가능' : ''].filter(Boolean).map(escapeHTML).join(' · ');
   return `<div class="dex-desc-main">${escapeHTML(main)}</div>` + (provenance
-    ? `<details class="dex-desc-long"><summary>원문·출처</summary><small>${provenance}</small>${english && shortDesc ? '<p>' + escapeHTML(longDesc) + '</p>' : ''}</details>` : '');
+    ? `<details class="dex-desc-long"><summary class="ui-disclosure">원문·출처 ${RotomUI.icon('chevron')}</summary><small>${provenance}</small>${english && shortDesc ? '<p>' + escapeHTML(longDesc) + '</p>' : ''}</details>` : '');
 }
 function pokemonFormLabel(p) {
   if (!p?.forme) return '';
