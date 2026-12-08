@@ -142,7 +142,7 @@
         <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 타점</button>
       </div>
       <details class="field-panel ui-surface matchup-editor" id="matchupEditor" open>
-        <summary class="ui-disclosure"><strong id="matchupEditorLabel">파티 편집</strong><span class="matchup-party-names muted" id="matchupPartyNames"></span><span class="muted" id="matchupEditorCount"></span><span data-ui-icon="chevron"></span></summary>
+        <summary class="ui-disclosure"><strong id="matchupEditorLabel">파티 편집</strong><span class="muted" id="matchupEditorCount"></span><span data-ui-icon="chevron"></span></summary>
         <div class="matchup-editor-body">
           <div class="matchup-slots" id="matchupSlots"></div>
           <details class="field-panel ui-surface" id="matchupCoverageField" hidden><summary class="ui-disclosure"><span class="field-label"><span data-ui-icon="settings"></span>필드 설정</span><span data-ui-icon="chevron"></span></summary><div class="field-controls">
@@ -167,29 +167,25 @@
 
     <section id="page-dex" class="page page-frame dex-surface" role="tabpanel" aria-labelledby="nav-dex" aria-hidden="true" hidden>
       <div class="page-heading"><h2>도감</h2></div>
-      <section class="dex-control-panel ui-panel">
-        <div class="dex-control-head ui-panel-head">
-          <div class="dex-nav" aria-label="도감 분류" role="tablist">
-            <button type="button" id="dex-tab-pokemon" class="ui-button ui-button--filter dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
-            <button type="button" id="dex-tab-moves" class="ui-button ui-button--filter dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
-            <button type="button" id="dex-tab-abilities" class="ui-button ui-button--filter dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
-            <button type="button" id="dex-tab-items" class="ui-button ui-button--filter dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
-          </div>
-        </div>
-        <div class="dex-control-body ui-panel-body">
-          <div class="dex-filter-frame">
-            <div class="dex-search"><label class="ui-search"><span data-ui-icon="search"></span>
+      <div class="dex-nav" aria-label="도감 분류" role="tablist">
+        <button type="button" id="dex-tab-pokemon" class="ui-button dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
+        <button type="button" id="dex-tab-moves" class="ui-button dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
+        <button type="button" id="dex-tab-abilities" class="ui-button dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
+        <button type="button" id="dex-tab-items" class="ui-button dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
+      </div>
+      <div class="dex-control-body dex-control-panel ui-panel">
+        <div class="dex-filter-frame">
+          <div class="dex-search"><label class="ui-search"><span data-ui-icon="search"></span>
 
-              <input class="ui-control" type="search" id="dexSearch" aria-label="도감 검색" placeholder="이름, 특성으로 검색" autocomplete="off"></label><button class="ui-label-action dex-reset-btn" id="dexResetFilters" type="button" aria-label="필터 초기화">초기화</button>
-            </div>
-            <div class="dex-type-filter" id="dexTypeFilter"></div>
-            <div class="dex-scope-filter" id="dexScopeFilter" role="group" aria-label="도감 수록 범위" hidden></div>
+            <input class="ui-control" type="search" id="dexSearch" aria-label="도감 검색" placeholder="이름, 특성으로 검색" autocomplete="off"></label><button class="ui-label-action dex-reset-btn" id="dexResetFilters" type="button" aria-label="필터 초기화">초기화</button>
           </div>
+          <div class="dex-type-filter" id="dexTypeFilter"></div>
         </div>
-      </section>
+      </div>
 
       <div class="dex-content active" id="dex-pokemon" role="tabpanel" aria-labelledby="dex-tab-pokemon" aria-hidden="false">
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-pokemon" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="포켓몬 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTablePokemon">
             <thead>
               <tr>
@@ -202,7 +198,7 @@
                 <th class="sortable num" data-sort="spd" aria-sort="none"><button type="button" class="dex-sort-button">특방</button></th>
                 <th class="sortable num" data-sort="spe" aria-sort="none"><button type="button" class="dex-sort-button">속도</button></th>
                 <th class="sortable num" data-sort="bst" aria-sort="none"><button type="button" class="dex-sort-button">합계</button></th>
-                <th>특성 1</th>
+                <th class="dex-primary-ability">특성 1</th>
                 <th>특성 2</th>
                 <th>숨겨진 특성</th>
               </tr>
@@ -210,11 +206,11 @@
             <tbody id="dexBodyPokemon"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-pokemon" aria-label="포켓몬 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content" id="dex-moves" role="tabpanel" aria-labelledby="dex-tab-moves" aria-hidden="true" hidden>
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-moves" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="기술 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTableMoves">
             <thead>
               <tr>
@@ -231,11 +227,11 @@
             <tbody id="dexBodyMoves"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-moves" aria-label="기술 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content" id="dex-abilities" role="tabpanel" aria-labelledby="dex-tab-abilities" aria-hidden="true" hidden>
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-abilities" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="특성 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTableAbilities">
             <thead>
               <tr>
@@ -247,11 +243,11 @@
             <tbody id="dexBodyAbilities"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-abilities" aria-label="특성 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content" id="dex-items" role="tabpanel" aria-labelledby="dex-tab-items" aria-hidden="true" hidden>
-        <div class="dex-table-wrap">
+        <div class="dex-result-count" id="dexCount-items" role="status"></div>
+        <div class="dex-table-wrap" role="region" aria-label="도구 목록" tabindex="0">
           <table class="ui-data-table dex-table" id="dexTableItems">
             <thead>
               <tr>
@@ -264,7 +260,6 @@
             <tbody id="dexBodyItems"></tbody>
           </table>
         </div>
-        <nav class="dex-pagination" id="dexPagination-items" aria-label="도구 목록 페이지" aria-live="polite"></nav>
       </div>
 
       <div class="dex-content ui-panel" id="dexFullPageDetail" role="region" aria-label="도감 상세" aria-hidden="true"></div>

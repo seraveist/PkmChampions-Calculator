@@ -5,7 +5,7 @@ import { syncUiPanels, uiButton } from './01-20-html-structure.js';
 import { applyPokemonToCalcSide, state } from './03-10-calc-state.js';
 import { applyMoveToCalcSlot, renderSide } from './03-30-calc-side-render.js';
 import { triggerCalc } from './03-50-calc-results.js';
-import { MOVE_CATEGORY_LABEL, currentDex, dexDescriptionBlock, dexEmptyText, dexMoveCategoryBadge, dexPokemonByLooseName, dexTypePill, itemCategoryOf, moveAccuracyLabel, moveCategoryLabel, movePowerLabel, movePowerNote, pokemonFormLabel, pokemonListName, restoreDexScroll, saveDexViewState, setDexFullPageMode } from './04-10-dex.js';
+import { MOVE_CATEGORY_LABEL, currentDex, dexEntryIsCurrent, dexDescriptionBlock, dexEmptyText, dexMoveCategoryBadge, dexPokemonByLooseName, dexTypePill, itemCategoryOf, moveAccuracyLabel, moveCategoryLabel, movePowerLabel, movePowerNote, pokemonFormLabel, pokemonListName, restoreDexScroll, saveDexViewState, setDexFullPageMode } from './04-10-dex.js';
 
 /* Dex detail views, related data, and calculator handoff. */
 const PokemonByAbility = (() => {
@@ -57,11 +57,11 @@ function buildDexContent(type, id, options = {}) {
     const [body, actions] = renderPokemonDetail(p, options);
     return { titleKo: pkName(p), titleEn: p.name, body, actions };
   } else if (type === 'move') {
-    const m = MoveById[id]; if (!m) return null;
+    const m = MoveById[id]; if (!m || !dexEntryIsCurrent(m, 'moves')) return null;
     const [body, actions] = renderMoveDetail(m);
     return { titleKo: mvName(m), titleEn: m.name, body, actions };
   } else if (type === 'ability') {
-    const a = AbilityById[id]; if (!a) return null;
+    const a = AbilityById[id]; if (!a || !dexEntryIsCurrent(a, 'abilities')) return null;
     const [body, actions] = renderAbilityDetail(a);
     return { titleKo: abName(a), titleEn: a.name, body, actions };
   } else if (type === 'item') {
@@ -410,7 +410,6 @@ function renderMoveDetail(m) {
       <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? '—'}</b></div>
       ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ''}
     </div>
-    ${m.referenceTag && m.id !== 'struggle' ? `<div class="ui-frame dex-modal-section dex-reference-note">다른 작품의 참고 기술</div>` : ''}
     ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ''}
     ${(m.desc || m.descLong) && descriptionBlock ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descriptionBlock}</div>` : ''}
     <div class="ui-frame dex-modal-section">
@@ -441,7 +440,7 @@ function renderAbilityDetail(a) {
   const body = `
     <div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descBlock}</div>
     <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">${!owners.length ? '참고 특성 · ' : ''}보유 포켓몬 (${owners.length})</div>
+      <div class="dex-modal-section-title">보유 포켓몬 (${owners.length})</div>
       ${ownerList}
     </div>
   `;

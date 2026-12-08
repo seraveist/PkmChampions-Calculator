@@ -380,6 +380,7 @@ async function main() {
     await client.evaluate("document.querySelector('.matchup-move-clear:not(:disabled)').click()");
     check(await client.evaluate("!matchupCoverageMoves[0][0] && document.getElementById('matchupAttackTypes').innerText.includes('공격 기술을 입력')"),'clearing the last move restores the prompt');
     await client.evaluate("['charizard','blastoise','venusaur','snorlax','delphoxmega','vaporeon'].forEach((id,i)=>matchupSetSlotPokemon(i,id));matchupSetSlotPokemon(3,'snorlax',{abilityId:'thickfat'});matchupCoverageMoves[0]=['weatherball','flamethrower',null,null];matchupCoverageMoves[1]=['surf',null,null,null];renderMatchupSlots();renderMatchupCoverageInputs();renderMatchupTable()");
+    check(await client.evaluate("!selectedMatchupEntries().some(({pokemon})=>document.querySelector('#matchupEditor > summary').textContent.includes(pkName(pokemon)))"),'party summary omits duplicate Pokemon names');
     for (const width of [1440,375,320]) {
       await setViewport(client,width,1000);
       for (const mode of ['defense','coverage']) {

@@ -24,11 +24,11 @@ const dir = path.join(root, 'src/js');
 const source = fs.readdirSync(dir).filter(n => n.endsWith('.js') && !n.startsWith('05') && !n.includes('theme')).sort().map(n => readFileSync(path.join(dir, n), 'utf8')).join('\n');
 const api = new Function('document', 'window', `${source}\n
   triggerCalc = () => {};
-  return { state, MOVES, ABILITIES, PokemonById, MoveById, AbilityById, dexViewState,
+  return { state, MOVES, ABILITIES, PokemonById, MoveById, AbilityById,
     makeSideState, makeFieldState, calcStats, computeVariableBp, applyMoveToCalcSlot,
     applyDexAction, calcMoveWithConditions, movePowerLabel, movePowerNote, renderMoveDetail,
     partyPresetParseShowdownParty, parsePartyPresetBackup, calcRenderMoveOption, partyPresetOptions, renderAbilityDetail, renderPokemonDetail, renderLearnsetByType, handleLearnsetFilterClick,
-    dexScopeEntries, dexMoveTraits };
+    dexEntryIsCurrent, buildDexContent, dexMoveTraits };
 `)(document, { innerWidth: 1280, addEventListener() {} });
 const mergedMoves = applyModOverrides(
   loadTsModule(path.join(root, 'data/moves.ts')).Moves,
@@ -165,15 +165,14 @@ test('Detail and modal filter contexts are independent, and changing category ke
   click(full, { learnsetFilter: '' });
   assert.deepEqual(full.learnsetFilter, { type: null, category: 'Status' });
 });
-test('Default scope includes Struggle and connected entries; other reference entries remain explicitly accessible', () => {
-  const moves = api.dexScopeEntries(api.MOVES, 'moves');
-  assert(moves.some(m => m.id === 'struggle'));
-  assert(!moves.some(m => m.id === 'baddybad'));
-  assert(!api.dexScopeEntries(api.ABILITIES, 'abilities').some(a => a.id === 'airlock'));
-  api.dexViewState.moves.scope = 'all';
-  assert(api.dexScopeEntries(api.MOVES, 'moves').some(m => m.id === 'baddybad'));
-  assert(api.renderMoveDetail(api.MoveById.baddybad)[0].includes('학습 포켓몬 (0)'));
-  assert(api.renderAbilityDetail(api.AbilityById.airlock)[0].includes('참고 특성 · 보유 포켓몬 (0)'));
+test('Dex lists and details use the Champions roster and include Struggle', () => {
+  for (const [type, entries, excluded] of [['move', api.MOVES, 'baddybad'], ['ability', api.ABILITIES, 'airlock']]) {
+    assert(!api.dexEntryIsCurrent(entries.find(row => row.id === excluded), type === 'move' ? 'moves' : 'abilities'));
+    assert.equal(api.buildDexContent(type, excluded), null);
+  }
+  assert(api.dexEntryIsCurrent(api.MoveById.struggle, 'moves'));
+  assert(api.buildDexContent('move', 'struggle'));
+  assert(api.buildDexContent('ability', 'levitate'));
 });
 test('Basic descriptions omit generic ratings and technical flags, and label type-only matchups', () => {
   assert(!api.renderAbilityDetail(api.AbilityById.hugepower)[0].includes('필수급'));
