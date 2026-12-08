@@ -382,7 +382,16 @@ async function main() {
     await client.evaluate("var margin=document.getElementById('ftMargin');margin.value='0';margin.dispatchEvent(new Event('input',{bubbles:true}));");
     check(await client.evaluate("ftBuildSpeedTable().every(row=>row.oppSpe===row.target) && document.getElementById('ft-speed-body').innerText.includes('동속 이상')"), 'zero margin is shown as allowing a tie');
     await client.evaluate("ftSelectCombo('my','gengar');fineTuneState.field=makeFieldState();renderFineTuneAll()");
-    check(await client.evaluate("document.querySelectorAll('[data-ft-target-hp=\"137\"]').length===1 && document.querySelectorAll('[data-ft-target-hp=\"137\"] [data-ft-target=hp]').length===1"), 'same target HP has one card and one apply button');
+    check(await client.evaluate("document.querySelectorAll('[data-ft-target-hp=\"137\"]').length===1 && document.querySelectorAll('[data-ft-target-hp=\"137\"] [data-ft-target=hp]').length===1"), 'same target HP has one row and one apply button');
+    await client.evaluate(`document.querySelector('[data-ft-hp-toggle="137"]').focus()`);
+    await client.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+    await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    check(await client.evaluate(`(() => {
+      const toggle = document.activeElement, rules = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (!rules || rules.hidden || toggle.getAttribute('aria-expanded') !== 'true') return false;
+      const pairs = [...rules.children].map(row => [row.firstElementChild.textContent,row.lastElementChild.textContent]);
+      return fineTuneState.my.evs.hp === 0 && JSON.stringify(pairs) === JSON.stringify([['스텔스록 1배','8n+1'],['압정 1중','8n+1'],['압정 3중','4n+1']]);
+    })()`),'keyboard disclosure pairs each condition with its own formula without applying a target');
     await client.evaluate("document.querySelector('[data-ft-target-hp=\"137\"] [data-ft-target=hp]').click()");
     check(await client.evaluate("calcStats(fineTuneState.my).hp===137 && !!document.querySelector('#ft-hp-body>.ft-hp-current') && !document.querySelector('[data-ft-hp-section=investment] [data-ft-target-hp=\"145\"]') && !document.querySelector('[data-ft-hp-section=savings]').open"), 'applying a target updates fulfilled rules and leaves savings collapsed');
     await client.evaluate("document.querySelector('[data-ft-hp-section=savings]>summary').focus()");
@@ -413,7 +422,7 @@ async function main() {
       check(layout.goalCount>0, 'goal controls exist at '+width+'px');
       const controls=await client.evaluate("[...document.querySelectorAll('.ft-speed-outcome')].map(e=>({label:e.textContent,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,font:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight}))");
       check(new Set(controls.map(e=>[e.w,e.h,e.font,e.weight].join(','))).size===1 && controls.some(e=>e.label==='적용') && controls.some(e=>e.label==='현재 달성') && controls.some(e=>e.label==='도달 불가'), 'speed action states share dimensions and typography at '+width+'px',JSON.stringify(controls));
-      check(await client.evaluate("!document.querySelector('.ft-speed-summary .muted') && getComputedStyle(document.querySelector('.ft-speed-summary>strong')).fontSize==='22px' && !/효과 상세|1회 소모|반복 횟수|내림 구간/.test(document.getElementById('ft-hp-body').textContent) && [...document.querySelectorAll('.ft-hp-target strong,.ft-breakpoint-description')].every(e=>Number(getComputedStyle(e).fontWeight)>=650)"), 'HP typography and concise speed summary at '+width+'px');
+      check(await client.evaluate("!document.querySelector('.ft-speed-summary .muted') && getComputedStyle(document.querySelector('.ft-speed-summary>strong')).fontSize==='22px' && !/효과 상세|1회 소모|반복 횟수|내림 구간/.test(document.getElementById('ft-hp-body').textContent) && [...document.querySelectorAll('.ft-hp-toggle strong,.ft-hp-effort b')].every(e=>Number(getComputedStyle(e).fontWeight)>=650)"), 'HP typography and concise speed summary at '+width+'px');
       report.push({width,...layout});
       await client.evaluate("document.getElementById('ft-hp-panel').scrollIntoView({block:'start'})");
       await captureScreenshot(client,'fine-tune-hp-'+width);

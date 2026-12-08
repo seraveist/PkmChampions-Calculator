@@ -1,7 +1,7 @@
 import { RotomUI } from './01-10-rotom-ui.js';
 import { PokemonById, escapeHTML } from './01-core.js';
 import { CALC_STATUS_OPTIONS, CALC_TERRAIN_OPTIONS, CALC_WEATHER_OPTIONS, cloneCalcValue, makeSideState } from './03-10-calc-state.js';
-import { fineTuneState, ftClampInt, ftComboLabel, ftCurrentComboId, ftFormatBreakpointDescriptions, ftSetEv, ftStatKeys, ftUniqueJoin } from './04-30-finetune.js';
+import { fineTuneState, ftClampInt, ftComboLabel, ftCurrentComboId, ftHpConditionLabels, ftHpRuleLabel, ftSetEv, ftStatKeys } from './04-30-finetune.js';
 
 /* Fine-tune conditions and actionable HP/speed targets. */
 function ftApplyTarget(stat, point) {
@@ -49,13 +49,19 @@ function ftFieldHtml() {
   </div></details>`;
 }
 
-function ftHpTargetHtml(target) {
-  const delta = (target.delta > 0 ? '+' : '') + target.delta;
-  const action = target.shortfall
-    ? '<span class="ui-state ui-state--warning">' + target.shortfall + 'pt 부족</span>'
-    : '<button type="button" class="ui-label-action ui-action--apply" data-ft-target="hp" data-ft-point="' + target.ev + '" aria-label="HP ' + target.hp + ', 노력치 ' + target.ev + ' 적용">적용</button>';
-  return '<div class="ui-frame ft-hp-target" data-ft-target-hp="' + target.hp + '"><div class="ft-hp-target-head"><div class="ft-hp-target-values"><span class="ft-hp-target-hp">HP <strong>' + target.hp + '</strong></span><span>H<strong>' + target.ev + ' (' + delta + ')</strong></span></div>' + action + '</div>' +
-    '<div class="ft-breakpoint-description">' + escapeHTML(ftFormatBreakpointDescriptions(target.entries,target.hp)) + '</div><details class="ft-hp-formulas"><summary class="ui-disclosure">계산식 ' + RotomUI.icon('chevron') + '</summary>' + escapeHTML(ftUniqueJoin(target.entries.map(info => info.rule.rule))) + '</details></div>';
+function ftHpTargetHtml(target, expanded = false) {
+  const {hp, ev, delta, shortfall, entries} = target;
+  const labels = ftHpConditionLabels(entries,hp).map(label => '<span>' + escapeHTML(label) + '</span>').join('');
+  const pairs = entries.map(({rule}) => `<div><dt>${escapeHTML(ftHpRuleLabel(rule,hp))}</dt><dd>${escapeHTML(rule.rule)}</dd></div>`).join('');
+  const action = shortfall
+    ? `<span class="ui-state ui-state--warning">${shortfall}pt 부족</span>`
+    : `<button type="button" class="ui-label-action ui-action--apply" data-ft-target="hp" data-ft-point="${ev}" aria-label="HP ${hp}, 노력치 ${ev} 적용">적용</button>`;
+  return `<div class="ft-hp-target" data-ft-target-hp="${hp}">
+    <button type="button" class="ui-button ft-hp-toggle" data-ft-hp-toggle="${hp}" aria-expanded="${expanded}" aria-controls="ft-hp-rules-${hp}" aria-label="HP ${hp} 조건별 계산식">${RotomUI.icon('chevron')}<strong>${hp}</strong><span class="ft-hp-unit">HP</span></button>
+    <div class="ft-hp-conditions"><div class="ft-hp-labels" ${expanded ? 'hidden' : ''}>${labels}</div>
+      <dl class="ft-hp-pairs" id="ft-hp-rules-${hp}" ${expanded ? '' : 'hidden'}>${pairs}</dl></div>
+    <span class="ft-hp-effort"><b>H${ev}</b> <small>(${delta > 0 ? '+' : ''}${delta})</small></span>${action}
+  </div>`;
 }
 
 function ftSpeedTargetHtml(side, row) {

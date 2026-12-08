@@ -459,24 +459,25 @@ function ftBulkMetrics(side) {
   };
 }
 
-function ftUniqueJoin(values, separator = ' · ') {
-  return [...new Set(values.filter(Boolean))].join(separator);
-}
-
 function ftHpRulePriority(rule) {
   if (!rule.relevant) return 2;
   return /^(sr|spikes)-/.test(rule.id) ? 1 : 0;
 }
 
-function ftFormatBreakpointDescriptions(entries, hp) {
-  const labels = [...new Set(entries.filter(info => !info.rule.id.startsWith('spikes-')).map(({rule}) => {
-    if (rule.kind === 'berry') return rule.desc + ' +' + berryRecoveryAmount(hp,rule.recovery) + ' HP';
-    if (rule.kind === 'heal') return rule.desc + ' +' + Math.max(1, Math.floor(hp * rule.fraction)) + ' HP';
-    return rule.desc;
-  }))];
-  const layers = entries.filter(info => info.rule.id.startsWith('spikes-')).map(info => info.rule.id.split('-')[1]).sort();
-  if (layers.length) labels.push('압정 ' + layers.join('·') + '중');
-  return labels.join(' · ');
+function ftHpRuleLabel(rule, hp) {
+  if (rule.kind === 'berry') return rule.desc + ' +' + berryRecoveryAmount(hp,rule.recovery) + ' HP';
+  if (rule.kind === 'heal') return rule.desc + ' +' + Math.max(1, Math.floor(hp * rule.fraction)) + ' HP';
+  return rule.desc;
+}
+
+function ftHpConditionLabels(entries, hp) {
+  const labels = new Set(), layers = [];
+  for (const {rule} of entries) {
+    if (rule.id.startsWith('spikes-')) layers.push(rule.id.slice('spikes-'.length) + '중');
+    else labels.add(ftHpRuleLabel(rule,hp));
+  }
+  if (layers.length) labels.add('압정 ' + layers.sort().join(' / '));
+  return [...labels];
 }
 
 function ftBuildHpTargets(side) {
@@ -516,4 +517,4 @@ function ftBuildHpTargets(side) {
   };
 }
 
-export { ftRefreshEntryFields, fineTuneState, ftStatKeys, ftClampInt, ftClampEvValue, ftSetEv, ftDefaultField, ftSpeedFieldFor, ftSpeedSideFor, ftMySpeed, ftOpponentBaseSpeed, ftNatureForSpeedCase, ftOppSpeedCase, ftOppSpeedRefCases, ftRenderOppSpeedChipsHtml, ftRefreshOppSpeedChips, ftFindMinSpeedEv, ftSpeedCases, ftBuildSpeedTable, ftSpeedRequirement, ftAbilityOptionsForCurrentPokemon, sortPokemonForFineTuneSelect, ftComboData, ftComboLabel, ftSearchMatches, ftRenderOpponentPokemonOption, ftApplyPokemonToFineTune, ftSelectCombo, ftCurrentComboId, ftWireComboboxes, ftWireMyComboboxes, ftWireOppComboboxes, ftHpAtEv, ftMultiplierLabel, ftHpBreakpointRules, ftHpBreakpointDeltas, ftHpBreakpoints, ftMagicNumbers, ftEvSummary, ftNatureMark, ftRenderMagicCell, ftBulkMetrics, ftUniqueJoin, ftHpRulePriority, ftFormatBreakpointDescriptions, ftBuildHpTargets };
+export { ftRefreshEntryFields, fineTuneState, ftStatKeys, ftClampInt, ftClampEvValue, ftSetEv, ftDefaultField, ftSpeedFieldFor, ftSpeedSideFor, ftMySpeed, ftOpponentBaseSpeed, ftNatureForSpeedCase, ftOppSpeedCase, ftOppSpeedRefCases, ftRenderOppSpeedChipsHtml, ftRefreshOppSpeedChips, ftFindMinSpeedEv, ftSpeedCases, ftBuildSpeedTable, ftSpeedRequirement, ftAbilityOptionsForCurrentPokemon, sortPokemonForFineTuneSelect, ftComboData, ftComboLabel, ftSearchMatches, ftRenderOpponentPokemonOption, ftApplyPokemonToFineTune, ftSelectCombo, ftCurrentComboId, ftWireComboboxes, ftWireMyComboboxes, ftWireOppComboboxes, ftHpAtEv, ftMultiplierLabel, ftHpBreakpointRules, ftHpBreakpointDeltas, ftHpBreakpoints, ftMagicNumbers, ftEvSummary, ftNatureMark, ftRenderMagicCell, ftBulkMetrics, ftHpRuleLabel, ftHpRulePriority, ftHpConditionLabels, ftBuildHpTargets };

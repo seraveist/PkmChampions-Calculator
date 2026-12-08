@@ -6,7 +6,7 @@ import { renderToolFormCombobox, renderToolPokemonSelectSubframe } from './03-11
 import { renderSide } from './03-30-calc-side-render.js';
 import { autoEntryFieldState, mapEntryFieldSources, setAutoEntryEffectsEnabled, syncFieldControls } from './03-40-calc-entry-effects.js';
 import { triggerCalc } from './03-50-calc-results.js';
-import { fineTuneState, ftBuildHpTargets, ftBuildSpeedTable, ftBulkMetrics, ftClampInt, ftComboLabel, ftEvSummary, ftFormatBreakpointDescriptions, ftMySpeed, ftOpponentBaseSpeed, ftRenderMagicCell, ftSetEv, ftStatKeys, ftWireMyComboboxes, ftWireOppComboboxes } from './04-30-finetune.js';
+import { fineTuneState, ftBuildHpTargets, ftBuildSpeedTable, ftBulkMetrics, ftClampInt, ftComboLabel, ftEvSummary, ftHpConditionLabels, ftMySpeed, ftOpponentBaseSpeed, ftRenderMagicCell, ftSetEv, ftStatKeys, ftWireMyComboboxes, ftWireOppComboboxes } from './04-30-finetune.js';
 import { ftApplyTarget, ftClearConditions, ftFieldHtml, ftHandlePlannerChange, ftHpTargetHtml, ftPickerHtml, ftSideConditionsHtml, ftSpeedTargetHtml } from './04-32-finetune-planner.js';
 
 /* Fine-tune rendering, DOM events, and calculator handoff. */
@@ -16,12 +16,19 @@ function renderFineTuneHp() {
   const my = fineTuneState.my, panel = document.getElementById('ft-hp-panel');
   const hasPokemon = !!PokemonById[my.pokemonIdx];
   if (panel) panel.hidden = !hasPokemon;
+  const samePokemon = hasPokemon && container.dataset.pokemon === my.pokemonIdx;
+  container.dataset.pokemon = my.pokemonIdx || '';
   if (!hasPokemon) { renderTrustedHTML(container,''); return; }
+  const expanded = new Set(samePokemon ? [...container.querySelectorAll('[data-ft-hp-toggle][aria-expanded="true"]')].map(el => Number(el.dataset.ftHpToggle)) : []);
+  const sections = new Set(samePokemon ? [...container.querySelectorAll('details[open]')].map(el => el.dataset.ftHpSection) : []);
   const plan = ftBuildHpTargets(my);
-  const list = targets => '<div class="ft-breakpoint-list">' + targets.map(target => ftHpTargetHtml(target)).join('') + '</div>';
-  const current = entries => entries.length ? '<div class="ft-hp-current"><span class="ui-state ui-state--positive">현재 충족</span><span>' + escapeHTML(ftFormatBreakpointDescriptions(entries,plan.currentHp)) + '</span></div>' : '';
-  const disclosure = (label,content,kind) => '<details class="ft-hp-disclosure" data-ft-hp-section="' + kind + '"><summary class="ui-disclosure">' + label + RotomUI.icon('chevron') + '</summary>' + content + '</details>';
-  renderTrustedHTML(container,'<div class="section-heading"><span class="muted">현재 HP</span><strong>' + plan.currentHp + '</strong></div>' + current(plan.current) +
+  const reading = document.getElementById('ft-hp-reading');
+  renderTrustedHTML(reading,`<span>현재 HP</span> <strong>${plan.currentHp}</strong> <small>H${my.evs.hp || 0}</small>`);
+  const list = targets => targets.length ? '<div class="ft-breakpoint-list"><div class="ft-hp-columns" aria-hidden="true"><span>목표 HP</span><span>충족 조건</span><span>노력치</span></div>' +
+    targets.map(target => ftHpTargetHtml(target,expanded.has(target.hp))).join('') + '</div>' : '';
+  const current = entries => entries.length ? '<div class="ft-hp-current"><b>현재 충족</b><span>' + escapeHTML(ftHpConditionLabels(entries,plan.currentHp).join(' · ')) + '</span></div>' : '';
+  const disclosure = (label,content,kind) => `<details class="ft-hp-disclosure" data-ft-hp-section="${kind}" ${sections.has(kind) ? 'open' : ''}><summary class="ui-disclosure">${label}${RotomUI.icon('chevron')}</summary>${content}</details>`;
+  renderTrustedHTML(container,current(plan.current) +
     (plan.investment.length ? '<section class="ft-hp-investment" data-ft-hp-section="investment"><div class="section-heading"><h3>추가 투자</h3></div>' + list(plan.investment) + '</section>' : '') +
     (plan.savings.length ? disclosure('노력치 절약',list(plan.savings),'savings') : '') +
     (plan.reference.length || plan.referenceCurrent.length ? disclosure('참고 기준점',current(plan.referenceCurrent) + list(plan.reference),'reference') : ''));
@@ -192,7 +199,20 @@ function bind0431FinetuneRender() {
   document.getElementById('page-finetune')?.addEventListener('click', e => {
     const t = e.target;
     const targetButton = t.closest?.('[data-ft-target]');
-    if (targetButton) { ftApplyTarget(targetButton.dataset.ftTarget, targetButton.dataset.ftPoint); renderFineTuneAll(); return; }
+    if (targetButton) {
+      ftApplyTarget(targetButton.dataset.ftTarget, targetButton.dataset.ftPoint);
+      renderFineTuneAll();
+      if (targetButton.dataset.ftTarget === 'hp') document.getElementById('ft-hp-reading')?.focus({preventScroll:true});
+      return;
+    }
+    const toggle = t.closest?.('[data-ft-hp-toggle]');
+    if (toggle) {
+      const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      document.getElementById(toggle.getAttribute('aria-controls')).hidden = !expanded;
+      toggle.closest('.ft-hp-target').querySelector('.ft-hp-labels').hidden = expanded;
+      return;
+    }
     const clearButton = t.closest?.('[data-ft-clear-conditions]');
     if (clearButton) { ftClearConditions(clearButton.dataset.ftClearConditions); renderFineTuneAll(); return; }
     const applySideButton = t.closest?.('[data-ft-apply-side]');
