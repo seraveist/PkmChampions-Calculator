@@ -14,7 +14,7 @@ const matchupAbilities = ['', '', '', '', '', ''];
 const matchupCoverageMoves = Array.from({ length: 6 }, () => [null, null, null, null]);
 let matchupMode = 'defense';
 const matchupCoverageField = { weather: 'none', terrain: 'none' };
-const MATCHUP_COL = { type: 72, slot: 112, summary: 112, coverageSummary: 84 };
+let matchupAttackType = '';
 
 
 function matchupAbilityIds(pokemon) {
@@ -132,8 +132,7 @@ function matchupDefenseEffect(type, entry) {
   return { eff, typeEffect, ability: eff !== typeEffect ? data : null };
 }
 
-function defenseTypeProfile(type, entries) {
-  const effects = entries.map(entry => matchupDefenseEffect(type, entry).eff);
+function defenseTypeProfile(type, entries, effects = entries.map(entry => matchupDefenseEffect(type, entry).eff)) {
   return {
     type,
     weakCount: effects.filter(eff => eff > 1).length,
@@ -186,10 +185,11 @@ function renderMatchupModeTabs() {
   bindUiTabKeyboard(tabs, { selector: '.matchup-mode-btn' });
   buttons.forEach(btn => {
     btn.onclick = () => {
-      matchupMode = btn.dataset.matchupMode || 'defense';
+      if (matchupMode === btn.dataset.matchupMode) return;
+      matchupMode = btn.dataset.matchupMode;
       renderMatchupModeTabs();
       renderMatchupCoverageInputs();
-      renderMatchupTable();
+      renderMatchupTable({ resetEditor: true });
     };
   });
 }
@@ -354,9 +354,7 @@ function renderMatchupLegend() {
   const box=document.getElementById('matchupLegend');
   if(!box) return;
   if(matchupMode==='coverage') {
-    const entries=selectedMatchupEntries(),entered=entries.filter(({slot})=>coverageSlotMoves(slot).length).length;
-    box.hidden = !entered || entered === entries.length;
-    renderTrustedHTML(box, box.hidden ? '' : `<span>기술 입력 ${entered}/${entries.length} · — 미입력</span>`);
+    box.hidden = true;
     return;
   }
   const conditional=[...new Set(selectedMatchupEntries().filter(({abilityId})=>{
@@ -365,48 +363,6 @@ function renderMatchupLegend() {
   }).map(({abilityId})=>abName(abilityData(abilityId))))];
   box.hidden = !conditional.length;
   renderTrustedHTML(box, box.hidden ? '' : `<span>조건부 효과 제외 · ${escapeHTML(conditional.join(', '))}</span>`);
-}
-
-function renderMatchupTable() {
-  const title = document.getElementById('matchupTableTitle');
-  if (title) title.textContent = matchupMode === 'coverage' ? '타입별 공격 기술 보유 마릿수' : '방어 상성';
-  if (matchupMode === 'coverage') renderCoverageMatchupTable();
-  else renderDefenseMatchupTable();
-  renderMatchupLegend();
-  wireMatchupScrollHint();
-  requestAnimationFrame(updateMatchupScrollHint);
-}
-
-function updateMatchupScrollHint() {
-  const wrap = document.querySelector('#page-matchup .matchup-table-wrap');
-  const hint = document.getElementById('matchupScrollHint');
-  if (!wrap || !hint) return;
-  const hasOverflow = wrap.scrollWidth > wrap.clientWidth + 1;
-  hint.hidden = !hasOverflow;
-  hint.classList.toggle('has-scrolled', wrap.scrollLeft > 4);
-}
-
-function wireMatchupScrollHint() {
-  const wrap = document.querySelector('#page-matchup .matchup-table-wrap');
-  if (!wrap || wrap.dataset.scrollHintWired === 'true') return;
-  wrap.dataset.scrollHintWired = 'true';
-  wrap.addEventListener('scroll', updateMatchupScrollHint, { passive: true });
-  if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(updateMatchupScrollHint);
-    observer.observe(wrap);
-    observer.observe(document.getElementById('matchupTable'));
-  }
-}
-
-function replaceMatchupColgroup(table, widths) {
-  table.querySelector('colgroup')?.remove();
-  const colgroup = document.createElement('colgroup');
-  widths.forEach((width) => {
-    const col = document.createElement('col');
-    col.style.width = `${width}px`;
-    colgroup.appendChild(col);
-  });
-  table.insertBefore(colgroup, table.firstChild);
 }
 
 function selectedMatchupEntries() {
@@ -419,79 +375,128 @@ function selectedMatchupEntries() {
     .filter(entry => entry.pokemon);
 }
 
-function configureMatchupTable(table, entries, summaryWidth) {
-  replaceMatchupColgroup(table, [
-    MATCHUP_COL.type,
-    ...entries.map(() => MATCHUP_COL.slot),
-    summaryWidth,
-  ]);
-  table.style.minWidth = `${MATCHUP_COL.type + entries.length * MATCHUP_COL.slot + summaryWidth}px`;
-  table.dataset.selectedCount = String(entries.length);
-  table.classList.toggle('matchup-table-compact', entries.length <= 3);
+function renderMatchupTable({ resetEditor = false } = {}) {
+  const entries = selectedMatchupEntries();
+  const attack = matchupMode === 'coverage';
+  const entered = entries.filter(({slot}) => coverageSlotMoves(slot).length).length;
+  const editor = document.getElementById('matchupEditor');
+  if (resetEditor || !entries.length || (attack && !entered)) editor.open = !entries.length || (attack && !entered);
+  document.getElementById('matchupEditorLabel').textContent = attack ? '파티 · 기술 편집' : '파티 편집';
+  document.getElementById('matchupPartyNames').textContent = entries.map(({pokemon}) => pkName(pokemon)).join(' · ');
+  document.getElementById('matchupEditorCount').textContent = attack ? `기술 입력 ${entered}/${entries.length}` : `${entries.length}마리`;
+  document.getElementById('matchupTableTitle').textContent = attack ? '기술 타입별 보유 마릿수' : '방어 일관성';
+  document.getElementById('matchupCellDetail').textContent = '';
+  document.getElementById('matchupDefense').hidden = attack;
+  document.getElementById('matchupAttack').hidden = !attack;
+  if (attack) renderCoverageMatchupTable(entries);
+  else renderDefenseMatchupTable(entries);
+  renderMatchupLegend();
 }
 
-function renderDefenseMatchupTable() {
-  const table = document.getElementById('matchupTable');
-  const head = document.getElementById('matchupHead');
-  const body = document.getElementById('matchupBody');
-  if (!table || !head || !body) return;
-  const entries = selectedMatchupEntries();
-  configureMatchupTable(table, entries, MATCHUP_COL.summary);
-  renderTrustedHTML(head, `<tr><th scope="col" class="matchup-type-head">공격 타입</th>
-    ${entries.map(({ pokemon }) => `<th scope="col" title="${escapeHTML(pkName(pokemon))}">${escapeHTML(pkName(pokemon))}</th>`).join('')}
-    <th scope="col" class="summary">마릿수<small>약점 / 반감 / 무효</small></th></tr>`);
+function matchupDefenseCell(type, entry, effect, tabStop) {
+  const {eff, typeEffect, ability} = effect;
+  const cls = eff === 0 ? 'eff-0' : eff >= 4 ? 'eff-4' : eff > 1 ? 'eff-2' : eff === 1 ? 'eff-1' : eff <= 0.25 ? 'eff-025' : 'eff-05';
+  const name = pkName(entry.pokemon);
+  const info = escapeHTML([TYPE_KO[type], name, eff + '×', ability && abName(ability)].filter(Boolean).join(' · '));
+  const rounded = Number(eff.toFixed(3));
+  const value = (rounded === eff ? '' : '≈') + rounded + '×';
+  return `<td class="${cls}" data-value="${eff}"><button type="button" class="matchup-cell${value.length > 5 ? ' long-value' : ''}" data-matchup-info="${info}" aria-label="${info}" title="${info} (타입 ${typeEffect}배)" tabindex="${tabStop ? 0 : -1}">${value}</button></td>`;
+}
+
+function renderDefenseMatchupTable(entries = selectedMatchupEntries()) {
+  const head = document.getElementById('matchupHead'), body = document.getElementById('matchupBody');
+  if (!head || !body) return;
+  document.getElementById('matchupPartyCols').span = entries.length || 1;
+  head.hidden = !entries.length;
+  const headers = entries.map(({pokemon}) => {
+    const name = escapeHTML(pkName(pokemon));
+    return `<th scope="col" aria-label="${name}"><button type="button" class="matchup-pokemon-head" data-matchup-info="${name}" aria-label="${name}" title="${name}">${pokemonSpriteSlot(pokemon,{size:'md'})}<span class="matchup-pokemon-name">${name}</span></button></th>`;
+  });
+  renderTrustedHTML(head, `<tr><th scope="col">공격 타입</th><th scope="col" aria-sort="descending">등배 이상<span class="matchup-sort" aria-hidden="true"> ↓</span></th>${headers.join('')}</tr>`);
   if (!entries.length) {
-    renderTrustedHTML(body, '<tr><td colspan="2" class="empty-state-cell">포켓몬을 선택하세요.</td></tr>');
+    renderTrustedHTML(body, '<tr><td colspan="3" class="empty-state-cell">포켓몬을 선택하세요.</td></tr>');
     return;
   }
-  renderTrustedHTML(body, BATTLE_TYPES.map(type => {
-    const cells = entries.map(entry => {
-      const { eff, typeEffect, ability } = matchupDefenseEffect(type, entry);
-      const cls = eff === 0 ? 'eff-0' : eff >= 4 ? 'eff-4' : eff > 1 ? 'eff-2' : eff <= 0.25 ? 'eff-025' : eff < 1 ? 'eff-05' : '';
-      return `<td class="${cls}" title="타입 ${typeEffect}배${ability ? ` · ${escapeHTML(abName(ability))} 반영` : ''}">${eff}×${ability ? `<small class="matchup-ability-note">${escapeHTML(abName(ability))}</small>` : ''}</td>`;
-    }).join('');
-    const profile = defenseTypeProfile(type, entries);
-    return `<tr><th scope="row"><span class="type-pill matchup-table-type t-${type}">${TYPE_KO[type]}</span></th>${cells}
-      <td class="summary" aria-label="약점 ${profile.weakCount}마리, 반감 ${profile.resistCount}마리, 무효 ${profile.immuneCount}마리">${profile.weakCount} / ${profile.resistCount} / ${profile.immuneCount}</td></tr>`;
+  const rows = BATTLE_TYPES.map(type => {
+    const effects = entries.map(entry => matchupDefenseEffect(type, entry));
+    const {weakCount, neutralCount} = defenseTypeProfile(type, entries, effects.map(effect => effect.eff));
+    return {type, effects, weakCount, through: weakCount + neutralCount};
+  });
+  rows.sort((a,b) => b.through - a.through || b.weakCount - a.weakCount);
+  renderTrustedHTML(body, rows.map(({type, effects, through}, index) => {
+    const cells = entries.map((entry,i) => matchupDefenseCell(type, entry, effects[i], index === 0 && i === 0));
+    return `<tr><th scope="row"><span class="type-pill matchup-table-type t-${type}">${TYPE_KO[type]}</span></th><td class="summary">${through}/${entries.length}</td>${cells.join('')}</tr>`;
   }).join(''));
 }
 
-function renderCoverageMatchupTable() {
-  const table = document.getElementById('matchupTable');
-  const head = document.getElementById('matchupHead');
-  const body = document.getElementById('matchupBody');
-  if (!table || !head || !body) return;
-  const entries = selectedMatchupEntries();
-  const entered = entries.filter(({ slot }) => coverageSlotMoves(slot).length).length;
-  configureMatchupTable(table, entries, MATCHUP_COL.coverageSummary);
-  renderTrustedHTML(head, `<tr><th scope="col" class="matchup-type-head">기술 타입</th>
-    ${entries.map(({ pokemon }) => `<th scope="col" title="${escapeHTML(pkName(pokemon))}">${escapeHTML(pkName(pokemon))}</th>`).join('')}
-    <th scope="col" class="summary">보유 마릿수</th></tr>`);
-  if (!entered) {
-    renderTrustedHTML(body, `<tr><td colspan="${entries.length + 2}" class="empty-state-cell">${entries.length ? '공격 기술을 입력하세요.' : '포켓몬을 선택하고 공격 기술을 입력하세요.'}</td></tr>`);
-    return;
-  }
-  renderTrustedHTML(body, BATTLE_TYPES.map(type => {
-    const cells = entries.map(({ slot }) => {
-      if (!coverageSlotMoves(slot).length) return '<td class="coverage-pending" aria-label="기술 입력 전">—</td>';
-      const count = coverageCountByType(type, slot);
-      return `<td class="${count ? 'coverage-hit' : 'coverage-none'}">${count}</td>`;
-    }).join('');
-    const total = coverageCountByType(type);
-    return `<tr><th scope="row"><span class="type-pill matchup-table-type t-${type}">${TYPE_KO[type]}</span></th>${cells}
-      <td class="summary ${total ? 'coverage-hit' : 'coverage-none'}">${total}</td></tr>`;
-  }).join(''));
+function coverageHolders(type, entries) {
+  return entries.flatMap(({slot,pokemon}) => {
+    const moves = [...new Set(coverageSlotMoves(slot).filter(move => coverageMoveType(slot,move) === type))];
+    return moves.length ? [{pokemon,moves}] : [];
+  });
 }
 
+function renderMatchupAttackDetail(holders) {
+  const target = document.getElementById('matchupAttackDetail');
+  const rows = holders.map(({pokemon,moves}) => `<tr><th scope="row">${escapeHTML(pkName(pokemon))}</th><td>${moves.map(m => escapeHTML(mvName(m))).join(' · ')}</td></tr>`);
+  const type = TYPE_KO[matchupAttackType];
+  const result = rows.length
+    ? `<table aria-label="${type} 기술 보유 포켓몬" class="ui-data-table data-table"><tbody>${rows.join('')}</tbody></table>`
+    : '<div class="ui-empty">입력된 기술 없음</div>';
+  renderTrustedHTML(target, `<div class="section-heading"><h3>${type} 기술</h3></div><div class="ui-surface">${result}</div>`);
+}
 
+function renderCoverageMatchupTable(entries = selectedMatchupEntries()) {
+  const grid = document.getElementById('matchupAttackTypes');
+  if (!entries.some(({slot}) => coverageSlotMoves(slot).length)) {
+    const message = entries.length ? '공격 기술을 입력하세요.' : '포켓몬을 선택하고 공격 기술을 입력하세요.';
+    renderTrustedHTML(grid, `<div class="ui-empty">${message}</div>`);
+    renderTrustedHTML(document.getElementById('matchupAttackDetail'),'');
+    return;
+  }
+  const types = BATTLE_TYPES.map(type => ({type, holders:coverageHolders(type,entries)}));
+  if (!matchupAttackType) matchupAttackType = types.find(row => row.holders.length).type;
+  renderTrustedHTML(grid, types.map(({type,holders}) => {
+    const count = holders.length;
+    return `<button type="button" class="ui-button ui-button--filter ui-select-trigger matchup-type-choice" data-attack-type="${type}" aria-pressed="${type === matchupAttackType}" aria-label="${TYPE_KO[type]} 기술 보유 ${count}마리">${renderToolTypePills([type])}<b>${count}</b></button>`;
+  }).join(''));
+  renderMatchupAttackDetail(types.find(row => row.type === matchupAttackType).holders);
+}
 
 let bind0420MatchupBound = false;
 function bind0420Matchup() {
-  if (bind0420MatchupBound) return;
+  if (bind0420MatchupBound || typeof document === 'undefined' || !document.getElementById) return;
+  const grid = document.getElementById('matchupAttackTypes');
+  const table = document.getElementById('matchupTable');
+  if (!grid?.addEventListener || !table?.addEventListener) return;
   bind0420MatchupBound = true;
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('resize', updateMatchupScrollHint);
-  }
+  grid.addEventListener('click', event => {
+    const choice = event.target.closest('[data-attack-type]');
+    if (!choice) return;
+    matchupAttackType = choice.dataset.attackType;
+    grid.querySelectorAll('[data-attack-type]').forEach(button => button.setAttribute('aria-pressed',String(button === choice)));
+    renderMatchupAttackDetail(coverageHolders(matchupAttackType,selectedMatchupEntries()));
+  });
+  const showCell = event => {
+    const button = event.target.closest('[data-matchup-info]');
+    if (!button) return;
+    document.getElementById('matchupCellDetail').textContent = button.dataset.matchupInfo;
+    if (button.classList.contains('matchup-cell') && button.tabIndex !== 0) {
+      table.querySelector('.matchup-cell[tabindex="0"]')?.setAttribute('tabindex','-1');
+      button.tabIndex = 0;
+    }
+  };
+  table.addEventListener('focusin',showCell);
+  table.addEventListener('click',showCell);
+  table.addEventListener('keydown',event => {
+    const button = event.target.closest('.matchup-cell');
+    const step = {ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[event.key];
+    if (!button || !step) return;
+    event.preventDefault();
+    const cell = button.closest('td');
+    const next = table.rows[cell.parentElement.rowIndex + step[0]]?.cells[cell.cellIndex + step[1]];
+    next?.querySelector('.matchup-cell')?.focus();
+  });
 }
 
-export { matchupSlots, matchupAbilities, matchupCoverageMoves, matchupMode, matchupCoverageField, MATCHUP_COL, matchupAbilityIds, matchupDefaultAbilityId, matchupSelectedAbilityId, matchupFormOptions, matchupSameFormFamily, matchupResolveItemForm, matchupSetSlotPokemon, matchupTypeRule, matchupDefenseEffect, defenseTypeProfile, coverageSlotMoves, coverageSlotHasType, coverageMoveType, coverageCountByType, renderMatchupModeTabs, renderMatchupSlots, wireMatchupSlots, coverageMovePool, matchupMoveMatchesQuery, matchupMoveOptionRows, renderMatchupCoverageInputs, wireMatchupCoverageInputs, renderMatchupCoverageField, renderMatchupLegend, renderMatchupTable, updateMatchupScrollHint, wireMatchupScrollHint, replaceMatchupColgroup, selectedMatchupEntries, configureMatchupTable, renderDefenseMatchupTable, renderCoverageMatchupTable, bind0420MatchupBound, bind0420Matchup };
+export { matchupSlots, matchupAbilities, matchupCoverageMoves, matchupMode, matchupCoverageField, matchupAbilityIds, matchupDefaultAbilityId, matchupSelectedAbilityId, matchupFormOptions, matchupSameFormFamily, matchupResolveItemForm, matchupSetSlotPokemon, matchupTypeRule, matchupDefenseEffect, defenseTypeProfile, coverageSlotMoves, coverageSlotHasType, coverageMoveType, coverageCountByType, renderMatchupModeTabs, renderMatchupSlots, wireMatchupSlots, coverageMovePool, matchupMoveMatchesQuery, matchupMoveOptionRows, renderMatchupCoverageInputs, wireMatchupCoverageInputs, renderMatchupCoverageField, renderMatchupLegend, renderMatchupTable, selectedMatchupEntries, renderDefenseMatchupTable, renderCoverageMatchupTable, bind0420MatchupBound, bind0420Matchup };
