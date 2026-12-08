@@ -362,74 +362,57 @@ async function main() {
     await client.evaluate("matchupSetSlotPokemon(0,'charizard');renderMatchupSlots();renderMatchupTable()");
     check(await client.evaluate("document.querySelectorAll('#matchupBody tr').length===18 && document.querySelectorAll('#matchupHead th').length===3"),'one Pokemon shows all 18 defense rows');
     await client.evaluate("document.querySelector('[data-matchup-mode=coverage]').click()");
-    check(await client.evaluate("document.getElementById('matchupBody').innerText.includes('공격 기술을 입력') && !document.querySelector('.coverage-miss') && document.querySelectorAll('.matchup-coverage-card').length===1"),'empty moves display an input prompt and only selected Pokemon get move cards');
+    check(await client.evaluate("document.getElementById('matchupAttackTypes').innerText.includes('공격 기술을 입력') && !document.querySelector('.coverage-miss') && document.querySelectorAll('.matchup-coverage-card').length===1"),'empty moves display an input prompt and only selected Pokemon get move cards');
     await client.evaluate("(() => {document.querySelector('.matchup-move-input').click();const input=document.querySelector('.picker-dialog input');input.value='웨더볼';input.dispatchEvent(new Event('input',{bubbles:true}));})()");
     await sleep(100);
     await client.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
     await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-    await sleep(150);
+    await client.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))',true);
     check(await client.evaluate("matchupCoverageMoves[0][0]==='weatherball' && coverageCountByType('Normal')===1"),'keyboard search selects Weather Ball and updates the table',JSON.stringify(await client.evaluate("({moves:matchupCoverageMoves[0],legal:PokemonById[matchupSlots[0]].ls.includes('weatherball'),focus:document.activeElement.outerHTML,options:[...document.querySelectorAll('.combobox-option')].slice(-5).map(e=>e.textContent)})")));
-    check(await client.evaluate("document.activeElement.matches('.matchup-move-input') && document.activeElement.value==='웨더볼'"),'selecting a move preserves keyboard focus');
+    check(await client.evaluate("document.activeElement.matches('.matchup-move-input') && document.activeElement.value==='웨더볼'"),'selecting a move preserves keyboard focus',await client.evaluate("JSON.stringify({focus:document.activeElement.tagName,classes:document.activeElement.className,value:document.activeElement.value,editor:document.querySelector('#matchupEditor').open})"));
     await client.evaluate("(() => {const select=document.getElementById('matchup-weather');select.value='Rain';select.dispatchEvent(new Event('change',{bubbles:true}));})()");
     check(await client.evaluate("coverageCountByType('Water')===1 && coverageCountByType('Normal')===0 && document.querySelector('.matchup-move-type-slot').innerText==='물'"),'weather selector updates the move badge and type distribution');
     await client.evaluate("document.querySelector('.matchup-move-clear').click()");
     check(await client.evaluate("!matchupCoverageMoves[0][0] && !document.querySelector('.matchup-move-type-slot').innerText && document.querySelector('.matchup-move-clear').disabled"),'clearing the selected move clears its type badge');
     await client.evaluate("matchupCoverageMoves[0][0]='weatherball';renderMatchupCoverageInputs();renderMatchupTable()");
     await client.evaluate("matchupSetSlotPokemon(1,'blastoise');renderMatchupSlots();renderMatchupCoverageInputs();renderMatchupTable()");
-    check(await client.evaluate("document.querySelectorAll('.coverage-pending').length===18 && document.getElementById('matchupLegend').innerText.includes('기술 입력 1/2 · — 미입력')"),'partially entered party distinguishes unknown from zero');
+    check(await client.evaluate("document.querySelectorAll('[data-attack-type]').length===18 && document.getElementById('matchupEditorCount').textContent==='기술 입력 1/2'"),'partially entered party distinguishes unknown from zero');
     await client.evaluate("document.querySelector('.matchup-move-clear:not(:disabled)').click()");
-    check(await client.evaluate("!matchupCoverageMoves[0][0] && document.getElementById('matchupBody').innerText.includes('공격 기술을 입력')"),'clearing the last move restores the prompt');
+    check(await client.evaluate("!matchupCoverageMoves[0][0] && document.getElementById('matchupAttackTypes').innerText.includes('공격 기술을 입력')"),'clearing the last move restores the prompt');
     await client.evaluate("['charizard','blastoise','venusaur','snorlax','delphoxmega','vaporeon'].forEach((id,i)=>matchupSetSlotPokemon(i,id));matchupSetSlotPokemon(3,'snorlax',{abilityId:'thickfat'});matchupCoverageMoves[0]=['weatherball','flamethrower',null,null];matchupCoverageMoves[1]=['surf',null,null,null];renderMatchupSlots();renderMatchupCoverageInputs();renderMatchupTable()");
-    const waitForScrollHint = () => waitFor(() => client.evaluate(`(() => {
-      const wrap = document.querySelector('#page-matchup .matchup-table-wrap');
-      const hint = document.getElementById('matchupScrollHint');
-      return wrap.clientWidth > 0 && !hint.hidden === (wrap.scrollWidth > wrap.clientWidth + 1);
-    })()`), 3000);
     for (const width of [1440,375,320]) {
       await setViewport(client,width,1000);
       for (const mode of ['defense','coverage']) {
-        await client.evaluate(`document.querySelector('[data-matchup-mode=${mode}]').click();document.querySelector('#matchupSlots').scrollIntoView({block:'start'})`);
-        await client.evaluate("document.querySelector('#page-matchup .matchup-table-wrap').scrollIntoView({block:'center',behavior:'instant'})");
-        await waitForScrollHint();
-        const layout=await client.evaluate(`(() => ({
-          width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,
+        await client.evaluate(`document.querySelector('[data-matchup-mode=${mode}]').click();document.getElementById('matchupEditor').open=true`);
+        const layout=await client.evaluate(`({
+          width:innerWidth, overflow:document.documentElement.scrollWidth-innerWidth,
           controls:[...document.querySelectorAll('#matchupSlots select')].map(el=>({
-            label:el.selectedOptions[0]?.textContent,width:el.getBoundingClientRect().width,
             textWidth:el.clientWidth-parseFloat(getComputedStyle(el).paddingLeft)-parseFloat(getComputedStyle(el).paddingRight),
             left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right
-          })),columns:document.querySelectorAll('#matchupHead th').length,
-          hint:!document.getElementById('matchupScrollHint').hidden
-        }))()`);
+          }))
+        })`);
         check(layout.overflow<=1,'no page overflow for '+mode+' at '+width+'px',JSON.stringify(layout));
         check(layout.controls.every(c=>c.textWidth>=55&&c.left>=0&&c.right<=width+1),'form and ability controls have readable text space at '+width+'px',JSON.stringify(layout));
-        const visibleSlots = await client.evaluate(`(() => {
-          const wrap = document.querySelector('#page-matchup .matchup-table-wrap');
-          const headers = [...document.querySelectorAll('#matchupHead th')];
-          const start = wrap.scrollLeft;
-          const bounds = wrap.getBoundingClientRect();
-          const left = bounds.left + wrap.clientLeft;
-          const right = left + wrap.clientWidth;
-          const stickyWidth = headers[0].getBoundingClientRect().width;
-          const reachable = headers.slice(1, -1).map(header => {
-            wrap.scrollLeft += header.getBoundingClientRect().right - right;
-            const box = header.getBoundingClientRect();
-            return box.left >= left + stickyWidth - 2 && box.right <= right + 2;
-          });
-          wrap.scrollLeft = start;
-          return reachable;
-        })()`);
-        check(layout.columns===8 && visibleSlots.length===6 && visibleSlots.every(Boolean),
-          'all six selected Pokemon remain reachable', JSON.stringify({layout,visibleSlots}));
-        if (width===1440 && mode==='defense') {
-          // A panel can change width without a window resize or a new party selection.
-          await client.evaluate("document.querySelector('.matchup-table-wrap').style.maxWidth='320px'");
-          await waitForScrollHint();
-          check(await client.evaluate("!document.getElementById('matchupScrollHint').hidden"),
-            'narrowing only the table region exposes the horizontal scroll hint');
-          await client.evaluate("document.querySelector('.matchup-table-wrap').style.removeProperty('max-width')");
-          await waitForScrollHint();
+        if (mode==='coverage') {
+          check(await client.evaluate("document.getElementById('matchupCoverageField').open=true;[...document.querySelectorAll('#matchupCoverageField select')].every(el=>el.getBoundingClientRect().width>=75&&el.getBoundingClientRect().right<=innerWidth)"),'weather and terrain controls stay readable at '+width+'px');
+          await client.evaluate("document.querySelector('[data-attack-type=Fire]').click()");
+          check(await client.evaluate("document.querySelectorAll('[data-attack-type] .type-pill').length===18 && document.getElementById('matchupAttackDetail').innerText.includes('화염방사')"),'type badges select actual moves at '+width+'px');
+          await client.evaluate("document.querySelector('[data-attack-type=Rock]').click()");
+          check(await client.evaluate("document.getElementById('matchupAttackDetail').innerText.includes('입력된 기술 없음')"),'zero holders have an empty detail at '+width+'px');
+        } else {
+          check(await client.evaluate(`(() => {
+            const wrap=document.getElementById('matchupDefense'), table=document.getElementById('matchupTable');
+            const rows=[...table.tBodies[0].rows];
+            const counts=rows.map(row=>[...row.querySelectorAll('[data-value]')].map(cell=>Number(cell.dataset.value)));
+            const extremes=Array.from(table.querySelectorAll('.eff-4,.eff-0'));
+            return ['.eff-4','.eff-0'].every(selector=>table.querySelector(selector)) &&
+              extremes.every(td=>getComputedStyle(td).outlineStyle==='solid' && getComputedStyle(td).outlineOffset==='-1px') &&
+              table.tHead.rows[0].cells.length===8 && wrap.scrollWidth<=wrap.clientWidth+1 &&
+              rows.every((row,i)=>row.cells[1].textContent===counts[i].filter(v=>v>=1).length+'/6') &&
+              counts.every((v,i)=>!i || counts[i-1].filter(x=>x>=1).length>=v.filter(x=>x>=1).length);
+          })()`),'six fixed party columns fit and consistency matches the displayed effects at '+width+'px');
         }
-        if (mode==='coverage') check(await client.evaluate("document.getElementById('matchupCoverageField').open=true;[...document.querySelectorAll('#matchupCoverageField select')].every(el=>el.getBoundingClientRect().width>=75&&el.getBoundingClientRect().right<=innerWidth)"),'weather and terrain controls stay readable at '+width+'px');
+        await client.evaluate("document.getElementById('matchupEditor').open=false");
         report.push({mode,...layout});
         await captureScreenshot(client,'matchup-'+mode+'-'+width);
       }
@@ -446,7 +429,7 @@ async function main() {
     }
     await captureScreenshot(client,'matchup-coverage-dark');
     await client.evaluate("document.documentElement.dataset.theme='light';document.querySelector('[data-matchup-mode=defense]').click()");
-    check(await client.evaluate("(() => { const row=[...document.querySelectorAll('#matchupBody tr')].find(r=>r.querySelector('.t-Fire'));return row.children[4].innerText.includes('0.5×')&&row.children[4].innerText.includes('두꺼운지방'); })()"),'defense cells show the corrected multiplier and ability together');
+    check(await client.evaluate("(() => { const row=[...document.querySelectorAll('#matchupBody tr')].find(r=>r.querySelector('.t-Fire'));const button=row.cells[5].querySelector('button');button.click();return button.textContent==='0.5×' && document.getElementById('matchupCellDetail').textContent.includes('잠만보 · 0.5× · 두꺼운지방'); })()"),'defense cells show the corrected multiplier and ability together');
     await client.evaluate("document.querySelector('.matchup-slot-clear[data-slot=\"0\"]').click()");
     check(await client.evaluate("matchupSlots[0]===null && matchupCoverageMoves[0].every(x=>x===null) && coverageCountByType('Fire')===0"),'removing a Pokemon clears its moves and counts');
     const exceptions=browserErrors.filter(e=>!/(net::ERR|Failed to load resource|favicon|pokeapi|pokemonshowdown)/i.test(e));

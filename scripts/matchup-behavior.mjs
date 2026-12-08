@@ -23,7 +23,7 @@ const source = fs.readdirSync(dir).filter(n => n.endsWith('.js') && !n.startsWit
 const api = new Function('document', 'window', `${source}\n
   return { PokemonById, MoveById, matchupSlots, matchupAbilities, matchupCoverageMoves, matchupCoverageField,
     matchupSetSlotPokemon, matchupDefenseEffect, defenseTypeProfile, coverageMoveType, coverageCountByType,
-    renderDefenseMatchupTable, renderCoverageMatchupTable, renderMatchupLegend, selectedMatchupEntries,
+    renderDefenseMatchupTable, renderCoverageMatchupTable, renderMatchupLegend, renderMatchupTable, selectedMatchupEntries,
     setMode: mode => matchupMode = mode };
 `)(document, { innerWidth: 1280, addEventListener() {} });
 let passed = 0;
@@ -95,11 +95,16 @@ test('Coverage counts Pokemon, rejects stale or status moves, and clears removed
 test('One Pokemon produces a defense table and empty move input is not a coverage failure', () => {
   fresh(); api.matchupSetSlotPokemon(0,'charizard'); api.renderDefenseMatchupTable();
   assert.equal((element('matchupBody').innerHTML.match(/<tr>/g)||[]).length,18);
-  api.renderCoverageMatchupTable(); assert(element('matchupBody').innerHTML.includes('공격 기술을 입력')); assert(!element('matchupBody').innerHTML.includes('coverage-miss'));
-  api.matchupSetSlotPokemon(1,'blastoise'); api.matchupCoverageMoves[0][0]='flamethrower'; api.renderCoverageMatchupTable();
-  assert.equal((element('matchupBody').innerHTML.match(/coverage-pending/g)||[]).length,18);
-  assert(element('matchupBody').innerHTML.includes('coverage-none'));
-  api.setMode('coverage'); api.renderMatchupLegend(); assert(element('matchupLegend').innerHTML.includes('기술 입력 1/2 · — 미입력'));
+  api.setMode('coverage'); api.renderMatchupTable();
+  assert(element('matchupAttackTypes').innerHTML.includes('공격 기술을 입력'));
+  api.matchupSetSlotPokemon(1,'blastoise'); api.matchupCoverageMoves[0]=['flamethrower','fireblast',null,null];
+  api.renderMatchupTable();
+  const grid = element('matchupAttackTypes').innerHTML;
+  assert.equal((grid.match(/data-attack-type=/g)||[]).length,18);
+  assert(grid.includes('불꽃 기술 보유 1마리') && grid.includes('물 기술 보유 0마리'));
+  assert.equal(element('matchupEditorCount').textContent,'기술 입력 1/2');
+  const detail = element('matchupAttackDetail').innerHTML;
+  assert(detail.includes('리자몽') && detail.includes('화염방사 · 불대문자'));
 });
 test('Conditional defense effects are disclosed for the selected ability', () => {
   fresh(); api.setMode('defense'); api.matchupSetSlotPokemon(0,'dragonite',{abilityId:'multiscale'}); api.renderMatchupLegend();

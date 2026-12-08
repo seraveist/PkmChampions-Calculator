@@ -26,21 +26,42 @@
 .matchup-move-clear { --ui-icon-size:16px;min-width:36px; }
 .matchup-results-panel { margin-top:24px; }
 .matchup-results-panel h3 { font-size:var(--text-section); }
-.matchup-scroll-hint { font-size:var(--text-meta);color:var(--muted); }
+.matchup-editor>summary { flex-wrap:wrap;font-size:var(--text-label); }
+.matchup-editor-body .field-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.matchup-editor-body { padding:0 14px 14px; }
+.matchup-cell-detail { font-size:var(--text-label); }
 .matchup-table-wrap { overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1px solid var(--line);border-radius:14px;max-height:76dvh; }
-.matchup-table { width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed; }
-.matchup-table th,.matchup-table td { text-align:center;vertical-align:middle;padding:10px 6px;border-bottom:1px solid var(--line);height:44px; }
-.matchup-table thead th { position:sticky;top:0;z-index:2;background:var(--panel);white-space:normal;overflow-wrap:anywhere; }
-.matchup-table tbody th { position:sticky;left:0;z-index:1;background:var(--panel); }
+.matchup-table {
+  --matchup-header:light-dark(#ebf0f5,#293647);
+  --matchup-count:light-dark(#f5f4f1,#2c2d31);
+  width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
+}
+.matchup-type-col { width:10%; }
+.matchup-count-col { width:11%; }
+.matchup-table th,.matchup-table td { text-align:center;vertical-align:middle;height:44px;padding:0;border-bottom:1px solid var(--line); }
+.matchup-table tr>*+* { border-inline-start:1px solid var(--color-border-soft); }
+.matchup-table tr>:nth-child(3) { border-inline-start-color:var(--color-border-default); }
+.matchup-table thead th { position:sticky;top:0;z-index:2;padding:8px 2px;background:var(--matchup-header);border-bottom-color:light-dark(#a8bacb,#56697d); }
+.matchup-table tbody th { position:sticky;left:0;z-index:1;background:var(--matchup-header); }
 .matchup-table thead th:first-child { left:0;z-index:3; }
-.matchup-table tr:last-child>* { border-bottom:0; }
-.matchup-table .summary { font-size:var(--text-label);font-weight:650;background:var(--input); }
-.matchup-table small { display:block;color:var(--muted); }
-.matchup-table .eff-4,.matchup-table .eff-2 { background:color-mix(in srgb,var(--color-side-attack) 12%,var(--panel));color:var(--color-side-attack-strong);font-weight:750; }
-.matchup-table .eff-025,.matchup-table .eff-05 { background:color-mix(in srgb,var(--color-side-defense) 10%,var(--panel));color:var(--color-side-defense-strong); }
-.matchup-table .eff-0 { background:color-mix(in srgb,var(--accent) 8%,var(--panel));color:var(--accent);font-weight:750; }
-.matchup-table .coverage-hit { color:var(--color-side-defense-strong);font-weight:750;background:color-mix(in srgb,var(--color-side-defense) 10%,var(--panel)); }
-.matchup-table .coverage-none,.matchup-table .coverage-pending { color:var(--muted); }
+.matchup-table tbody tr:last-child>* { border-bottom:0; }
+.matchup-table .summary { font-size:var(--text-label);font-weight:650;background:var(--matchup-count); }
+.matchup-cell,.matchup-pokemon-head { display:block;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:center; }
+.matchup-cell { padding:0 1px;min-height:43px;font-variant-numeric:tabular-nums; }
+.matchup-cell:focus-visible,.matchup-pokemon-head:focus-visible { outline-offset:-3px; }
+.matchup-pokemon-head { padding:0 2px;overflow-wrap:anywhere; }
+.matchup-pokemon-name { display:block; }
+.matchup-table .eff-1 { background:var(--panel);color:light-dark(#687581,#b1beca);font-size:var(--text-meta); }
+.matchup-table .eff-2 { background:light-dark(#fae8e7,#492f34);color:light-dark(#943b3e,#f7bdc0);font-weight:650; }
+.matchup-table .eff-05 { background:light-dark(#e2f2f4,#243b40);color:light-dark(#285b66,#b6e5e6);font-weight:500; }
+.matchup-table .eff-025 { background:light-dark(#99bde3,#304f75);color:light-dark(#193e68,#e5efff);font-weight:700; }
+.matchup-table .eff-4 { background:light-dark(#f5ceca,#5c3034);color:light-dark(#80292b,#ffe0de);--edge:light-dark(#aa4645,#e48583); }
+.matchup-table .eff-0 { background:light-dark(#efe6f6,#3f324c);color:light-dark(#553369,#eddbff);--edge:light-dark(#86649b,#bb98cf); }
+.matchup-table :is(.eff-4,.eff-0) { outline:1px solid var(--edge);outline-offset:-1px;font-weight:750; }
+.matchup-attack-types { display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:8px; }
+.matchup-attack-types>.ui-empty { grid-column:1/-1; }
+.matchup-type-choice { justify-content:space-between; }
+#matchupAttackDetail:not(:empty) { margin-top:20px; }
 .matchup-table-type { min-width:44px; }
 .empty-state-cell { color:var(--muted);padding:32px 12px; }
 .matchup-legend { display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:var(--text-meta);margin-top:12px; }
@@ -49,5 +70,18 @@
   .matchup-coverage-inputs { grid-template-columns:minmax(0,1fr); }
   .matchup-coverage-card { padding:12px; }
   .matchup-results-panel { margin-top:20px; }
+  .matchup-party-names,.matchup-pokemon-name,.matchup-sort { display:none; }
+  .matchup-type-col { width:16%; }
+  .matchup-count-col { width:12%; }
+  .matchup-table-type { min-width:0;padding-inline:3px; }
+  .matchup-table thead th { padding-inline:1px; }
+  .matchup-table .pokemon-sprite-slot { width:24px;height:24px; }
+  .matchup-cell { font-size:13px; }
+  .eff-1 .matchup-cell,.matchup-cell.long-value { font-size:var(--text-meta); }
+  .matchup-attack-types { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media(max-width:480px) { .matchup-slots { grid-template-columns:minmax(0,1fr);gap:10px; } }
+@media(max-width:350px) {
+  .matchup-cell { font-size:12px; }
+  .matchup-type-choice { padding-inline:6px; }
+}

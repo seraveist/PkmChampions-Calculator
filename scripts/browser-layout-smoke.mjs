@@ -1038,24 +1038,15 @@ async function main() {
       renderMatchupSlots();
       renderMatchupTable();
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const slot = document.querySelector('#matchupSlots .matchup-slot');
-      const slotHeight = slot.getBoundingClientRect().height;
-      const spriteDisplay = getComputedStyle(slot.querySelector('.matchup-slot-sprite')).display;
-      const centers = ['.matchup-slot-num', '.matchup-cb-input', '.matchup-slot-types', '.matchup-slot-clear']
-        .map(selector => slot.querySelector(selector)?.getBoundingClientRect())
-        .filter(Boolean)
-        .map(rect => Math.round(rect.top + (rect.height / 2)));
-      const hint = document.getElementById('matchupScrollHint');
       const compactHeaders = document.querySelectorAll('#matchupHead th').length;
-      const compact = document.getElementById('matchupTable').classList.contains('matchup-table-compact');
-      const compactHintVisible = !hint.hidden && getComputedStyle(hint).display !== 'none';
       ['charizard', 'blastoise', 'venusaur', 'pikachu', 'gengar', 'dragonite'].forEach((id, index) => {
         matchupSetSlotPokemon(index, id);
       });
       renderMatchupTable();
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       const fullHeaders = document.querySelectorAll('#matchupHead th').length;
-      const fullHintVisible = !hint.hidden && getComputedStyle(hint).display !== 'none';
+      const wrap = document.getElementById('matchupDefense');
+      const tableOverflow = wrap.scrollWidth - wrap.clientWidth;
       matchupSlots.fill(null);
       matchupAbilities.fill('');
       matchupSetSlotPokemon(0, 'delphoxmega', { abilityId: 'levitate' });
@@ -1066,31 +1057,25 @@ async function main() {
       const cellText = (type, index) => {
         const row = [...document.querySelectorAll('#matchupBody tr')]
           .find(candidate => candidate.querySelector('.matchup-table-type')?.classList.contains('t-' + type));
-        return row?.children[index]?.textContent.trim() || '';
+        return row?.querySelectorAll('[data-matchup-info]')[index]?.dataset.matchupInfo || '';
       };
-      const levitateLabel = cellText('Ground', 1);
-      const waterAbsorbLabel = cellText('Water', 2);
+      const levitateLabel = cellText('Ground', 0);
+      const waterAbsorbLabel = cellText('Water', 1);
       matchupSetSlotPokemon(0, 'delphox');
       renderMatchupTable();
       return {
         overflow: document.documentElement.scrollWidth - window.innerWidth,
-        slotHeight,
-        centerSpread: Math.max(...centers) - Math.min(...centers),
-        spriteDisplay,
         compactHeaders,
-        compact,
-        compactHintVisible,
         fullHeaders,
-        fullHintVisible,
+        tableOverflow,
         levitateLabel,
         waterAbsorbLabel,
-        baseDelphoxGround: cellText('Ground', 1),
+        baseDelphoxGround: cellText('Ground', 0),
       };
     })()`, true);
     check(matchup.overflow <= 1, 'mobile matchup has no horizontal page overflow', String(matchup.overflow));
-    check(matchup.slotHeight > 0 && matchup.slotHeight <= 112 && matchup.centerSpread <= 4 && matchup.spriteDisplay === 'none', 'mobile matchup keeps compact party slots with form and ability controls', JSON.stringify(matchup));
-    check(matchup.compact && matchup.compactHeaders === 3 && !matchup.compactHintVisible, 'mobile matchup omits empty comparison columns', JSON.stringify(matchup));
-    check(matchup.fullHeaders === 8 && matchup.fullHintVisible, 'mobile matchup announces scrolling only for a full comparison', JSON.stringify(matchup));
+    check(matchup.compactHeaders === 3, 'mobile matchup omits empty comparison columns', JSON.stringify(matchup));
+    check(matchup.fullHeaders === 8 && matchup.tableOverflow <= 1, 'mobile matchup fits all six party members', JSON.stringify(matchup));
     check(matchup.levitateLabel.includes('부유') && matchup.waterAbsorbLabel.includes('저수') && !matchup.baseDelphoxGround.includes('부유'), 'matchup displays concise ability immunity labels by selected form and ability', JSON.stringify(matchup));
     await checkAxe(client, 'matchup');
 

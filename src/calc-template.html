@@ -138,18 +138,29 @@
     <section id="page-matchup" class="page page-frame tool-page" role="tabpanel" aria-labelledby="nav-matchup" aria-hidden="true" hidden>
       <div class="page-heading"><h2>상성표</h2><button type="button" class="ui-label-action" data-party-import-target="matchup">파티 불러오기</button></div>
       <div class="matchup-mode-tabs" id="matchupModeTabs" aria-label="상성표 모드" role="tablist">
-        <button type="button" class="ui-button ui-button--filter matchup-mode-btn active" data-matchup-mode="defense" role="tab" aria-selected="true" tabindex="0">방어 상성</button>
-        <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 기술 타입 분포</button>
+        <button type="button" class="ui-button ui-button--filter matchup-mode-btn active" data-matchup-mode="defense" role="tab" aria-selected="true" tabindex="0">방어 일관성</button>
+        <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 타점</button>
       </div>
-      <div class="matchup-slots" id="matchupSlots"></div>
-      <details class="field-panel ui-surface" id="matchupCoverageField" hidden><summary class="ui-disclosure"><span class="field-label"><span data-ui-icon="settings"></span>필드 설정</span><span data-ui-icon="chevron"></span></summary><div class="field-controls">
-        <label class="form-field">날씨<span class="ui-select"><select class="ui-control" id="matchup-weather"><option value="none">없음</option><option value="Sun">쾌청</option><option value="Rain">비</option><option value="Sand">모래바람</option><option value="Snow">눈</option></select><span data-ui-icon="chevron"></span></span></label>
-        <label class="form-field">필드<span class="ui-select"><select class="ui-control" id="matchup-terrain"><option value="none">없음</option><option value="Electric">일렉트릭</option><option value="Grassy">그래스</option><option value="Misty">미스트</option><option value="Psychic">사이코</option></select><span data-ui-icon="chevron"></span></span></label>
-      </div></details>
-      <div class="matchup-coverage-inputs" id="matchupCoverageInputs"></div>
-      <section class="matchup-results-panel"><div class="section-heading"><h3 id="matchupTableTitle">방어 상성</h3><span class="matchup-scroll-hint" id="matchupScrollHint" role="status" hidden>좌우 스크롤</span></div>
-
-        <div class="matchup-table-wrap" role="region" aria-label="상성 결과 표" tabindex="0"><table class="ui-data-table matchup-table" id="matchupTable"><thead id="matchupHead"></thead><tbody id="matchupBody"></tbody></table></div>
+      <details class="field-panel ui-surface matchup-editor" id="matchupEditor" open>
+        <summary class="ui-disclosure"><strong id="matchupEditorLabel">파티 편집</strong><span class="matchup-party-names muted" id="matchupPartyNames"></span><span class="muted" id="matchupEditorCount"></span><span data-ui-icon="chevron"></span></summary>
+        <div class="matchup-editor-body">
+          <div class="matchup-slots" id="matchupSlots"></div>
+          <details class="field-panel ui-surface" id="matchupCoverageField" hidden><summary class="ui-disclosure"><span class="field-label"><span data-ui-icon="settings"></span>필드 설정</span><span data-ui-icon="chevron"></span></summary><div class="field-controls">
+            <label class="form-field">날씨<span class="ui-select"><select class="ui-control" id="matchup-weather"><option value="none">없음</option><option value="Sun">쾌청</option><option value="Rain">비</option><option value="Sand">모래바람</option><option value="Snow">눈</option></select><span data-ui-icon="chevron"></span></span></label>
+            <label class="form-field">필드<span class="ui-select"><select class="ui-control" id="matchup-terrain"><option value="none">없음</option><option value="Electric">일렉트릭</option><option value="Grassy">그래스</option><option value="Misty">미스트</option><option value="Psychic">사이코</option></select><span data-ui-icon="chevron"></span></span></label>
+          </div></details>
+          <div class="matchup-coverage-inputs" id="matchupCoverageInputs"></div>
+        </div>
+      </details>
+      <section class="matchup-results-panel">
+        <div class="section-heading"><h3 id="matchupTableTitle">방어 일관성</h3><span class="matchup-cell-detail muted" id="matchupCellDetail" role="status"></span></div>
+        <div class="matchup-table-wrap" id="matchupDefense" role="region" aria-labelledby="matchupTableTitle" tabindex="0">
+          <table class="ui-data-table matchup-table" id="matchupTable"><colgroup><col class="matchup-type-col"><col class="matchup-count-col"><col id="matchupPartyCols"></colgroup><thead id="matchupHead"></thead><tbody id="matchupBody"></tbody></table>
+        </div>
+        <div id="matchupAttack" hidden>
+          <div id="matchupAttackTypes" class="matchup-attack-types ui-surface" role="group" aria-labelledby="matchupTableTitle"></div>
+          <div id="matchupAttackDetail" aria-live="polite"></div>
+        </div>
         <div class="matchup-legend" id="matchupLegend"></div>
       </section>
     </section>

@@ -9,7 +9,7 @@ function applyParty(members) {
   });
   renderMatchupSlots();
   renderMatchupCoverageInputs();
-  renderMatchupTable();
+  renderMatchupTable({ resetEditor: true });
 }
 
 export const api = { applyParty, renderMatchupCoverageInputs, renderMatchupModeTabs, renderMatchupSlots, renderMatchupTable };
