@@ -126,7 +126,7 @@ function powerUiRefresh() {
   const target=document.getElementById('target-hp'),p=PokemonById[calc.def.pokemonIdx];
   if(target) {
     target.hidden=!p;
-    renderTrustedHTML(target,p ? `<span class="target-name">${escapeHTML(pkName(p))}</span><span class="target-health"><span>HP</span><strong>${sideCurrentHp((statsBySide.def || calcStats(calc.def)).hp,calc.def)}</strong></span>` : '');
+    renderTrustedHTML(target,p ? `<span class="target-name">${escapeHTML(pkName(p))}</span><span class="target-health"><span>현재 HP</span><strong>${sideCurrentHp((statsBySide.def || calcStats(calc.def)).hp,calc.def)} / ${(statsBySide.def || calcStats(calc.def)).hp}</strong></span>` : '');
   }
   renderTrustedHTML(document.getElementById('entry-effects'),calc.entryMeta.logs.map(log=>`<span class="ui-tag">${escapeHTML(log)}</span>`).join(''));
   const f=calc.field,labels=[f.gameType==='Singles' ? '싱글' : '더블'];

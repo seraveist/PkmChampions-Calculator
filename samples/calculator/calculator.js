@@ -37,7 +37,7 @@ function sampleSideMarkup(key) {
   const role = key === 'atk' ? '공격' : '방어';
   const picker = (kind,label,value,content,variant) => SampleUI.trigger(content, {'data-pick':kind,'data-side':key,title:value,'aria-haspopup':'dialog','aria-controls':'picker','aria-label':`${role} ${label}: ${value}`}, variant);
   const attribute = (kind, label, value) => picker(kind,label,value,`<small class="ui-select-label">${label}</small><strong class="ui-select-value">${sampleEscape(value)}</strong>`,'attribute ui-select-trigger--compact');
-  return `<div class="side-top"><span class="side-label">${role.toUpperCase()} <span aria-hidden="true">/ ${key === 'atk' ? 'ATTACK' : 'DEFENSE'}</span></span><span class="budget">노력치 <strong data-budget="${key}"></strong> / 66</span></div>
+  return `<div class="side-top"><span class="side-label">${role}</span><span class="budget">노력치 <strong data-budget="${key}"></strong> / 66</span></div>
     ${picker('pokemon','포켓몬',pkName(p),`${pokemonSpriteSlot(p)}<span class="pokemon-heading"><span class="pokemon-name">${sampleEscape(pkName(p))}</span><span class="type-list">${side.types.map(sampleType).join('')}</span></span>`,'pokemon-select')}
     <div class="attributes">${attribute('ability','특성',abName(AbilityById[side.ability]))}${attribute('item','도구',itName(ItemById[side.item]))}${attribute('nature','성격',NATURE_BY_ID[side.nature]?.ko || '노력')}</div>
     <table class="stat-table" aria-label="${role} 능력치"><colgroup><col>${sampleStats.map(() => '<col>').join('')}</colgroup>
@@ -111,7 +111,7 @@ function sampleRefresh({ fields = false, announce = false } = {}) {
   sampleUpdateField();
   const targetName = pkName(PokemonById[calc.def.pokemonIdx]);
   const targetHp = sideCurrentHp(calcStats(calc.def).hp,calc.def);
-  sampleEl('target-hp').innerHTML = `<span class="target-name" title="${sampleEscape(targetName)}">${sampleEscape(targetName)}</span> <span class="target-health"><span>HP</span> <strong>${targetHp}</strong></span>`;
+  sampleEl('target-hp').innerHTML = `<span class="target-name" title="${sampleEscape(targetName)}">${sampleEscape(targetName)}</span> <span class="target-health"><span>현재 HP</span> <strong>${targetHp} / ${calcStats(calc.def).hp}</strong></span>`;
   sampleEl('entry-effects').innerHTML = calc.entryMeta.logs.map(log => `<span class="ui-tag">${sampleEscape(log)}</span>`).join('');
   const focusSlot = focused?.dataset.moveSettings;
   const focusPickSlot = focused?.dataset.pick === 'move' ? focused.dataset.slot : null;
@@ -120,6 +120,7 @@ function sampleRefresh({ fields = false, announce = false } = {}) {
   if (focusSlot != null) document.querySelector(`[data-move-settings="${focusSlot}"]`)?.focus({preventScroll:true});
   if (focusPickSlot != null) document.querySelector(`[data-pick="move"][data-slot="${focusPickSlot}"]`)?.focus({preventScroll:true});
   if (fieldFocusIndex >= 0) sampleEl('field-controls').querySelectorAll('input,select')[fieldFocusIndex]?.focus({preventScroll:true});
+  if (sampleEl('move-settings').open) sampleUpdateMoveDetails();
   if (announce) {
     clearTimeout(sampleStatusTimer);
     sampleEl('calculation-status').textContent = '';
@@ -225,6 +226,14 @@ function sampleChoose(id) {
   document.querySelector(`[data-pick="${type}"][data-side="${key}"]${type === 'move' ? `[data-slot="${slot}"]` : ''}`)?.focus({preventScroll:true});
 }
 
+function sampleUpdateMoveDetails() {
+  const section = sampleEl('move-settings-body').querySelector('[data-calc-move-details]');
+  if (!section) return;
+  const details = powerUiMovePresentation(sampleMoveSlot,makeCalcState()).details;
+  section.querySelector('p').innerHTML = details;
+  section.hidden = !details;
+}
+
 function sampleOpenMoveSettings(slot) {
   sampleMoveSlot = slot;
   const s = state.atk;
@@ -253,6 +262,8 @@ function sampleOpenMoveSettings(slot) {
   if (m.variableBpKind === 'lastMoveFailedDouble') html += flag('lastMoveFailed','직전 기술 실패');
   if (m.variableBpKind === 'beatUpApprox') for (let i=0;i<battleMaxFallenAllies(state.field);i++) html += select(String(i),`참여 동료 ${i+1}`,[['','없음'],...POKEMON.filter(p => !p.mega).map(p => [p.id,pkName(p)])],s.beatUpParty[i] || '','member');
   sampleEl('move-settings-body').innerHTML = `<div class="move-settings-primary">${primary}</div>${html ? `<div class="move-settings-extra">${html}</div>` : ''}`;
+  sampleEl('move-settings-body').insertAdjacentHTML('beforeend','<details data-calc-move-details><summary>계산 내역</summary><p></p></details>');
+  sampleUpdateMoveDetails();
   sampleEl('move-settings').showModal();
 }
 

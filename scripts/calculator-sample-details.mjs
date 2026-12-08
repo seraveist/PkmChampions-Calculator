@@ -31,15 +31,19 @@ export async function verifyCalculatorSampleDetails({client,check,setViewport,ca
       const f=powerMoveField(s.atk,s.def,active.move,s.field);
       const plain=calculatePowerDamage({...s.atk,ability:''},s.def,active.move,f);
       const natural=calculatePowerDamage({...s.atk,ability:'',types:[active.result.moveType]},s.def,active.move,f);
-      const text=document.querySelector('[data-move-row="0"]').textContent;
+      sampleOpenMoveSettings(0);
+      const text=document.querySelector('[data-calc-move-details]').textContent;
+      document.getElementById('move-settings').close();
       state.def.ability='neutralizinggas';sampleRefresh();
       const gas=sampleCalculateSlot(0);
-      const suppressedText=document.querySelector('[data-move-row="0"]').textContent;
+      sampleOpenMoveSettings(0);
+      const suppressedText=document.querySelector('[data-calc-move-details]').textContent;
+      document.getElementById('move-settings').close();
       state.def.ability='';sampleRefresh();
       return {pokemon:'${pokemon}',ability:abName(AbilityById['${ability}']),active:active.result.damages,plain:plain.damages,natural:natural.damages,suppressed:gas.result.damages,text,suppressedText};
     })()`);
     check(JSON.stringify(data.active)===JSON.stringify(data.natural) && data.active.at(-1)>data.plain.at(-1),data.ability+' applies the same 1.5x STAB step as a matching native type');
-    check(data.text.includes(data.ability+' 자속 ×1.5'),data.ability+' is explicitly shown on the damage card');
+    check(data.text.includes(data.ability+' 자속 ×1.5'),data.ability+' appears in the move calculation details');
     check(JSON.stringify(data.suppressed)===JSON.stringify(data.plain) && !data.suppressedText.includes(data.ability+' 자속'),data.ability+' boost and tag both disappear under Neutralizing Gas');
     report.abilities.push(data);
   }
@@ -50,7 +54,9 @@ export async function verifyCalculatorSampleDetails({client,check,setViewport,ca
       sampleSetPokemon('atk',pokemon);state.atk.ability=ability;state.atk.moves=[move];
       sampleRenderSides();sampleRefresh();
       const out=sampleCalculateSlot(0);
-      cases.push({pokemon,ability,type:out.result.moveType,stab:getStabMod(out.calc.atk,out.result.moveType,out.result.koContext.atkAbility),text:document.querySelector('[data-move-row="0"]').textContent});
+      sampleOpenMoveSettings(0);
+      cases.push({pokemon,ability,type:out.result.moveType,stab:getStabMod(out.calc.atk,out.result.moveType,out.result.koContext.atkAbility),text:document.querySelector('[data-calc-move-details]').textContent});
+      document.getElementById('move-settings').close();
     }
     return cases;
   })()`);

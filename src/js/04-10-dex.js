@@ -137,10 +137,11 @@ function dexEmptyText(text) {
 }
 function dexDescriptionBlock(shortDesc, longDesc, source = '') {
   if (!shortDesc && !longDesc) return dexEmptyText('설명 데이터 없음');
-  let html = '';
-  if (shortDesc) html += `<div class="dex-desc-main">${source ? `<small>${escapeHTML(source)}</small> · ` : ''}${escapeHTML(shortDesc)}</div>`;
-  if (longDesc && longDesc !== shortDesc) html += `<div class="dex-desc-long"><small>Showdown 영문 참고 · 다른 룰의 조건 포함 가능</small><br>${escapeHTML(longDesc)}</div>`;
-  return html;
+  const english = longDesc && longDesc !== shortDesc;
+  const main = shortDesc || longDesc;
+  const provenance = [source, english ? 'Showdown 영문 참고 · 다른 룰의 조건 포함 가능' : ''].filter(Boolean).map(escapeHTML).join(' · ');
+  return `<div class="dex-desc-main">${escapeHTML(main)}</div>` + (provenance
+    ? `<details class="dex-desc-long"><summary>원문·출처</summary><small>${provenance}</small>${english && shortDesc ? '<p>' + escapeHTML(longDesc) + '</p>' : ''}</details>` : '');
 }
 function pokemonFormLabel(p) {
   if (!p?.forme) return '';
@@ -384,9 +385,9 @@ function paginateDex(data, tab = currentDex) {
 function renderDexPagination(tab, pageData) {
   const pagination = document.getElementById(`dexPagination-${tab}`);
   if (!pagination) return;
-  const { page, pageCount, total, start, end } = pageData;
+  const { page, pageCount, total } = pageData;
   renderTrustedHTML(pagination, `
-    <span class="dex-page-status">${total ? `${start}-${end} / ${total}` : '검색 결과 없음'}</span>
+    <span class="dex-page-status">${total ? `총 ${total}개` : '검색 결과 없음'}</span>
     <span class="dex-page-actions">
       <button type="button" class="ui-label-action dex-page-button" data-dex-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>이전</button>
       <span class="dex-page-current" aria-label="전체 ${pageCount}페이지 중 ${page}페이지">${page} / ${pageCount}</span>

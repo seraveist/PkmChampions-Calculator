@@ -3,7 +3,8 @@ import { validMoveHitCount, moveHitCountRange, AbilityById, BATTLE_TYPES, MoveBy
 import { battleMaxFallenAllies } from './02-engine.js';
 import { canEditMovePower, state } from './03-10-calc-state.js';
 import { powerUiMoveSlot, setPowerUiMoveSlot } from './03-32-calc-ui.js';
-import { powerUiRefresh } from './03-33-calc-ui-events.js';
+import { makeCalcState } from './03-40-calc-entry-effects.js';
+import { powerUiRefresh, powerUiCachedMoveViews } from './03-33-calc-ui-events.js';
 
 const powerUiEl=id=>document.getElementById(id);
 
@@ -45,12 +46,21 @@ function powerUiMoveSettingsMarkup(slot) {
   return `<div class="move-settings-primary">${primary}</div>${html ? `<div class="move-settings-extra">${html}</div>` : ''}`;
 }
 
+function updateMoveDetails(slot) {
+  const section = powerUiEl('calc-move-settings-body')?.querySelector('[data-calc-move-details]');
+  if (!section) return;
+  const details = powerUiCachedMoveViews(makeCalcState())[slot].details;
+  renderTrustedHTML(section.querySelector('p'), details);
+  section.hidden = !details;
+}
+
 function powerUiOpenMoveSettings(slot) {
   const html=powerUiMoveSettingsMarkup(slot);
   if(!html) return;
   setPowerUiMoveSlot(slot);
   powerUiEl('calc-move-settings-title').textContent=`${mvName(MoveById[state.atk.moves[slot]])} · 조건`;
-  renderTrustedHTML(powerUiEl('calc-move-settings-body'),html);
+  renderTrustedHTML(powerUiEl('calc-move-settings-body'),html + '<details data-calc-move-details><summary>계산 내역</summary><p></p></details>');
+  updateMoveDetails(slot);
   powerUiEl('calc-move-settings').showModal();
 }
 
@@ -67,6 +77,7 @@ function powerUiApplyMoveSetting(target) {
   } else if('member' in d) state.atk.beatUpParty[Number(d.member)]=target.value;
   else return;
   powerUiRefresh();
+  updateMoveDetails(powerUiMoveSlot);
 }
 
 

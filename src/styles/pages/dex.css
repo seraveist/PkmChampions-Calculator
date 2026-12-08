@@ -128,3 +128,6 @@
   .dex-page-actions { gap:6px; }
   .dex-page-button { padding-inline:8px; }
 }
+
+.dex-learnset-move-link .picker-move-detail { grid-template-columns:4.6em 2.2em minmax(0,1fr); }
+.dex-learnset-count:empty { display:none; }

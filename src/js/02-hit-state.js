@@ -36,7 +36,7 @@ function actualHitOutcomes(a, d, move, field) {
     for (let index = 0; index < (first.effectiveness === 0 ? 1 : variants[vi].hits); index++) {
       const next = new Map();
       const add = row => {
-        const k = `${row.hp}|${row.broken}|${row.used}|${row.damage}|${row.lastDamage}|${row.hits}|${row.contactLoss}|${!!row.exitThresholdCrossed}|${!!row.berserk}|${!!row.focusSashActivated}`;
+        const k = `${row.hp}|${row.broken}|${row.used}|${row.damage}|${row.lastDamage}|${row.hits}|${row.contactLoss}|${!!row.exitThresholdCrossed}|${!!row.berserk}|${!!row.focusSashActivated}|${row.survivalSource || ''}`;
         if (next.has(k)) next.get(k).chance += row.chance;
         else next.set(k, row);
       };
@@ -53,6 +53,7 @@ function actualHitOutcomes(a, d, move, field) {
           let damage = Math.min(current.hp, Math.max(0, raw));
           let used = current.used;
           let focusSashActivated = current.focusSashActivated;
+          let survivalSource = current.survivalSource;
           const blocked = shield && damage > 0;
           const shieldLoss = blocked ? Math.floor(model.maxHp * fractionValue(block.consumedHpFraction, 0)) : 0;
           const contactLoss = current.contactLoss + (damage > 0 ? contact : 0);
@@ -60,6 +61,7 @@ function actualHitOutcomes(a, d, move, field) {
           if (!blocked && raw >= current.hp && current.hp === model.maxHp && current.hp > 1 &&
               ((!used && first.koContext?.defItem === 'focussash') || first.koContext?.defAbility === 'sturdy')) {
             damage = current.hp - 1;
+            survivalSource = first.koContext.defAbility === 'sturdy' ? 'sturdy' : 'focussash';
             if (first.koContext?.defAbility !== 'sturdy' && first.koContext?.defItem === 'focussash') {
               used = true;
               focusSashActivated = true;
@@ -79,12 +81,12 @@ function actualHitOutcomes(a, d, move, field) {
           // Champions compares HP at the last damaging hit plus the whole move's
           // damage. A berry consumed between hits can raise the starting baseline.
           const exitThresholdCrossed = !!tracksExit && damage > 0 && current.hp + current.damage > model.maxHp / 2;
-          if (band) add({ contactLoss, exitThresholdCrossed, hp:1, broken:current.broken, used:false, damage:current.damage + current.hp - 1,
+          if (band) add({ survivalSource:'focusband', contactLoss, exitThresholdCrossed, hp:1, broken:current.broken, used:false, damage:current.damage + current.hp - 1,
             lastDamage:current.hp - 1, hits:current.hits + 1, chance:probability / 10 });
           const berserk = first.koContext.defAbility === 'berserk' && !suppressedSecondary(move,{atkAbility:first.koContext.atkAbility})
             && before.hp > 0 && before.hp <= model.maxHp/2 && before.hp + current.damage + damage > model.maxHp/2;
           const recovered = recoverPowerHit(before.hp, model.maxHp, before.used || removed, recovery, damage);
-          add({ contactLoss, exitThresholdCrossed, berserk, focusSashActivated, hp: Math.max(0, recovered.hp), broken: current.broken || !!blocked, used: recovered.used, damage: current.damage + damage,
+          add({ contactLoss, exitThresholdCrossed, berserk, focusSashActivated, survivalSource, hp: Math.max(0, recovered.hp), broken: current.broken || !!blocked, used: recovered.used, damage: current.damage + damage,
             lastDamage: damage, chance: probability * (band ? .9 : 1), hits: current.hits + (blocked || damage > 0 ? 1 : 0) });
         }
       }

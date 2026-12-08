@@ -256,8 +256,7 @@ function renderPokemonDetail(p, { fullPage = false, learnsetFilter = {} } = {}) 
         </section>
         ${relatedFormsHtml}
         <section class="dex-modal-section dex-detail-matchup">
-          <h3 class="dex-modal-section-title">방어 타입 상성</h3>
-          <p class="dex-reference-note">타입만 반영 · 특성·도구 제외</p>
+          <h3 class="dex-modal-section-title">방어 상성 (타입 기준)</h3>
           ${matchupHtml}
         </section>
       </div>
@@ -340,7 +339,7 @@ function renderLearnsetByType(learnable, filters = {}) {
         });
       }).join('')}
     </div>
-    <div class="dex-learnset-count" role="status">표시 ${filtered.length} / 전체 ${learnable.length}개</div>
+    <div class="dex-learnset-count" role="status">${filters.type || filters.category ? filtered.length + ' / ' + learnable.length + '개' : ''}</div>
   `;
 
   // 그룹 렌더 — 필터 적용
@@ -350,12 +349,11 @@ function renderLearnsetByType(learnable, filters = {}) {
     return `
       <div class="dex-learnset-type-header">
         ${dexTypePill(t)}
-        <span class="count">${moves.length}개</span>
       </div>
       <div class="dex-learnset-list">
         ${moves.map(m => {
           const tooltip = `${moveCategoryLabel(m.cat)} | 위력 ${movePowerLabel(m)} | 명중 ${moveAccuracyLabel(m)}`;
-          return uiButton(`<strong class="dex-link-text">${escapeHTML(mvName(m))}</strong><span class="picker-detail picker-move-detail">${dexTypePill(m.type)}<b class="picker-move-power">${movePowerLabel(m)}</b><span class="picker-move-category">${moveCategoryLabel(m.cat)}</span><span class="picker-description">${escapeHTML(m.desc || '')}</span></span>`, {
+          return uiButton(`<strong class="dex-link-text">${escapeHTML(mvName(m))}</strong><span class="picker-detail picker-move-detail"><b class="picker-move-power">${movePowerLabel(m)}</b><span class="picker-move-category">${moveCategoryLabel(m.cat)}</span><span class="picker-description">${escapeHTML(m.desc || '')}</span></span>`, {
             class: 'ui-button ui-button--option ui-option-row dex-link dex-learnset-move-link',
             'data-dex-link': 'move',
             'data-id': m.id,
@@ -386,6 +384,10 @@ function renderMoveDetail(m) {
   let multihit = '';
   if (m.mh) multihit = Array.isArray(m.mh) ? `${m.mh[0]}~${m.mh[1]}타` : `${m.mh}타`;
   const variableNote = movePowerNote(m);
+  const generated = m.descSource === '기술 데이터 요약';
+  const description = generated ? m.desc.split(' · ').filter(part => !/^(물리 공격|특수 공격|기본 위력 \d+|명중 (필중|\d+%)|우선도 [+-]?\d+)$/.test(part)).join(' · ') : m.desc;
+  const descriptionBlock = description || !generated ? dexDescriptionBlock(description, m.descLong, m.descSource)
+    : m.descLong ? `<details class="dex-desc-long"><summary>영문 참고</summary><small>Showdown · 다른 룰의 조건 포함 가능</small><p>${escapeHTML(m.descLong)}</p></details>` : '';
 
   // 사용 가능 포켓몬
   const users = (PokemonByMove[m.id] || []).slice().sort((a,b) => (a.koName||a.name).localeCompare(b.koName||b.name, 'ko'));
@@ -407,9 +409,9 @@ function renderMoveDetail(m) {
       <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? '—'}</b></div>
       ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ''}
     </div>
-    ${m.referenceTag ? `<div class="ui-frame dex-modal-section dex-reference-note">다른 작품의 참고 기술 · 현재 사용 가능 여부는 수록 포켓몬의 학습 목록을 확인하세요.</div>` : ''}
+    ${m.referenceTag && users.length ? `<div class="ui-frame dex-modal-section dex-reference-note">다른 작품의 참고 기술</div>` : ''}
     ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ''}
-    ${(m.desc || m.descLong) ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${dexDescriptionBlock(m.desc, m.descLong, m.descSource)}</div>` : ''}
+    ${(m.desc || m.descLong) && descriptionBlock ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descriptionBlock}</div>` : ''}
     <div class="ui-frame dex-modal-section">
       <div class="dex-modal-section-title">수록 포켓몬 중 학습 대상 (${users.length})</div>
       ${userList}
