@@ -138,7 +138,7 @@ export async function readDamageUiFlow() {
   result.reflectDealt = query('[data-rc-observed-field="dealt"][data-rc-field-key="defReflect"]')?.checked;
   result.reflectReceived = query('[data-rc-observed-field="received"][data-rc-field-key="defReflect"]')?.checked;
   result.opponentAbility = query('[data-rc-action="oppAbilityKnown"]')?.value;
-  // Confirm an observed hit, open its candidate and apply the starting conditions.
+  // Inspect an observed hit without leaving the reverse calculator.
   change(query('[data-rc-action="oppAbilityKnown"]'), 'levitate');
   const item = query('[data-rc-opp-item="known"]');
   item.click();
@@ -152,14 +152,9 @@ export async function readDamageUiFlow() {
   const row = query('[data-rc-toggle-result]');
   if (!row) throw new Error(document.querySelector('#rc-results-body').textContent);
   if (row.getAttribute('aria-expanded') !== 'true') row.click();
-  query('[data-rc-applyresult="0"]').click();
-  for (let n=0; query('#nav-calc').getAttribute('aria-selected') !== 'true' && n<100; n++)
-    await new Promise(resolve => setTimeout(resolve,20));
-  result.returnedToCalc = query('#nav-calc').getAttribute('aria-selected') === 'true';
-  result.returnedGravity = query('#gravity').checked;
-  result.returnedReflect = query('#defReflect').checked;
-  result.returnedAutoEntry = query('#autoEntry').checked;
-  result.returnedCard = card();
+  result.inspectedCandidate = document.getElementById(row.getAttribute('aria-controls')).hidden === false;
+  result.hasApplyAction = !!query('[data-rc-applyresult]');
+  result.stayedInReverse = query('#nav-revcalc').getAttribute('aria-selected') === 'true';
   return result;
 }
 
@@ -211,9 +206,7 @@ export function checkDamageUiFlow(r) {
   assert.equal(r.reflectDealt, true);
   assert.equal(r.reflectReceived, false);
   assert.equal(r.opponentAbility, 'unknown');
-  assert.equal(r.returnedToCalc, true);
-  assert.equal(r.returnedGravity, true);
-  assert.equal(r.returnedReflect, true);
-  assert.equal(r.returnedAutoEntry, false);
-  assert.ok(r.returnedCard.ko.includes('타'));
+  assert.equal(r.inspectedCandidate, true);
+  assert.equal(r.hasApplyAction, false);
+  assert.equal(r.stayedInReverse, true);
 }

@@ -26,7 +26,7 @@ const FINE_TUNE_MODULES = [
 ];
 const REVERSE_EVENT_MODULES = [
   ['04-44-revcalc-events.js', 'rcSyncInputsFromDom'],
-  ['04-45-revcalc-actions.js', 'rcApplyResultToCalc'],
+  ['04-45-revcalc-actions.js', 'loadSideToRevCalc'],
 ];
 const PARTY_MODULE_SIZE_BUDGET = 34 * 1024;
 const CALC_COMBOBOX_MODULE_SIZE_BUDGET = 34 * 1024;

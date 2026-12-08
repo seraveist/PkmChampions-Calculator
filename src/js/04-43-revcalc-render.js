@@ -135,8 +135,7 @@ function rcRenderFollowupMoveChip(analysis, role = 'my', hideOrder = false) {
   const category = analysis.categories?.length === 1 ? analysis.categories[0] : move.cat;
   const typeBadges = renderToolTypePills(types.filter(Boolean));
   const orderLabel = hideOrder ? '' : rcOrderLabel(analysis, role);
-  const orderClass = orderLabel === '선공' ? 'first' : 'mixed';
-  const name = '<div class="rc-followup-move"><b>' + escapeHTML(mvName(move)) + '</b><span class="rc-followup-meta">' + typeBadges + '<span>' + escapeHTML(calcMoveCategoryLabel(category)) + '</span></span></div>';
+  const name = '<div class="rc-followup-move"><b>' + escapeHTML(mvName(move)) + '</b><span class="rc-followup-meta">' + typeBadges + '<span>' + escapeHTML(calcMoveCategoryLabel(category)) + '</span></span>' + rcOrderTag(orderLabel) + '</div>';
   if (analysis.statusMove) return '<div class="rc-followup-chip status">' + name + '</div>';
   if (analysis.unavailable || !summary) {
     const reason = (analysis.badges || []).join(' · ')
@@ -148,11 +147,14 @@ function rcRenderFollowupMoveChip(analysis, role = 'my', hideOrder = false) {
   const unresolved = summary.koState === '조건 확인 필요' && summary.rawMin === 0 && summary.rawMax === 0;
   const damage = unresolved ? '<strong>—</strong>' : '<strong>' + rcResultRange(summary.pctMin,summary.pctMax,1) + '<small>%</small></strong><span class="rc-damage-raw">' + rcResultRange(summary.rawMin,summary.rawMax) + ' HP</span>';
   return '<div class="rc-followup-chip">' + name +
-    (orderLabel ? '<span class="rc-move-order rc-order--' + orderClass + '">' + escapeHTML(orderLabel) + '</span>' : '') +
     '<div class="rc-followup-damage">' + damage + '</div><span class="rc-followup-ko ' + koClass + '">' + escapeHTML(koText) + '</span></div>';
 }
 
-function rcRenderNextStateSummary(summary, role) {
+function rcOrderTag(label) {
+  return label ? '<span class="rc-move-order rc-order--' + (label === '선공' ? 'first' : 'mixed') + '">' + escapeHTML(label) + '</span>' : '';
+}
+
+function rcRenderNextStateSummary(summary, role, order = '') {
   if (!summary?.[role]) return '';
   const labels = {atk:'공격',def:'방어',spa:'특공',spd:'특방',spe:'속도'};
   const signed = n => n > 0 ? '+' + n : String(n);
@@ -169,12 +171,25 @@ function rcRenderNextStateSummary(summary, role) {
   const otherEvents = events.filter(event=>!rankPattern.test(event)).map(event=>event.replace(' (일부 후보)',' (일부)').replace('대검돌격 · 다음 행동 전까지 받는 피해 ×2','대검돌격 · 받는 피해 ×2'));
   const tags = [...ranks,...otherEvents];
   const clamp = n => Number.isFinite(n) ? Math.max(0,Math.min(100,n)) : 0;
-  const content = '<div class="rc-state-side rc-state-side--' + role + '"><div class="rc-state-identity"><span>' + (role === 'my' ? '내' : '상대') + '</span><strong title="' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '">' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '</strong></div>' +
+  const content = '<div class="rc-state-side rc-state-side--' + role + '"><div class="rc-state-identity"><span>' + (role === 'my' ? '내' : '상대') + '</span><strong title="' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '">' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '</strong>' + rcOrderTag(order) + '</div>' +
     '<div class="rc-state-health"><div class="rc-state-hp"><span>HP</span><strong>' + rcResultRange(row.hpMin,row.hpMax) + '</strong><small>' + rcResultRange(row.pctMin,row.pctMax,1) + '%</small></div>' +
     '<div class="ui-meter rc-state-meter" aria-hidden="true"><span class="ui-meter-fill rc-state-max" data-rc-hp-fill="' + clamp(row.pctMax) + '"></span><span class="ui-meter-fill rc-state-min" data-rc-hp-fill="' + clamp(row.pctMin) + '"></span></div>' +
     '</div>' +
     (tags.length ? '<div class="rc-state-events">' + tags.map(tag=>'<span class="ui-tag">' + escapeHTML(tag) + '</span>').join('') + '</div>' : '') + '</div>';
   return '<div class="rc-next-state">' + content + '</div>';
+}
+
+function rcRenderForecastSide(report, role) {
+  const moves = report[role] || [];
+  const orders = moves.filter(entry => entry.summary && !entry.statusMove && !entry.unavailable).map(entry => rcOrderLabel(entry,role));
+  const sharedOrder = report.state?.[role] && orders.length > 1 && orders.every(order => order === orders[0]) ? orders[0] : '';
+  const mySide = role === 'my';
+  const title = mySide ? '내 기술' : '상대 관측 기술';
+  const basis = mySide ? '상대 최대 HP 기준' : '내 최대 HP 기준';
+  return `<section class="rc-duel-side rc-duel-side--${role}" aria-label="${title}">
+    ${rcRenderNextStateSummary(report.state,role,sharedOrder)}
+    <div class="rc-followup-grid" title="${basis}">${moves.map(entry => rcRenderFollowupMoveChip(entry,role,!!sharedOrder)).join('') || '<span class="rc-mini-note">기술 미입력</span>'}</div>
+  </section>`;
 }
 
 function rcRenderCandidateHeader(c, i, speedActive, expanded) {
@@ -184,7 +199,7 @@ function rcRenderCandidateHeader(c, i, speedActive, expanded) {
   const item = c.item ? itName(ItemById[c.item] || {name:c.item}) : rcKnownOpponentItem() === null ? '도구 미관측' : '';
   const abilities = rcCandidateAbilityIds(c).map(id=>abName(AbilityById[id] || {name:id}));
   const label = ['후보 ' + (i+1),nature,item,...abilities,expanded ? '접기' : '펼치기'].filter(Boolean).join(' · ');
-  const tags = (item ? '<span class="rc-result-item">' + escapeHTML(item) + '</span>' : '') + abilities.map(name=>'<span class="rc-result-ability">' + escapeHTML(name) + '</span>').join('');
+  const tags = (item ? '<span class="rc-result-item">' + escapeHTML(item) + '</span>' : '') + (abilities.length ? '<span class="rc-result-ability">' + escapeHTML(abilities.join(' / ')) + '</span>' : '');
   const evs = parts.map(part=>'<span class="rc-result-ev"><small>' + escapeHTML(part[0]) + '</small><b>' + escapeHTML(part.slice(1)) + '</b></span>').join('');
   return '<button type="button" class="ui-button rc-result-rank" data-rc-toggle-result="' + i + '" aria-label="' + escapeHTML(label) + '" aria-describedby="rc-candidate-values-' + i + '" aria-expanded="' + expanded + '" aria-controls="rc-candidate-details-' + i + '">' +
     '<span class="rc-candidate-index">' + String(i+1).padStart(2,'0') + '</span><span class="rc-result-title"><b class="rc-result-nature-badge">' + escapeHTML(nature) + '</b>' + tags + '</span>' + RotomUI.icon('chevron') +
@@ -246,18 +261,10 @@ function renderRevCalcResults() {
     .map(v => parseInt(v,10)).filter(v => Number.isInteger(v) && v >= 0 && v < r.results.length));
   const rows = r.results.map((c,i) => {
     const expanded = openIndexes.has(i), report = c.cardReport?.key === rcForecastKey() ? c.cardReport : null;
-    const moves = (role,title,note) => {
-      const group = report?.[role] || [];
-      const labels = group.filter(move => move.summary && !move.statusMove && !move.unavailable).map(move => rcOrderLabel(move,role));
-      const common = labels.length > 1 && labels.every(label => label === labels[0]) ? labels[0] : '';
-      return '<section class="' + (role === 'my' ? 'rc-followup-panel' : 'rc-prediction-panel') + '"><div class="rc-followup-head"><h4><span>' + title + '</span></h4><small>' + [note,common].filter(Boolean).join(' · ') + '</small></div><div class="rc-followup-grid">' +
-      (group.map(analysis=>rcRenderFollowupMoveChip(analysis,role,!!common)).join('') || '<span class="rc-mini-note">기술 미입력</span>') + '</div></section>';
-    };
     return '<article class="rc-result-row rc-form-result ' + (expanded ? 'open' : 'collapsed') + '">' +
       rcRenderCandidateHeader(c,i,r.speedActive,expanded) +
       '<div class="rc-result-expanded-body" id="rc-candidate-details-' + i + '" ' + (expanded ? '' : 'hidden') + '>' +
-      (expanded ? (report ? '<div class="rc-followup-head"><h4>다음 턴 시작 상태</h4></div><div class="rc-duel-grid">' + ['my','opp'].map(role=>'<section class="ui-frame ui-frame--' + role + ' rc-duel-side">' + rcRenderNextStateSummary(report.state,role) + moves(role,role==='my' ? '내 기술' : '상대 관측 기술',role==='my' ? '상대 최대 HP 기준' : '내 최대 HP 기준') + '</section>').join('') + '</div>' : '<p class="rc-mini-note" role="status">다음 턴 정보 갱신 중</p>') : '') +
-      (expanded ? `<button type="button" class="ui-button" data-rc-applyresult="${i}">관측 시작 조건으로 대표 배분 적용</button>` : '') +
+      (expanded ? (report ? '<h4 class="rc-turn-title">다음 턴</h4><div class="rc-duel-grid">' + ['my','opp'].map(role => rcRenderForecastSide(report,role)).join('') + '</div>' : '<p class="rc-mini-note" role="status">다음 턴 정보 갱신 중</p>') : '') +
       '</div></article>';
   }).join('');
   renderTrustedHTML(container,

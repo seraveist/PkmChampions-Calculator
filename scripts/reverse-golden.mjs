@@ -290,7 +290,7 @@ for (const className of [
   '.rc-followup-grid',
   '.rc-followup-chip',
   '.rc-result-title',
-  '.rc-prediction-panel',
+  '.rc-duel-side',
 ]) {
   assertIncludes(reverseCss, className, `Reverse CSS defines ${className}`);
 }
@@ -380,23 +380,24 @@ const rankedHtml = reverseRenderedHtml();
 assertOk(!/H32 우선|개 후보|rc-candidate-count/.test(rankedHtml), 'Reverse briefing omits candidate and group bookkeeping');
 assertNotIncludes(rankedHtml, '완성 66', 'Reverse rows omit allocation bookkeeping');
 assertIncludes(rankedHtml, 'rc-result-example', 'Reverse rows retain a compact example allocation');
-assertNotIncludes(rankedHtml, '<span>내 기술</span>', 'Reverse rows start collapsed without follow-up damage section');
+assertNotIncludes(rankedHtml, 'aria-label="내 기술"', 'Reverse rows start collapsed without follow-up damage section');
 assertIncludes(rankedHtml, 'data-rc-move-picker="predictedOppMove"', 'Reverse exposes the shared observed-move comparison selector');
 assertNotIncludes(rankedHtml, 'rc-next-rank-panel', 'Reverse does not require manual re-entry of automatic rank changes');
 assertIncludes(rankedHtml, 'rc-result-nature-badge', 'Reverse rows render nature as a badge');
 api.revCalcState.openResultIndexes = [0, 1];
 const expandedHtml = reverseRenderedHtml();
-assertIncludes(expandedHtml, '<span>내 기술</span>', 'Reverse expanded rows show follow-up damage section');
+assertIncludes(expandedHtml, 'aria-label="내 기술"', 'Reverse expanded rows show follow-up damage section');
 assertIncludes(expandedHtml, 'rc-followup-chip', 'Reverse expanded rows render follow-up damage chips');
 assertIncludes(expandedHtml, 'rc-followup-damage', 'Reverse expanded rows color follow-up damage predictions');
 assertIncludes(expandedHtml, 'data-rc-move-picker="predictedOppMove"', 'Reverse expanded row renders predicted move as a compact combobox');
 assertNotIncludes(expandedHtml, '랭크 변화 없음', 'Reverse expanded row omits unchanged ranks');
 assertIncludes(expandedHtml, 'rc-state-hp', 'Reverse expanded row highlights next-turn HP');
 assertIncludes(expandedHtml, '상대 관측 기술', 'Reverse expanded row labels observed opponent moves');
+assertNotIncludes(expandedHtml, 'data-rc-applyresult', 'Reverse candidates are read-only forecasts');
 assertIncludes(expandedHtml, 'rc-form-result open', 'Reverse can keep multiple result cards open');
 assertNotIncludes(rankedHtml, 'class="rc-results-summary"', 'Reverse rendered results omit the old mode summary panel');
 assertNotIncludes(rankedHtml, 'rc-result-stars', 'Reverse rendered results omit internal match score column');
-assertIncludes(expandedHtml, '다음 턴 시작 상태', 'Reverse expanded row shows the final state used by the card');
+assertIncludes(expandedHtml, '>다음 턴</h4>', 'Reverse expanded row shows the final state used by the card');
 assertNotIncludes(rankedHtml, '추천 기술', 'Reverse provides comparison data without a recommended action');
 assertNotIncludes(rankedHtml, '남은 포인트는 미관측 스탯으로 66까지 배분됩니다', 'Reverse briefing omits the old leftover-budget sentence');
 

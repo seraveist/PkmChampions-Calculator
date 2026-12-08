@@ -966,68 +966,68 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .rc-result-title { display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-width:0;font-size:var(--text-compact);line-height:1.5;font-weight:400; }
 .rc-result-nature-badge { color:var(--accent);font-size:var(--text-subheading);font-weight:750; }
 .rc-result-item,.rc-result-ability { color:var(--muted); }
-.rc-profile-values { grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;min-width:0; }
+.rc-profile-values { grid-column:2/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;min-width:0; }
 .rc-result-evs { display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;min-width:0;font-size:var(--text-compact);line-height:1.5; }
 .rc-result-ev { display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums; }
 .rc-result-ev small { font-size:var(--text-label);color:var(--muted);font-weight:500; }
 .rc-result-ev b { font-weight:750; }
 .rc-result-example { display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-width:0;font-size:var(--text-meta);line-height:1.5;color:var(--muted);font-weight:400; }
 .rc-result-example b { font-size:inherit;font-weight:500;font-variant-numeric:tabular-nums; }
-.rc-result-expanded-body { min-width:0;display:grid;gap:12px;padding:12px;border-top:1px solid var(--line); }
-.rc-followup-head { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px; }
-.rc-followup-head h4 { font-size:var(--text-subheading);font-weight:750;line-height:1.5; }
-.rc-followup-head>small { font-size:var(--text-meta);font-weight:400;color:var(--muted); }
-.rc-state-side { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:8px 12px;min-width:0;background:var(--input);padding:10px;border-radius:8px; }
+.rc-result-expanded-body { min-width:0;display:grid;gap:10px;padding:12px 16px 14px;border-top:1px solid var(--line); }
+.rc-turn-title { font-size:var(--text-label);font-weight:700;color:var(--muted); }
+.rc-duel-grid { display:grid;gap:12px; }
+.rc-duel-side { min-width:0;container-type:inline-size; }
+.rc-state-side { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-width:0;background:var(--input);padding:7px 12px;border-inline-start:3px solid var(--meter-color);border-radius:6px; }
 .rc-state-side--my { --meter-color:var(--color-side-attack);--state-color:var(--color-side-attack-strong); }
 .rc-state-side--opp { --meter-color:var(--color-side-defense);--state-color:var(--color-side-defense-strong); }
 .rc-state-identity { display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap; }
-.rc-state-identity>span { font-size:var(--text-meta);font-weight:650;color:var(--state-color); }
+.rc-state-identity>span:first-child { font-size:var(--text-meta);font-weight:650;color:var(--state-color); }
 .rc-state-identity>strong { font-size:var(--text-compact);font-weight:750;line-height:1.4;overflow:hidden;text-overflow:ellipsis; }
-.rc-state-health { display:grid;gap:4px;min-width:0; }
+.rc-state-health { display:flex;align-items:center;justify-content:end;flex-wrap:wrap;gap:4px 10px;min-width:0; }
 .rc-state-hp { display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 5px;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap; }
 .rc-state-hp>span,.rc-state-hp>small { font-size:var(--text-label);color:var(--muted);font-weight:400; }
 .rc-state-hp>strong { font-size:var(--text-subheading);font-weight:750; }
-.rc-state-meter { position:relative; }
+.rc-state-meter { position:relative;width:76px; }
 .rc-state-meter>.ui-meter-fill { position:absolute;inset:0 auto 0 0; }
 .rc-state-max { opacity:.3; }
 .rc-state-events { grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px; }
 .rc-state-events>.ui-tag { background:var(--panel);color:var(--ink);line-height:1.5; }
-.rc-duel-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
-.rc-duel-side { display:grid;gap:10px;align-content:start;container-type:inline-size; }
-.rc-result-expanded-body>.rc-followup-head { margin-bottom:0; }
-.rc-next-state,.rc-followup-panel,.rc-prediction-panel { min-width:0; }
-.rc-followup-panel>.rc-followup-head h4 { color:var(--color-side-attack-strong); }
-.rc-prediction-panel>.rc-followup-head h4 { color:var(--color-side-defense-strong); }
-.rc-followup-grid { display:grid; }
-.rc-followup-chip { display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:6px 8px;min-width:0;padding:10px 0;border-bottom:1px solid var(--line); }
-.rc-followup-chip:first-child { padding-top:2px; }
-.rc-followup-chip:last-child { padding-bottom:0;border-bottom:0; }
-.rc-followup-move { display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0; }
-.rc-followup-move>b { font-size:var(--text-subheading);font-weight:750;line-height:1.5; }
-.rc-followup-meta { display:inline-flex;align-items:center;gap:4px;font-size:var(--text-meta);line-height:1.5;color:var(--muted); }
-.rc-move-order { grid-column:2;grid-row:1;justify-self:end;font-size:var(--text-label);font-weight:700;line-height:1.5;white-space:nowrap; }
+.rc-followup-grid { display:grid;padding-inline:12px; }
+.rc-followup-chip { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(6em,auto);align-items:center;gap:4px 20px;padding:9px 0;min-width:0;border-bottom:1px solid var(--line); }
+.rc-followup-chip:last-child { border-bottom:0; }
+.rc-followup-move,.rc-followup-meta { display:flex;align-items:center; }
+.rc-followup-meta { gap:5px; }
+.rc-followup-move { flex-wrap:wrap;min-width:0;gap:4px 8px; }
+.rc-followup-move>b { font-size:var(--text-subheading);font-weight:700;overflow-wrap:anywhere; }
+.rc-followup-meta,.rc-damage-raw,.rc-move-unavailable { font-size:var(--text-meta);color:var(--muted); }
+.rc-move-order { font-size:var(--text-label);font-weight:650;white-space:nowrap; }
 .rc-order--first { color:var(--color-status-positive); }
 .rc-order--mixed { color:var(--muted); }
-.rc-followup-damage { grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:start;gap:2px;min-width:0;font-variant-numeric:tabular-nums; }
-.rc-followup-damage>strong { font-size:var(--text-result-compact);font-weight:800;line-height:1.25;letter-spacing:-.4px;white-space:nowrap; }
-.rc-followup-damage>strong>small { font-size:var(--text-label);font-weight:650;letter-spacing:0; }
-.rc-damage-raw { font-size:var(--text-meta);line-height:1.5;color:var(--muted); }
-.rc-followup-ko { grid-column:2;grid-row:2;align-self:start;padding-top:5px;font-size:var(--text-subheading);font-weight:750;line-height:1.5;text-align:right; }
+.rc-followup-damage { display:grid;grid-template-columns:minmax(0,1fr) 13ch;align-items:baseline;justify-items:end;gap:2px 8px;min-width:0;font-variant-numeric:tabular-nums; }
+.rc-followup-damage>strong { font-size:var(--text-result-compact);font-weight:750;line-height:1.2;white-space:nowrap; }
+.rc-followup-damage>strong>small { font-size:var(--text-label);font-weight:600; }
+.rc-damage-raw { white-space:nowrap; }
+.rc-followup-ko { justify-self:end;font-size:var(--text-compact);font-weight:700;white-space:nowrap; }
 .rc-followup-ko.ko-certain { color:var(--color-side-attack-strong); }
 .rc-followup-ko.ko-none { color:var(--muted); }
-.rc-move-unavailable { grid-column:1/-1;font-size:var(--text-label);color:var(--muted);line-height:1.5; }
+.rc-move-unavailable { grid-column:2/-1;text-align:right; }
+.rc-followup-grid>.rc-mini-note { padding-block:8px; }
 .rc-exchange-summary { display:grid;gap:8px; }
 .rc-exchange-summary h3 { font-size:var(--text-subheading); }
-@container (max-width:320px) {
-.rc-followup-damage { display:contents; }
-.rc-followup-damage>strong { grid-column:1/-1;grid-row:2; }
-.rc-damage-raw { grid-column:1;grid-row:3; }
-.rc-followup-ko { grid-column:2;grid-row:3;align-self:center;padding-top:0;font-size:var(--text-label); }
+@container (max-width:600px) {
+.rc-state-side { padding:6px 8px;gap:4px 8px; }
+.rc-state-health { display:grid;justify-items:end; }
+.rc-state-hp { justify-content:end; }
+.rc-state-meter { width:100%; }
+.rc-followup-grid { padding-inline:8px; }
+.rc-followup-chip { grid-template-columns:minmax(0,1fr) auto;gap:3px 8px; }
+.rc-followup-move { grid-column:1/-1; }
+.rc-followup-damage { display:flex;flex-wrap:wrap;justify-content:start; }
+.rc-move-unavailable { grid-column:1/-1;text-align:start; }
 }
 .rc-reference-moves { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
 @media(max-width:900px) {
 .rc-grid { grid-template-columns:minmax(0,1fr);gap:14px; }
-.rc-duel-grid { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:700px) {
 .rc-stage-panel { margin-top:14px; }
@@ -1036,7 +1036,8 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .rc-observed-row { grid-template-columns:minmax(0,1fr) 108px; }
 .rc-extra-body { padding-inline:12px; }
 .rc-result-rank { padding:12px;gap:8px; }
-.rc-duel-side { padding:10px; }
+.rc-result-expanded-body { padding:10px; }
+.rc-profile-values { grid-column:1/-1; }
 }
 @media(max-width:360px) {
 .rc-reference-moves { grid-template-columns:minmax(0,1fr); }
@@ -12906,62 +12907,6 @@ var(--bg-input);
       fickleBeamMode: side.fickleBeamMode || "auto"
     };
   }
-  function rcRestoreObservedMoves(side, moves, role, selected, bp, field) {
-    const options = revCalcState.observedMoveOptions?.[role] || {};
-    const count = Math.min(RC_MOVESET_SIZE, moves.length);
-    for (let slot = 0; slot < RC_MOVESET_SIZE; slot++) {
-      const id = moves[slot] || "";
-      if (side.moves[slot] !== id) setCalcMoveSlot(side, slot, id);
-      if (!id) continue;
-      if (id !== selected) continue;
-      side.moveCriticalOverrides[slot] = !!field.isCritical;
-      side.moveBpOverrides[slot] = normalizeManualBp(bp);
-      side.moveTypeOverrides[slot] = normalizeMoveType(options.moveType);
-      side.moveHitCounts[slot] = validMoveHitCount(MoveById[id], options.hitCount);
-    }
-    side.moves.length = count;
-  }
-  function rcApplyResultToCalc(idx) {
-    const r = revCalcState.results;
-    if (!r || !r.results || !r.results[idx]) return;
-    const c = r.results[idx];
-    const oppP = PokemonById[revCalcState.opp.pokemonIdx];
-    if (!oppP) return;
-    const defState = makeSideState(oppP.id);
-    defState.evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-    if (c.hpEv) defState.evs.hp = c.hpEv;
-    if (c.defEv) defState.evs[c.defStat] = c.defEv;
-    if (c.atkEv) defState.evs[c.atkStat] = c.atkEv;
-    if (c.speEv) defState.evs.spe = c.speEv;
-    defState.nature = c.nature;
-    if (c.item) defState.item = c.item;
-    defState.ability = c.ability || defState.ability;
-    defState.ranks = { ...revCalcState.opp.ranks };
-    defState.status = revCalcState.opp.status || "none";
-    const dealt = rcObservedField("dealt"), received = rcObservedField("received");
-    Object.assign(defState, rcSideConditions(revCalcState.observedMoveOptions?.opp || {}));
-    setSideCurrentHp(defState, battleHp({ ...defState, hpPct: Number(revCalcState.oppStartHpPct) / 100 }));
-    const theirMoves = [...revCalcState.knownOppMoves || []];
-    if (revCalcState.oppMove && !theirMoves.includes(revCalcState.oppMove)) {
-      const empty = theirMoves.findIndex((id) => !id);
-      theirMoves[empty < 0 ? 0 : empty] = revCalcState.oppMove;
-    }
-    rcRestoreObservedMoves(defState, theirMoves, "opp", revCalcState.oppMove, revCalcState.oppMoveBp, received);
-    const mine = cloneCalcValue(revCalcState.my);
-    Object.assign(mine, rcSideConditions({ ...mine, ...revCalcState.observedMoveOptions?.my }));
-    rcRestoreObservedMoves(mine, rcMoveSet(), "my", revCalcState.myMove, revCalcState.myMoveBp, dealt);
-    resetManualAutoFieldOverrides();
-    setAutoEntryEffectsEnabled(false);
-    state.def = defState;
-    state.atk = mine;
-    state.field = { ...dealt };
-    resetAutoEntryFieldState();
-    renderSide("atk");
-    renderSide("def");
-    triggerCalc();
-    const calcNav = document.querySelector('.nav-tab[data-page="calc"]');
-    if (calcNav) calcNav.click();
-  }
   function loadSideToRevCalc(sideKey, { render = true } = {}) {
     const calc = makeCalcState();
     const src = calc[sideKey];
@@ -13267,10 +13212,6 @@ var(--bg-input);
         renderRevCalcResults();
         return;
       }
-      if (t.dataset.rcApplyresult !== void 0) {
-        rcApplyResultToCalc(parseInt(t.dataset.rcApplyresult, 10));
-        return;
-      }
     });
     document.getElementById("rcAnalyze")?.addEventListener("click", async () => {
       if (revCalcState.analyzing) {
@@ -13322,13 +13263,10 @@ var(--bg-input);
       init_confirm();
       init_html_structure();
       init_core();
-      init_move_slots();
       init_calc_entry_effects();
       init_hit_state();
       init_calc_state();
       init_calc_combobox();
-      init_calc_side_render();
-      init_calc_results();
       init_revcalc_state();
       init_revcalc_candidates();
       init_revcalc_render();
@@ -13788,8 +13726,7 @@ var(--bg-input);
     const category = analysis.categories?.length === 1 ? analysis.categories[0] : move.cat;
     const typeBadges = renderToolTypePills(types.filter(Boolean));
     const orderLabel = hideOrder ? "" : rcOrderLabel(analysis, role);
-    const orderClass = orderLabel === "선공" ? "first" : "mixed";
-    const name = '<div class="rc-followup-move"><b>' + escapeHTML(mvName(move)) + '</b><span class="rc-followup-meta">' + typeBadges + "<span>" + escapeHTML(calcMoveCategoryLabel(category)) + "</span></span></div>";
+    const name = '<div class="rc-followup-move"><b>' + escapeHTML(mvName(move)) + '</b><span class="rc-followup-meta">' + typeBadges + "<span>" + escapeHTML(calcMoveCategoryLabel(category)) + "</span></span>" + rcOrderTag(orderLabel) + "</div>";
     if (analysis.statusMove) return '<div class="rc-followup-chip status">' + name + "</div>";
     if (analysis.unavailable || !summary) {
       const reason = (analysis.badges || []).join(" · ").replace("이 대면의 첫 행동 이후 사용 불가", "첫 턴 전용").replace("전기 타입 소실로 재사용 불가", "재사용 불가").replace("다음 턴 피격에 따라 결정되는 기술", "피격량에 따라 결정");
@@ -13799,9 +13736,12 @@ var(--bg-input);
     const koText = { "KO 확정": "확정 KO", "KO 난수": "난수 KO", "형태에 따라 다름": "형태별 차이", "조건 확인 필요": "조건 확인" }[summary.koState] || summary.koState;
     const unresolved = summary.koState === "조건 확인 필요" && summary.rawMin === 0 && summary.rawMax === 0;
     const damage = unresolved ? "<strong>—</strong>" : "<strong>" + rcResultRange(summary.pctMin, summary.pctMax, 1) + '<small>%</small></strong><span class="rc-damage-raw">' + rcResultRange(summary.rawMin, summary.rawMax) + " HP</span>";
-    return '<div class="rc-followup-chip">' + name + (orderLabel ? '<span class="rc-move-order rc-order--' + orderClass + '">' + escapeHTML(orderLabel) + "</span>" : "") + '<div class="rc-followup-damage">' + damage + '</div><span class="rc-followup-ko ' + koClass + '">' + escapeHTML(koText) + "</span></div>";
+    return '<div class="rc-followup-chip">' + name + '<div class="rc-followup-damage">' + damage + '</div><span class="rc-followup-ko ' + koClass + '">' + escapeHTML(koText) + "</span></div>";
   }
-  function rcRenderNextStateSummary(summary, role) {
+  function rcOrderTag(label) {
+    return label ? '<span class="rc-move-order rc-order--' + (label === "선공" ? "first" : "mixed") + '">' + escapeHTML(label) + "</span>" : "";
+  }
+  function rcRenderNextStateSummary(summary, role, order = "") {
     if (!summary?.[role]) return "";
     const labels = { atk: "공격", def: "방어", spa: "특공", spd: "특방", spe: "속도" };
     const signed = (n) => n > 0 ? "+" + n : String(n);
@@ -13818,8 +13758,20 @@ var(--bg-input);
     const otherEvents = events.filter((event) => !rankPattern.test(event)).map((event) => event.replace(" (일부 후보)", " (일부)").replace("대검돌격 · 다음 행동 전까지 받는 피해 ×2", "대검돌격 · 받는 피해 ×2"));
     const tags = [...ranks, ...otherEvents];
     const clamp = (n) => Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 0;
-    const content = '<div class="rc-state-side rc-state-side--' + role + '"><div class="rc-state-identity"><span>' + (role === "my" ? "내" : "상대") + '</span><strong title="' + escapeHTML(pokemon ? pkName(pokemon) : "포켓몬") + '">' + escapeHTML(pokemon ? pkName(pokemon) : "포켓몬") + '</strong></div><div class="rc-state-health"><div class="rc-state-hp"><span>HP</span><strong>' + rcResultRange(row.hpMin, row.hpMax) + "</strong><small>" + rcResultRange(row.pctMin, row.pctMax, 1) + '%</small></div><div class="ui-meter rc-state-meter" aria-hidden="true"><span class="ui-meter-fill rc-state-max" data-rc-hp-fill="' + clamp(row.pctMax) + '"></span><span class="ui-meter-fill rc-state-min" data-rc-hp-fill="' + clamp(row.pctMin) + '"></span></div></div>' + (tags.length ? '<div class="rc-state-events">' + tags.map((tag) => '<span class="ui-tag">' + escapeHTML(tag) + "</span>").join("") + "</div>" : "") + "</div>";
+    const content = '<div class="rc-state-side rc-state-side--' + role + '"><div class="rc-state-identity"><span>' + (role === "my" ? "내" : "상대") + '</span><strong title="' + escapeHTML(pokemon ? pkName(pokemon) : "포켓몬") + '">' + escapeHTML(pokemon ? pkName(pokemon) : "포켓몬") + "</strong>" + rcOrderTag(order) + '</div><div class="rc-state-health"><div class="rc-state-hp"><span>HP</span><strong>' + rcResultRange(row.hpMin, row.hpMax) + "</strong><small>" + rcResultRange(row.pctMin, row.pctMax, 1) + '%</small></div><div class="ui-meter rc-state-meter" aria-hidden="true"><span class="ui-meter-fill rc-state-max" data-rc-hp-fill="' + clamp(row.pctMax) + '"></span><span class="ui-meter-fill rc-state-min" data-rc-hp-fill="' + clamp(row.pctMin) + '"></span></div></div>' + (tags.length ? '<div class="rc-state-events">' + tags.map((tag) => '<span class="ui-tag">' + escapeHTML(tag) + "</span>").join("") + "</div>" : "") + "</div>";
     return '<div class="rc-next-state">' + content + "</div>";
+  }
+  function rcRenderForecastSide(report, role) {
+    const moves = report[role] || [];
+    const orders = moves.filter((entry) => entry.summary && !entry.statusMove && !entry.unavailable).map((entry) => rcOrderLabel(entry, role));
+    const sharedOrder = report.state?.[role] && orders.length > 1 && orders.every((order) => order === orders[0]) ? orders[0] : "";
+    const mySide = role === "my";
+    const title = mySide ? "내 기술" : "상대 관측 기술";
+    const basis = mySide ? "상대 최대 HP 기준" : "내 최대 HP 기준";
+    return `<section class="rc-duel-side rc-duel-side--${role}" aria-label="${title}">
+    ${rcRenderNextStateSummary(report.state, role, sharedOrder)}
+    <div class="rc-followup-grid" title="${basis}">${moves.map((entry) => rcRenderFollowupMoveChip(entry, role, !!sharedOrder)).join("") || '<span class="rc-mini-note">기술 미입력</span>'}</div>
+  </section>`;
   }
   function rcRenderCandidateHeader(c, i, speedActive, expanded) {
     const parts = rcCandidateEvParts(c, speedActive);
@@ -13828,7 +13780,7 @@ var(--bg-input);
     const item = c.item ? itName(ItemById[c.item] || { name: c.item }) : rcKnownOpponentItem() === null ? "도구 미관측" : "";
     const abilities = rcCandidateAbilityIds(c).map((id) => abName(AbilityById[id] || { name: id }));
     const label = ["후보 " + (i + 1), nature, item, ...abilities, expanded ? "접기" : "펼치기"].filter(Boolean).join(" · ");
-    const tags = (item ? '<span class="rc-result-item">' + escapeHTML(item) + "</span>" : "") + abilities.map((name) => '<span class="rc-result-ability">' + escapeHTML(name) + "</span>").join("");
+    const tags = (item ? '<span class="rc-result-item">' + escapeHTML(item) + "</span>" : "") + (abilities.length ? '<span class="rc-result-ability">' + escapeHTML(abilities.join(" / ")) + "</span>" : "");
     const evs = parts.map((part) => '<span class="rc-result-ev"><small>' + escapeHTML(part[0]) + "</small><b>" + escapeHTML(part.slice(1)) + "</b></span>").join("");
     return '<button type="button" class="ui-button rc-result-rank" data-rc-toggle-result="' + i + '" aria-label="' + escapeHTML(label) + '" aria-describedby="rc-candidate-values-' + i + '" aria-expanded="' + expanded + '" aria-controls="rc-candidate-details-' + i + '"><span class="rc-candidate-index">' + String(i + 1).padStart(2, "0") + '</span><span class="rc-result-title"><b class="rc-result-nature-badge">' + escapeHTML(nature) + "</b>" + tags + "</span>" + RotomUI.icon("chevron") + '<span class="rc-profile-values" id="rc-candidate-values-' + i + '"><span class="rc-result-evs"><span class="sr-only">추정 노력치 </span>' + (evs || "무투자") + '</span><span class="rc-result-example"><span>예시</span><b>' + escapeHTML(example || "—") + "</b></span></span></button>";
   }
@@ -13883,13 +13835,7 @@ var(--bg-input);
     const openIndexes = new Set((Array.isArray(revCalcState.openResultIndexes) ? revCalcState.openResultIndexes : []).map((v) => parseInt(v, 10)).filter((v) => Number.isInteger(v) && v >= 0 && v < r.results.length));
     const rows = r.results.map((c, i) => {
       const expanded = openIndexes.has(i), report = c.cardReport?.key === rcForecastKey() ? c.cardReport : null;
-      const moves = (role, title, note) => {
-        const group = report?.[role] || [];
-        const labels = group.filter((move) => move.summary && !move.statusMove && !move.unavailable).map((move) => rcOrderLabel(move, role));
-        const common = labels.length > 1 && labels.every((label) => label === labels[0]) ? labels[0] : "";
-        return '<section class="' + (role === "my" ? "rc-followup-panel" : "rc-prediction-panel") + '"><div class="rc-followup-head"><h4><span>' + title + "</span></h4><small>" + [note, common].filter(Boolean).join(" · ") + '</small></div><div class="rc-followup-grid">' + (group.map((analysis) => rcRenderFollowupMoveChip(analysis, role, !!common)).join("") || '<span class="rc-mini-note">기술 미입력</span>') + "</div></section>";
-      };
-      return '<article class="rc-result-row rc-form-result ' + (expanded ? "open" : "collapsed") + '">' + rcRenderCandidateHeader(c, i, r.speedActive, expanded) + '<div class="rc-result-expanded-body" id="rc-candidate-details-' + i + '" ' + (expanded ? "" : "hidden") + ">" + (expanded ? report ? '<div class="rc-followup-head"><h4>다음 턴 시작 상태</h4></div><div class="rc-duel-grid">' + ["my", "opp"].map((role) => '<section class="ui-frame ui-frame--' + role + ' rc-duel-side">' + rcRenderNextStateSummary(report.state, role) + moves(role, role === "my" ? "내 기술" : "상대 관측 기술", role === "my" ? "상대 최대 HP 기준" : "내 최대 HP 기준") + "</section>").join("") + "</div>" : '<p class="rc-mini-note" role="status">다음 턴 정보 갱신 중</p>' : "") + (expanded ? `<button type="button" class="ui-button" data-rc-applyresult="${i}">관측 시작 조건으로 대표 배분 적용</button>` : "") + "</div></article>";
+      return '<article class="rc-result-row rc-form-result ' + (expanded ? "open" : "collapsed") + '">' + rcRenderCandidateHeader(c, i, r.speedActive, expanded) + '<div class="rc-result-expanded-body" id="rc-candidate-details-' + i + '" ' + (expanded ? "" : "hidden") + ">" + (expanded ? report ? '<h4 class="rc-turn-title">다음 턴</h4><div class="rc-duel-grid">' + ["my", "opp"].map((role) => rcRenderForecastSide(report, role)).join("") + "</div>" : '<p class="rc-mini-note" role="status">다음 턴 정보 갱신 중</p>' : "") + "</div></article>";
     }).join("");
     renderTrustedHTML(
       container,

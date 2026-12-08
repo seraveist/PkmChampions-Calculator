@@ -1,14 +1,11 @@
 import { confirmUiReplacement } from './01-18-confirm.js';
 import { toolStatApplyPointValue, toolStatApplyRankDelta, toolStatNormalizePointInputValue, toolStatShouldCommitPointInput } from './01-20-html-structure.js';
 import { validMoveHitCount, AbilityById, ItemById, MoveById, NATURE_BY_ID, calcMaxHp, PokemonById, abName, itName } from './01-core.js';
-import { setCalcMoveSlot } from './03-09-move-slots.js';
-import { makeCalcState, resetAutoEntryFieldState, resetManualAutoFieldOverrides, setAutoEntryEffectsEnabled } from './03-40-calc-entry-effects.js';
+import { makeCalcState } from './03-40-calc-entry-effects.js';
 import { battleHp } from './02-hit-state.js';
-import { calcNatureLabel, cloneCalcValue, normalizeManualBp, normalizeMoveType, makeSideState, setSideCurrentHp, state } from './03-10-calc-state.js';
+import { calcNatureLabel, cloneCalcValue, makeSideState, setSideCurrentHp } from './03-10-calc-state.js';
 import { calcAbilityOptionDataForPokemon, calcItemOptionData, calcNatureOptionData } from './03-20-calc-combobox.js';
-import { renderSide } from './03-30-calc-side-render.js';
-import { triggerCalc } from './03-50-calc-results.js';
-import { RC_MOVESET_SIZE, rcDefaultField, rcEnsureMoveInSet, rcForecastKey, rcItemCandidateCountLabel, rcMoveSet, rcNextMyRanks, rcNextOpponentRanks, rcObservedField, rcSetMovePickerValue, rcResetItemCandidatesForOpponent, revCalcState } from './04-40-revcalc-state.js';
+import { RC_MOVESET_SIZE, rcDefaultField, rcEnsureMoveInSet, rcForecastKey, rcItemCandidateCountLabel, rcMoveSet, rcNextMyRanks, rcNextOpponentRanks, rcSetMovePickerValue, rcResetItemCandidatesForOpponent, revCalcState } from './04-40-revcalc-state.js';
 import { rcAnalysisCache, rcAnalysisCacheKey, rcAnalyzeCachedAsync, rcCancelAnalysis } from './04-42-revcalc-candidates.js';
 import { renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcOpp, renderRevCalcResults } from './04-43-revcalc-render.js';
 import { rcDefaultKnownOpponentItemForPokemon, rcFieldInputValue, rcSyncInputsFromDom } from './04-44-revcalc-events.js';
@@ -121,67 +118,6 @@ function rcSideConditions(side) {
     ...(side.types?.length ? { types: [...side.types] } : {}),
     fickleBeamMode: side.fickleBeamMode || 'auto',
   };
-}
-
-function rcRestoreObservedMoves(side, moves, role, selected, bp, field) {
-  const options = revCalcState.observedMoveOptions?.[role] || {};
-  const count = Math.min(RC_MOVESET_SIZE, moves.length);
-  for (let slot = 0; slot < RC_MOVESET_SIZE; slot++) {
-    const id = moves[slot] || '';
-    if (side.moves[slot] !== id) setCalcMoveSlot(side, slot, id);
-    if (!id) continue;
-    if (id !== selected) continue;
-    side.moveCriticalOverrides[slot] = !!field.isCritical;
-    side.moveBpOverrides[slot] = normalizeManualBp(bp);
-    side.moveTypeOverrides[slot] = normalizeMoveType(options.moveType);
-    side.moveHitCounts[slot] = validMoveHitCount(MoveById[id], options.hitCount);
-  }
-  side.moves.length = count;
-}
-
-// 결과 spread 를 계산기 방어측에 적용
-function rcApplyResultToCalc(idx) {
-  const r = revCalcState.results;
-  if (!r || !r.results || !r.results[idx]) return;
-  const c = r.results[idx];
-  const oppP = PokemonById[revCalcState.opp.pokemonIdx];
-  if (!oppP) return;
-  // 새 def state 빌드
-  const defState = makeSideState(oppP.id);
-  defState.evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
-  if (c.hpEv) defState.evs.hp = c.hpEv;
-  if (c.defEv) defState.evs[c.defStat] = c.defEv;
-  if (c.atkEv) defState.evs[c.atkStat] = c.atkEv;
-  if (c.speEv) defState.evs.spe = c.speEv;
-  defState.nature = c.nature;
-  if (c.item) defState.item = c.item;
-  defState.ability = c.ability || defState.ability;
-  defState.ranks = { ...revCalcState.opp.ranks };
-  defState.status = revCalcState.opp.status || 'none';
-  const dealt = rcObservedField('dealt'), received = rcObservedField('received');
-  Object.assign(defState, rcSideConditions(revCalcState.observedMoveOptions?.opp || {}));
-  setSideCurrentHp(defState, battleHp({ ...defState, hpPct: Number(revCalcState.oppStartHpPct) / 100 }));
-  const theirMoves = [...(revCalcState.knownOppMoves || [])];
-  if (revCalcState.oppMove && !theirMoves.includes(revCalcState.oppMove)) {
-    const empty = theirMoves.findIndex(id => !id);
-    theirMoves[empty < 0 ? 0 : empty] = revCalcState.oppMove;
-  }
-  rcRestoreObservedMoves(defState, theirMoves, 'opp', revCalcState.oppMove, revCalcState.oppMoveBp, received);
-  const mine = cloneCalcValue(revCalcState.my);
-  Object.assign(mine, rcSideConditions({ ...mine, ...revCalcState.observedMoveOptions?.my }));
-  rcRestoreObservedMoves(mine, rcMoveSet(), 'my', revCalcState.myMove, revCalcState.myMoveBp, dealt);
-  // Imported ranks already describe the start of the observed exchange.
-  resetManualAutoFieldOverrides();
-  setAutoEntryEffectsEnabled(false);
-  state.def = defState;
-  state.atk = mine;
-  state.field = { ...dealt };
-  resetAutoEntryFieldState();
-  renderSide('atk');
-  renderSide('def');
-  triggerCalc();
-  const calcNav = document.querySelector('.nav-tab[data-page="calc"]');
-  if (calcNav) calcNav.click();
 }
 
 // 계산기 → 형태 역계산 sync
@@ -436,10 +372,6 @@ function bind0445RevcalcActions() {
       renderRevCalcResults();
       return;
     }
-    if (t.dataset.rcApplyresult !== undefined) {
-      rcApplyResultToCalc(parseInt(t.dataset.rcApplyresult, 10));
-      return;
-    }
   });
   document.getElementById('rcAnalyze')?.addEventListener('click', async () => {
     if (revCalcState.analyzing) {
@@ -484,4 +416,4 @@ function bind0445RevcalcActions() {
   });
 }
 
-export { rcInvalidateChangedObservation, rcReadExtraObservationInput, rcInputRefreshTimer, rcForecastRefreshId, rcScheduleForecastRefresh, rcComboKind, rcAbilityOptionsForCurrentPokemon, rcComboData, rcCurrentComboId, rcComboLabel, rcComboSearchMatches, rcApplyResultToCalc, loadSideToRevCalc, rcNewObservation, bind0445RevcalcActionsBound, bind0445RevcalcActions };
+export { rcInvalidateChangedObservation, rcReadExtraObservationInput, rcInputRefreshTimer, rcForecastRefreshId, rcScheduleForecastRefresh, rcComboKind, rcAbilityOptionsForCurrentPokemon, rcComboData, rcCurrentComboId, rcComboLabel, rcComboSearchMatches, loadSideToRevCalc, rcNewObservation, bind0445RevcalcActionsBound, bind0445RevcalcActions };

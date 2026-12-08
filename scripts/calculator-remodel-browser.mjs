@@ -367,6 +367,8 @@ async function main() {
     await client.evaluate('window.damageFlowBeforeReload = true');
     await client.send('Page.reload', {});
     await waitFor(() => client.evaluate("!window.damageFlowBeforeReload && document.readyState==='complete' && typeof applyPokemonToCalcSide==='function'"));
+    await client.evaluate("document.getElementById('nav-calc').click()");
+    await waitFor(() => client.evaluate("document.getElementById('nav-calc').getAttribute('aria-selected')==='true'"));
     const report=[];
     await client.evaluate("state.atk=makeSideState('garchomp');state.def=makeSideState('dragonite');state.atk.moves=['earthquake','dragonclaw','rockslide','firefang'];state.atk.item='lifeorb';state.def.evs.hp=32;renderSide('atk');renderSide('def');runCalc();");
     check(await client.evaluate("document.querySelectorAll('#calc-results-body .move-row').length===4"),'four moves render in the shared result grid');
