@@ -99,7 +99,7 @@ test('One Pokemon produces a defense table and empty move input is not a coverag
   api.matchupSetSlotPokemon(1,'blastoise'); api.matchupCoverageMoves[0][0]='flamethrower'; api.renderCoverageMatchupTable();
   assert.equal((element('matchupBody').innerHTML.match(/coverage-pending/g)||[]).length,18);
   assert(element('matchupBody').innerHTML.includes('coverage-none'));
-  api.setMode('coverage'); api.renderMatchupLegend(); assert(element('matchupLegend').innerHTML.includes('입력 1/2마리'));
+  api.setMode('coverage'); api.renderMatchupLegend(); assert(element('matchupLegend').innerHTML.includes('기술 입력 1/2 · — 미입력'));
 });
 test('Conditional defense effects are disclosed for the selected ability', () => {
   fresh(); api.setMode('defense'); api.matchupSetSlotPokemon(0,'dragonite',{abilityId:'multiscale'}); api.renderMatchupLegend();
