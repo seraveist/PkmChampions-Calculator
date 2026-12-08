@@ -186,7 +186,7 @@ expectPattern(css, /\.dex-content\.active\s*\{[^}]*display:\s*block;/, 'active D
 expectPattern(template, /<dialog[^>]*id="dexDetailModal"/, 'Dex detail uses native dialog centering and focus management');
 expectPattern(css, /\.ui-dialog\s*\{[^}]*margin:auto;/, 'dialog centering has a shared owner');
 expectPattern(css, /\.dex-modal-actions\s*\{[^}]*display:flex;[^}]*flex-wrap:wrap;/, 'Dex actions wrap within narrow screens');
-expectText(viewSource, 'aria-controls="party-slots-${partyIndex}"', 'party disclosure points to its slot grid');
+expectText(viewSource, 'aria-controls="${bodyId}"', 'party disclosure points to its slot grid');
 expectText(viewSource, 'id="${detailId}" ${collapsed ? \'hidden\' : \'\'}', 'collapsed slot uses native hidden state');
 expectPattern(css, /@media\(max-width:700px\)[\s\S]*\.dex-fullpage-body/, 'Dex detail has a mobile layout');
 expectText(css, '.dex-type-filter,.dex-scope-filter,.dex-learnset-filter-row', 'Dex filters share wrapping rows');
