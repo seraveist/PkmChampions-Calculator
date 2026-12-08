@@ -445,7 +445,7 @@ async function main() {
     await client.evaluate("rcSetMovePickerValue('oppMove','eruption');renderRevCalcInputs();document.getElementById('rcAnalyze').click()");
     await waitFor(()=>client.evaluate("!revCalcState.analyzing"),60000);
     await waitFor(()=>client.evaluate("!!revCalcState.results?.forecast && !revCalcState.results?.pendingForecastKey"),60000);
-    check(await client.evaluate("revCalcState.results.results[0].cardReport.opp.some(r=>r.move.id==='flamethrower') && document.querySelector('.rc-prediction-panel').innerText.includes('화염방사')"),'known opponent moves refresh cards through the worker');
+    check(await client.evaluate("revCalcState.results.results[0].cardReport.opp.some(r=>r.move.id==='flamethrower') && document.querySelector('.rc-duel-side--opp').innerText.includes('화염방사')"),'known opponent moves refresh cards through the worker');
     check(await client.evaluate("!!document.querySelector('.rc-next-state') && document.querySelector('.rc-followup-damage').innerText.includes('%')"),'cards show final state and damage ranges');
     await installAxe(client);
     await checkAxe(client, 'reverse rebuilt cards');
@@ -468,7 +468,7 @@ async function main() {
     await client.evaluate("revCalcState.my=makeSideState('kangaskhanmega');Object.assign(revCalcState.my,{nature:'adamant',evs:{hp:32,atk:32,def:0,spa:0,spd:0,spe:0},ability:'parentalbond',item:'kangaskhanite'});revCalcState.opp={pokemonIdx:'azumarill',ranks:{atk:0,def:0,spa:0,spd:0,spe:0},status:'none'};Object.assign(revCalcState,{myMove:'thunderpunch',myMoveSet:['thunderpunch','','',''],oppMove:'playrough',predictedOppMove:'playrough',oppItemKnown:'fairyfeather',observedTheirPct:'32',observedMyHp:'109',turnOrder:'my-first'});renderRevCalcAll();document.getElementById('rcAnalyze').click()");
     await waitFor(()=>client.evaluate("!revCalcState.analyzing"),60000);
     await client.evaluate("revCalcState.openResultIndexes=[0];renderRevCalcResults()");
-    check(await client.evaluate("revCalcState.results.total>0 && document.querySelectorAll('.rc-duel-side.ui-frame--my .rc-order--first').length===1 && !document.querySelector('.rc-duel-side.ui-frame--opp .rc-move-order')"),'Kangaskhan / Azumarill shows a single first-action indicator on the actual first participant');
+    check(await client.evaluate("revCalcState.results.total>0 && document.querySelectorAll('.rc-duel-side--my .rc-order--first').length===1 && !document.querySelector('.rc-duel-side--opp .rc-move-order')"),'Kangaskhan / Azumarill shows a single first-action indicator on the actual first participant');
     for(const width of [1440,375,320]) {
       await setViewport(client,width,1000);
       await client.evaluate("document.getElementById('rc-my-body').scrollIntoView({block:'start'})");

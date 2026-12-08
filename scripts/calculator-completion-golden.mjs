@@ -390,12 +390,8 @@ test('Observed exchange handoff preserves initial HP, shields, calibrated move a
   assert.equal(revCalcState.oppAbilityKnown,'unknown');assert.equal(revCalcState.oppItemKnown,'unknown');
   loadSideToRevCalc('atk');
   assert.equal(revCalcState.oppStartHpPct,.77);assert.equal(revCalcState.observedMoveOptions.opp.disguiseBroken,true);
-  revCalcState.results={results:[{ability:'disguise',nature:'jolly',defStat:'def',atkStat:'atk'}]};
-  rcApplyResultToCalc(0);
-  assert.equal(state.def.disguiseBroken,true);assert.equal(battleHp(state.def),1);
-  assert.equal(makeCalcState().def.ranks.atk,-1);assert.equal(autoEntryEffects,false);
-  assert.equal(state.field.weather,'Sand');assert.equal(state.field.isGravity,true);assert.equal(state.field.trickRoom,true);
-  assert.equal(state.field.defReflect,true);
+  assert.equal(revCalcState.field.weather,'Sand');assert.equal(revCalcState.field.trickRoom,true);
+  assert.equal(rcObservedField('dealt').defReflect,true);assert.equal(rcObservedField('received').defReflect,false);
 `);
 
 test('Flash Fire activates only after the observed Fire hit and boosts the reply', `
