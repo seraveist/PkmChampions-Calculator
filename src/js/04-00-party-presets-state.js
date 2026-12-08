@@ -70,7 +70,7 @@ let partyPresetPickerTarget = '';
 let partyPresetModalReturnFocus = null;
 let partyPresetPickerReturnFocus = null;
 let partyPresetTextReturnFocus = null;
-const partyPresetCollapsedParties = new Set(Array.from({ length: PARTY_PRESET_MAX_PARTIES }, (_, index) => index));
+const partyPresetCollapsedParties = new Map();
 const partyPresetExpandedSlots = new Set();
 
 function partyPresetSlotCollapseKey(partyIndex, slotIndex) {

@@ -357,16 +357,29 @@ async function main() {
 
 
     const report=[];
-    await client.evaluate("initPartyPresets();updatePartyPresetPokemon(0,0,'garchomp');partyPresetExpandedSlots.add(partyPresetSlotCollapseKey(0,0));openPartyPresetModal();");
-    check(await client.evaluate("document.getElementById('partyPresetModal').open"),'party editor opens as a native modal');
-    check(await client.evaluate("document.querySelectorAll('#partyPresetBody .stat-table input').length===6 && !document.querySelector('#partyPresetBody .stat-table select')"),'party has the shared six-stat effort table without battle ranks');
+    await client.evaluate("initPartyPresets();openPartyPresetModal()");
+    check(await client.evaluate("document.getElementById('partyPresetModal').open && document.querySelector('.party-preset-empty-group').open"),'new profiles can access empty parties');
+    await client.evaluate("closePartyPresetModal();updatePartyPresetPokemon(0,0,'garchomp');updatePartyPresetPokemon(8,2,'snorlax');openPartyPresetModal()");
+    const disclosure = index => '[data-party-toggle="' + index + '"]';
+    const isOpen = index => client.evaluate("document.querySelector(" + JSON.stringify(disclosure(index)) + ").getAttribute('aria-expanded')==='true'");
+    check(await isOpen(0) && await isOpen(8) && !await isOpen(1),'every populated party opens, including a later numbered party');
+    check(await client.evaluate("!document.querySelector('.party-preset-empty-group').open && document.querySelectorAll('.party-preset-empty-list .party-preset-party').length===8"),'unused parties share one collapsed section');
+    await client.evaluate("document.querySelector(" + JSON.stringify(disclosure(8)) + ").click();renderPartyPresetModal()");
+    check(!await isOpen(8),'a manual collapse survives a redraw while editing');
+    check(await client.evaluate("document.querySelector('#party-slots-0 .party-preset-available:not([open])') && !document.querySelector('#party-slots-0 > .party-preset-slot-grid > .party-preset-slot:not(.filled)')"),'member lists hide unused slots until requested');
+    await client.evaluate("document.querySelector('#party-slots-0 .party-preset-available summary').click();renderPartyPresetModal()");
+    check(await client.evaluate("document.querySelector('#party-slots-0 .party-preset-available').open && document.querySelector('#party-slots-0 [data-slot-index=\\\"5\\\"]').getClientRects().length>0"),'the add control exposes the original empty slot numbers across redraws');
+    await client.evaluate("closePartyPresetModal();openPartyPresetModal()");
+    check(await isOpen(8),'reopening restores roster-first defaults');
+    await client.evaluate("document.querySelector('[data-party-slot-toggle]').click()");
+    check(await client.evaluate("document.querySelectorAll('#partyPresetBody .party-preset-detail:not([hidden]) .stat-table input').length===6 && !document.querySelector('#partyPresetBody .stat-table select')"),'party has the shared six-stat effort table without battle ranks');
     await client.evaluate("document.querySelector('[data-preset-ev=hp]').value='32';document.querySelector('[data-preset-ev=hp]').dispatchEvent(new Event('change',{bubbles:true}));");
     check(await client.evaluate("partyPresetData.parties[0].members[0].evs.hp===32"),'party effort edit persists');
     for(const width of [1440,768,390,320]) {
       await setViewport(client,width,1000);
       await captureScreenshot(client,'party-remodel-'+width);
-      const layout=await client.evaluate("({width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,body:document.getElementById('partyPresetBody').scrollWidth-document.getElementById('partyPresetBody').clientWidth})");
-      check(layout.overflow<=1 && layout.body<=1,'party editor fits '+width+'px',JSON.stringify(layout));report.push(layout);
+      const layout=await client.evaluate("({width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,body:document.getElementById('partyPresetBody').scrollWidth-document.getElementById('partyPresetBody').clientWidth,outerScroll:document.getElementById('partyPresetModal').scrollHeight-document.getElementById('partyPresetModal').clientHeight})");
+      check(layout.overflow<=1 && layout.body<=1 && layout.outerScroll<=1,'party editor fits '+width+'px',JSON.stringify(layout));report.push(layout);
       await client.evaluate("document.querySelector('[data-preset-field=pokemon]').click()");
       check(await client.evaluate("document.querySelector('dialog.picker-dialog[data-kind=pokemon][open]') && document.querySelector('.pokemon-option .picker-pokemon-types')"),'party Pokemon picker shares stat/type columns at '+width+'px');
       await captureScreenshot(client,'party-remodel-picker-'+width);
@@ -388,6 +401,7 @@ async function main() {
     await captureScreenshot(client,'party-remodel-text-320');
     await client.evaluate("closePartyPresetTextDialog();document.querySelector('.party-preset-clear:not(:disabled)').click()");
     await waitFor(()=>client.evaluate("!!document.querySelector('[data-undo-cleared-slot]')"));
+    check(await client.evaluate("document.querySelector('[data-undo-cleared-slot]').getClientRects().length>0"),'clearing the last member keeps Undo visible');
     await client.evaluate("document.querySelector('[data-undo-cleared-slot]').click()");
     check(await client.evaluate("partyPresetData.parties[0].members[0].pokemon==='garchomp' && partyPresetData.parties[0].members[0].evs.hp===32"), 'undo restores the cleared party member and its build');
     await client.evaluate("closePartyPresetModal();openPartyPresetPicker('calc:atk')");

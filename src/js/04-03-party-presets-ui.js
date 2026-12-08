@@ -1,8 +1,8 @@
 import { confirmUiReplacement } from './01-18-confirm.js';
-import { moveSearchTerms, AbilityById, ItemById, MOVES, MoveById, NATURE_BY_ID, POKEMON, PokemonById, STATS, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML } from './01-core.js';
-import { RotomUI, uiStatTable } from './01-10-rotom-ui.js';
-import { calcMatches, calcNatureLabel, calcSearchText, makeSideState, sortMovesForCalcSelect, sortPokemonForCalcSelect } from './03-10-calc-state.js';
-import { renderToolTypePills } from './03-11-calc-shared-render.js';
+import { moveSearchTerms, MOVES, MoveById, POKEMON, PokemonById, STATS, escapeHTML, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML } from './01-core.js';
+import { partyPresetCurrentLabel, partyPresetComboboxHtml, renderPartyPresetSlot, partyPresetListMarkup } from './04-03-party-presets-layout.js';
+import { RotomUI } from './01-10-rotom-ui.js';
+import { calcMatches, calcSearchText, sortMovesForCalcSelect, sortPokemonForCalcSelect } from './03-10-calc-state.js';
 import { uiWirePickerDialog } from './03-19-picker-dialog.js';
 import { calcAbilityOptionDataForPokemon, calcItemOptionData, calcNatureOptionData } from './03-20-calc-combobox.js';
 import { calcComboboxHeaderHtml, calcRenderComboboxOption } from './03-21-calc-combobox-options.js';
@@ -21,9 +21,6 @@ function partyPresetSearch(query, ...terms) {
   if (!needle) return true;
   return calcMatches(needle, ...terms);
 }
-
-
-
 
 
 function partyPresetOptions(type, member, query) {
@@ -51,83 +48,20 @@ function partyPresetOptions(type, member, query) {
   return [];
 }
 
-function partyPresetCurrentLabel(type, member, moveIndex = null) {
-  if (type === 'pokemon') return member.pokemon && PokemonById[member.pokemon] ? pkName(PokemonById[member.pokemon]) : '';
-  if (type === 'ability') return member.ability && AbilityById[member.ability] ? abName(AbilityById[member.ability]) : '없음';
-  if (type === 'item') return member.item && ItemById[member.item] ? itName(ItemById[member.item]) : '없음';
-  if (type === 'nature') return calcNatureLabel(NATURE_BY_ID[member.nature]);
-  if (type === 'move') {
-    const id = member.moves?.[moveIndex] || '';
-    return id && MoveById[id] ? mvName(MoveById[id]) : '';
-  }
-  return '';
-}
-
 function renderPartyPresetOptions(type, member, query, currentId) {
   const options=partyPresetOptions(type,member,query);
   return calcComboboxHeaderHtml(type)+(options.length ? options.map(option=>calcRenderComboboxOption(type,option,currentId)).join('') : '<div class="combobox-option empty">검색 결과 없음</div>');
 }
 
-function partyPresetComboboxHtml({partyIndex,slotIndex,type,value,label='',moveIndex=''}) {
-  const attrs={'data-party-index':partyIndex,'data-slot-index':slotIndex,'data-preset-field':type,'data-cb-type':type,'data-value':value || '',...(moveIndex!=='' ? {'data-move-index':moveIndex} : {})};
-  if(type==='pokemon') return `<div class="combobox party-preset-combobox">${RotomUI.trigger(`<span class="picker-label">${escapeHTML(label || '포켓몬 선택')}</span>`,{...attrs,value:label,'aria-label':`포켓몬 ${slotIndex+1}`},'cb-input cb-trigger party-preset-input')}<div class="combobox-options" role="listbox"></div></div>`;
-  const names={ability:'특성',item:'도구',nature:'성격',move:`기술 ${Number(moveIndex)+1}`};
-  return RotomUI.picker(names[type],label,{...attrs,class:'party-preset-input'},'party-preset-combobox');
-}
-
-
 let lastClearedPartySlot = null;
 
-function renderPartyPresetSlot(member,partyIndex,slotIndex) {
-  const p=PokemonById[member.pokemon],collapsed=p && !partyPresetExpandedSlots.has(partyPresetSlotCollapseKey(partyIndex,slotIndex));
-  const total=STATS.reduce((sum,stat)=>sum+(member.evs?.[stat] || 0),0);
-  const attrs=`data-party-index="${partyIndex}" data-slot-index="${slotIndex}"`;
-  const detailId=`party-${partyIndex}-slot-${slotIndex}`;
-  const side={...makeSideState(member.pokemon),evs:member.evs,nature:member.nature};
-  return `<section class="party-preset-slot ui-surface${p ? ' filled' : ''}${collapsed ? ' collapsed' : ''}" ${attrs}>
-    <div class="party-preset-slot-head">
-      <span class="party-preset-slot-label">${slotIndex+1}</span>${pokemonSpriteSlot(p)}
-      ${partyPresetComboboxHtml({partyIndex,slotIndex,type:'pokemon',value:member.pokemon,label:partyPresetCurrentLabel('pokemon',member)})}
-      <button type="button" class="ui-button icon-button party-preset-clear" ${attrs} aria-label="포켓몬 ${slotIndex+1} 비우기" ${p ? '' : 'disabled'}>${RotomUI.icon('close')}</button>
-      ${p ? `<button type="button" class="ui-button icon-button party-preset-slot-toggle" ${attrs} data-party-slot-toggle aria-label="포켓몬 ${slotIndex+1} 설정" aria-expanded="${!collapsed}" aria-controls="${detailId}">${RotomUI.icon('chevron')}</button>` : ''}
-    </div>
-    ${!p && lastClearedPartySlot?.partyIndex === partyIndex && lastClearedPartySlot.slotIndex === slotIndex ? '<button type="button" class="ui-label-action" data-undo-cleared-slot>비우기 되돌리기</button>' : ''}
-    ${p ? `<div class="party-preset-detail" id="${detailId}" ${collapsed ? 'hidden' : ''}>
-      <div class="section-heading">${renderToolTypePills(p.types)}<span class="budget">노력치 <strong>${total}</strong> / 66</span></div>
-      <div class="attributes">${['ability','item','nature'].map(type=>partyPresetComboboxHtml({partyIndex,slotIndex,type,value:member[type],label:partyPresetCurrentLabel(type,member)})).join('')}</div>
-      ${uiStatTable(side,{evAttr:'data-preset-ev',evAttrs:{class:'party-preset-ev-input','data-party-index':partyIndex,'data-slot-index':slotIndex},base:false,label:`포켓몬 ${slotIndex+1} 능력치`})}
-      <div class="party-preset-move-row">${[0,1,2,3].map(moveIndex=>partyPresetComboboxHtml({partyIndex,slotIndex,type:'move',value:member.moves[moveIndex],label:partyPresetCurrentLabel('move',member,moveIndex),moveIndex})).join('')}</div>
-    </div>` : ''}
-  </section>`;
-}
-
-function renderPartyPresetModal() {
+function renderPartyPresetModal({ opening = false } = {}) {
   ensurePartyPresetModal();
   const body = document.getElementById('partyPresetBody');
   if (!body) return;
-  renderTrustedHTML(body, partyPresetData.parties.map((party, partyIndex) => {
-    const isCollapsed = partyPresetCollapsedParties.has(partyIndex);
-    const filledCount = partyPresetFilledMembers(party).length;
-    const partyName = normalizePartyPresetName(party.name, partyIndex);
-    return `
-    <section class="party-preset-party ui-surface ${isCollapsed ? 'collapsed' : ''}" data-party-index="${partyIndex}">
-      <div class="party-preset-party-head">
-        <div class="party-preset-party-title"><button type="button" class="ui-button icon-button" data-party-toggle="${partyIndex}" aria-label="파티 ${partyIndex+1} ${isCollapsed ? '펼치기' : '접기'}" aria-expanded="${!isCollapsed}" aria-controls="party-slots-${partyIndex}">${RotomUI.icon('chevron')}</button>
-          <input type="text" class="ui-control party-preset-name-input" data-party-name-index="${partyIndex}" value="${escapeHTML(partyName)}" maxlength="${PARTY_PRESET_MAX_NAME_LENGTH}" aria-label="파티 ${partyIndex + 1} 이름">
-          <span class="party-preset-party-count">${filledCount}/6</span>
-        </div>
-        <div class="party-preset-party-actions">
-          <button type="button" class="ui-label-action party-preset-party-action" data-party-showdown-import="${partyIndex}">텍스트 가져오기</button>
-          <button type="button" class="ui-label-action party-preset-party-action" data-party-showdown-export="${partyIndex}">텍스트 내보내기</button>
-          <button type="button" class="ui-label-action party-preset-party-action" data-party-image-export="${partyIndex}">${PARTY_PRESET_LABELS.imageExport}</button>
-        </div>
-      </div>
-      <div class="party-preset-slot-grid" id="party-slots-${partyIndex}" ${isCollapsed ? 'hidden' : ''}>
-        ${party.members.map((member, slotIndex) => renderPartyPresetSlot(member, partyIndex, slotIndex)).join('')}
-      </div>
-    </section>
-    `;
-  }).join(''));
+  const emptyOpen = opening ? undefined : body.querySelector('.party-preset-empty-group')?.open;
+  const available = new Set(opening ? [] : [...body.querySelectorAll('[data-available-party][open]')].map(el => Number(el.dataset.availableParty)));
+  renderTrustedHTML(body, partyPresetListMarkup(partyPresetData.parties,lastClearedPartySlot,emptyOpen,available));
   wirePartyPresetInputs();
   updatePartyPresetBackupControls();
 }
@@ -142,17 +76,17 @@ function ensurePartyPresetModal() {
   renderTrustedHTML(modal, `
     <div class="party-preset-modal">
       <div class="dialog-heading party-preset-modal-head">
-        <h2 id="partyPresetTitle">파티 프리셋</h2>
-        <button type="button" class="ui-button icon-button party-preset-close" aria-label="닫기" id="partyPresetClose">${RotomUI.icon('close')}</button>
+        <div class="party-preset-heading"><h2 id="partyPresetTitle">파티 프리셋</h2>
+          <p class="party-preset-backup-note" id="partyPresetBackupNote">이 브라우저에 자동 저장</p></div>
         <div class="party-preset-modal-actions">
-          <span class="party-preset-status" id="partyPresetStatus" aria-live="polite"></span>
           <button type="button" class="ui-label-action party-preset-action" id="partyPresetUndoImport" hidden disabled>가져오기 되돌리기</button>
           <button type="button" class="ui-label-action party-preset-action" id="partyPresetImport">전체 복원 (JSON)</button>
           <button type="button" class="ui-label-action party-preset-action" id="partyPresetExport">전체 백업 (JSON)</button>
           <input type="file" id="partyPresetImportFile" accept=".json,application/json" hidden>
         </div>
+        <button type="button" class="ui-button icon-button party-preset-close" aria-label="닫기" id="partyPresetClose">${RotomUI.icon('close')}</button>
       </div>
-      <p class="party-preset-backup-note" id="partyPresetBackupNote">이 브라우저에 자동 저장</p>
+      <p class="party-preset-status" id="partyPresetStatus" aria-live="polite"></p>
       <p class="party-preset-storage-warning" id="partyPresetStorageWarning" role="status" aria-live="polite" hidden></p>
       <div class="party-preset-modal-body ui-frame-body ui-subframe-stack" id="partyPresetBody"></div>
       <dialog class="ui-dialog ui-surface party-preset-text-dialog" id="partyPresetTextDialog" role="dialog" aria-modal="true" aria-labelledby="partyPresetTextTitle" hidden>
@@ -181,7 +115,9 @@ function confirmPartyPresetReplacement(options) {
 
 function openPartyPresetModal() {
   refreshPartyPresetFromDisk();
-  renderPartyPresetModal();
+  partyPresetCollapsedParties.clear();
+  partyPresetExpandedSlots.clear();
+  renderPartyPresetModal({ opening:true });
   const modal = document.getElementById('partyPresetModal');
   if (!modal) return;
   setPartyPresetModalReturnFocus(document.activeElement);
@@ -393,7 +329,11 @@ function closePartyPresetTextDialog({ restoreFocus = true } = {}) {
   if (dialog) { dialog.close();dialog.hidden = true; }
   const returnFocus = partyPresetTextReturnFocus;
   setPartyPresetTextReturnFocus(null);
-  if (restoreFocus) partyPresetRestoreFocus(returnFocus);
+  if (restoreFocus) {
+    const { partyIndex, mode } = partyPresetTextState;
+    const trigger = document.querySelector('[data-party-showdown-' + mode + '="' + partyIndex + '"]');
+    partyPresetRestoreFocus(returnFocus?.isConnected ? returnFocus : trigger);
+  }
 }
 
 async function applyPartyPresetTextImport() {
@@ -440,7 +380,7 @@ function updatePartyPresetPokemon(partyIndex, slotIndex, pokemonId) {
       item: partyPresetDefaultItem(pokemonId),
     };
   }
-  partyPresetCollapsedParties.delete(partyIndex);
+  partyPresetCollapsedParties.set(partyIndex,false);
   partyPresetExpandedSlots.add(partyPresetSlotCollapseKey(partyIndex, slotIndex));
 }
 
@@ -483,8 +423,13 @@ function wirePartyPresetCombobox(input) {
       renderTrustedHTML(list,renderPartyPresetOptions(type,member,query,type==='move' ? member.moves[moveIndex] : member[type]));
     },
     onSelect:option=>{
+      const added = type === 'pokemon' && option.dataset.id && !partyPresetMember(Number(partyIndex),Number(slotIndex)).pokemon;
       updatePartyPresetField(Number(partyIndex),Number(slotIndex),type,option.dataset.id || '',moveIndex);
       renderPartyPresetModal();
+      if (added) {
+        const slot = document.querySelector('.party-preset-slot[data-party-index="' + partyIndex + '"][data-slot-index="' + slotIndex + '"]');
+        slot?.querySelector('.party-preset-slot-head')?.scrollIntoView({block:'nearest'});
+      }
     }
   });
 }
@@ -511,6 +456,7 @@ function wirePartyPresetInputs() {
     button.addEventListener('click', () => {
       const partyIndex = Number(button.dataset.partyIndex);
       const slotIndex = Number(button.dataset.slotIndex);
+      partyPresetCollapsedParties.set(partyIndex,false);
       lastClearedPartySlot = { partyIndex, slotIndex, member: partyPresetMemberClone(partyPresetMember(partyIndex, slotIndex)) };
       partyPresetData.parties[partyIndex].members[slotIndex] = blankPartyPresetMember();
       partyPresetExpandedSlots.delete(partyPresetSlotCollapseKey(partyIndex, slotIndex));
@@ -601,7 +547,7 @@ function initPartyPresets() {
       if(partyPresetExpandedSlots.has(key)) partyPresetExpandedSlots.delete(key); else partyPresetExpandedSlots.add(key);
     } else if(party) {
       const key=Number(party.dataset.partyToggle);
-      if(partyPresetCollapsedParties.has(key)) partyPresetCollapsedParties.delete(key); else partyPresetCollapsedParties.add(key);
+      partyPresetCollapsedParties.set(key,party.getAttribute('aria-expanded') === 'true');
     } else return;
     const selector=slot ? `[data-party-slot-toggle][data-party-index="${slot.dataset.partyIndex}"][data-slot-index="${slot.dataset.slotIndex}"]` : `[data-party-toggle="${party.dataset.partyToggle}"]`;
     renderPartyPresetModal();document.querySelector(selector)?.focus({preventScroll:true});
