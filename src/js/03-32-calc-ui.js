@@ -142,6 +142,7 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
       }
     }
     for (const mod of result.mods || []) {
+      if (['테라 매칭 STAB×2','다능 STAB×2.25'].includes(mod)) continue;
       if (mod.includes('급소') && !immune) add(powerUiResultNote(mod));
       else if (powerUiResultNote(mod)) details.add(mod);
     }
