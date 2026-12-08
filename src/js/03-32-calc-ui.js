@@ -153,9 +153,12 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
       else if (note && !(immune && koText.includes(note))) add(powerUiResultNote(note));
     }
   }
+  const koDetails = [
+    ko?.pct && '<span class="ko-probability">'+powerUiEscape(ko.pct)+'</span>',
+    guaranteed && '<span class="ko-guaranteed">'+powerUiEscape(guaranteed)+'</span>',
+  ].filter(Boolean).join(' · ');
   const koMarkup = ko ? '<strong>'+powerUiEscape(koText)+'</strong>'
-    + (ko.pct ? ' <span class="ko-probability">'+powerUiEscape(ko.pct)+'</span>' : '')
-    + (guaranteed ? ' <small class="ko-guaranteed">'+powerUiEscape(guaranteed)+'</small>' : '') : '';
+    + (koDetails ? '<small class="ko-details">'+koDetails+'</small>' : '') : '';
   return {
     powerMarkup, pickerContent, damage, koMarkup,
     koRandom: ko?.label === '난수', notes: [...notes].map(n=>'<span class="ui-tag">'+powerUiEscape(n)+'</span>').join(''),

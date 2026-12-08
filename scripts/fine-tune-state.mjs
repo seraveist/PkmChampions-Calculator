@@ -263,7 +263,7 @@ assertOk(!ftMyHtml.includes('ft-bulk-panel'), 'fine-tune render omits legacy dur
 assertOk(!ftMyHtml.includes(' field-label ') && !ftMyHtml.includes('"field-label '), 'fine-tune settings omit legacy field-label classes');
 assertOk(ftMyHtml.includes('class="stat-table"') && ftMyHtml.includes('data-ft-rank-select'), 'fine-tune uses the shared always-visible stat and rank table');
 assertOk(api.elements.get('ft-opp-body').innerHTML.includes('readonly'), 'opponent base Speed is visibly read-only');
-assertOk(api.elements.get('ft-opp-body').innerHTML.includes('metric-strip'), 'opponent render includes speed stat detail row');
+assertOk(!api.elements.get('ft-opp-body').innerHTML.includes('ft-speed-chip'), 'the opponent card leaves speed benchmarks to the comparison table');
 
 // Round trips must preserve complete builds, including when my side is the defender.
 for (const key of ['atk', 'def']) {

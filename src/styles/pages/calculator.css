@@ -21,7 +21,7 @@
 /* All four rows share column sizing, including the widest KO label. */
 .move-row { position:relative;display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:inherit;row-gap:14px;padding-block:16px;min-height:98px; }
 .move-row:not(:last-child)::after { content:"";position:absolute;left:calc(-1 * var(--result-padding));right:calc(-1 * var(--result-padding));bottom:0;height:1px;background:var(--line);pointer-events:none; }
-.move-number { font-size:var(--text-meta);letter-spacing:1px;color:var(--muted);align-self:center; }
+
 .result-move-picker { width:100%;max-width:400px;justify-self:start;min-width:0; }
 .move-select { --button-height:48px;width:100%;max-width:400px;justify-self:start;padding:4px 6px; }
 .move-name { display:block;font-size:var(--text-move);font-weight:750;letter-spacing:-.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
@@ -42,7 +42,7 @@
 .ko strong { display:block;color:var(--color-side-attack-strong);white-space:nowrap; }
 .ko--random strong { color:var(--ink); }
 /* Probability is secondary: it must not shift the headline's shared center line. */
-.ko-probability { position:absolute;right:0;top:calc(100% + 2px);font-size:var(--text-label);font-weight:500;line-height:17px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap; }
+.ko-details { position:absolute;right:0;top:calc(100% + 2px);font-size:var(--text-label);font-weight:500;line-height:17px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap; }
 .move-settings-button { color:var(--muted); }
 .move-notes { grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 6px;font-size:var(--text-meta);color:var(--muted);margin-top:-4px; }
 .move-notes:empty { display:none; }
@@ -53,7 +53,7 @@
 
 @media(max-width:1000px) {
   .move-rows { grid-template-columns:minmax(0,1fr) max-content 44px; }
-  .move-number { display:none; }
+
   .result-move-picker { grid-column:1;grid-row:1; }
   .ko { grid-column:2;grid-row:1; }
   .move-settings-button { grid-column:3;grid-row:1; }
@@ -81,5 +81,5 @@
 .move-row:not(:has(.move-power, .damage-text, .damage-branches, .empty-damage)) { min-height:0; }
 .move-row:not(:has(.move-power, .damage-text, .damage-branches, .empty-damage)) .move-comparison { display:none; }
 .move-settings-button:disabled { visibility:hidden; }
-.ko-guaranteed { display:block; color:var(--muted); font-size:var(--text-meta); }
+
 @media (min-width: 1001px) { .move-row .ko { grid-column:3; } .move-row .move-settings-button { grid-column:4; } }

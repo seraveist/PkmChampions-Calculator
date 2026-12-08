@@ -106,7 +106,7 @@ function repeatDamageKo(a, d, move, field, result) {
             if (triggered.length) {
               const source = triggered[0].survivalSource;
               const name = (ItemById[source] || AbilityById[source]).koName;
-              const outcome = hits.every(hit => hit.survivalSource && hit.hp === 1) ? '로 1 HP 생존'
+              const outcome = hits.every(hit => hit.survivalSource && hit.hp === 1) ? (source === 'sturdy' ? '으로' : '로') + ' 1 HP 생존'
                 : triggered.length === hits.length ? ' 발동' : ' 발동 가능';
               firstUseSurvival = name + outcome;
             }
