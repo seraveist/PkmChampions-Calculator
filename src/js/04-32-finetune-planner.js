@@ -32,7 +32,7 @@ function ftSideConditionsHtml(role) {
   const prefix = '';
   const check = (label, key) => ftCheckHtml(label, side[key], { 'data-ft-side': role, 'data-ft-flag': key });
   return `<div class="ft-planner-controls">
-    ${ftSelectHtml('상태', CALC_STATUS_OPTIONS, side.status, { 'data-ft-side': role, 'data-ft-value': 'status' }, 'ui-select--choice')}
+    ${ftSelectHtml('상태', CALC_STATUS_OPTIONS, side.status, { 'data-ft-side': role, 'data-ft-value': 'status' }, 'ui-select--choice ui-select--status')}
     ${check('순풍', 'tailwind')}
     ${side.ability === 'unburden' ? check('곡예 발동', 'unburdenActive') : ''}
     ${side.ability === 'slowstart' ? check('슬로스타트 적용', 'slowStartActive') : ''}

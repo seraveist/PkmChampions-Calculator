@@ -399,6 +399,17 @@ async function main() {
         return {width:innerWidth,left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:innerHeight,rows};
       })()`);
       check(choice.left>=0 && choice.right<=choice.width && choice.top>=0 && choice.bottom<=choice.height && choice.rows.every(r=>r.align==='center'&&r.height>=40),`status options are centered and stay within the ${width}px viewport`,JSON.stringify(choice));
+      const alignment = await client.evaluate(`(() => {
+        const offset = (box, label) => {
+          const range=document.createRange(); range.selectNodeContents(label);
+          const text=range.getBoundingClientRect(), bounds=box.getBoundingClientRect();
+          return (text.left+text.right-bounds.left-bounds.right)/2;
+        };
+        const trigger=document.querySelector('#atk-body .ui-choice-trigger');
+        return {closed:offset(trigger,trigger.querySelector('.ui-select-content')),
+          options:[...document.querySelectorAll('.ui-choice-option')].map(row=>offset(row,row))};
+      })()`);
+      check(Math.abs(alignment.closed+6)<0.6 && alignment.options.every(x=>Math.abs(x)<0.6),`status label reserves chevron space and menu text stays centered at ${width}px`,JSON.stringify(alignment));
       await checkAxe(client,`status choice ${width}px`);
       await captureScreenshot(client,`status-choice-${width}`);
       // Accessibility/screenshot tooling may cause document scrolling; anchored
