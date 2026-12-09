@@ -36,7 +36,7 @@ function actualHitOutcomes(a, d, move, field, onEffect) {
     for (let index = 0; index < (first.effectiveness === 0 ? 1 : variants[vi].hits); index++) {
       const next = new Map();
       const add = row => {
-        const k = `${row.hp}|${row.broken}|${row.used}|${row.damage}|${row.lastDamage}|${row.hits}|${row.contactLoss}|${!!row.exitThresholdCrossed}|${!!row.berserk}|${!!row.focusSashActivated}|${row.survivalSource || ''}`;
+        const k = `${row.hp}|${row.preBerryHp ?? ''}|${row.broken}|${row.used}|${row.damage}|${row.lastDamage}|${row.hits}|${row.contactLoss}|${!!row.exitThresholdCrossed}|${!!row.berserk}|${!!row.focusSashActivated}|${row.survivalSource || ''}`;
         if (next.has(k)) next.get(k).chance += row.chance;
         else next.set(k, row);
       };
@@ -81,7 +81,7 @@ function actualHitOutcomes(a, d, move, field, onEffect) {
           // Champions compares HP at the last damaging hit plus the whole move's
           // damage. A berry consumed between hits can raise the starting baseline.
           const exitThresholdCrossed = !!tracksExit && damage > 0 && current.hp + current.damage > model.maxHp / 2;
-          if (band) add({ survivalSource:'focusband', contactLoss, exitThresholdCrossed, hp:1, broken:current.broken, used:false, damage:current.damage + current.hp - 1,
+          if (band) add({ preBerryHp:current.preBerryHp, survivalSource:'focusband', contactLoss, exitThresholdCrossed, hp:1, broken:current.broken, used:false, damage:current.damage + current.hp - 1,
             lastDamage:current.hp - 1, hits:current.hits + 1, chance:probability / 10 });
           const berserk = first.koContext.defAbility === 'berserk' && !suppressedSecondary(move,{atkAbility:first.koContext.atkAbility})
             && before.hp > 0 && before.hp <= model.maxHp/2 && before.hp + current.damage + damage > model.maxHp/2;
@@ -93,7 +93,10 @@ function actualHitOutcomes(a, d, move, field, onEffect) {
               ...model.flungItem.hpRecovery, multiplier: AbilityById[model.defAbility]?.resistBerryMod === 'x0_25' ? 2 : 1,
             }));
           }
-          add({ contactLoss, exitThresholdCrossed, berserk, focusSashActivated, survivalSource, hp: Math.max(0, recovered.hp), broken: current.broken || !!blocked, used: recovered.used, damage: current.damage + damage,
+          // Keep the visible pre-heal HP even when a multihit move continues after the berry.
+          const berryHealed = (before.recoveryMask | recovered.recoveryMask) > 0;
+          const preBerryHp = current.preBerryHp ?? (berryHealed ? current.hp - damage - shieldLoss : undefined);
+          add({ preBerryHp, contactLoss, exitThresholdCrossed, berserk, focusSashActivated, survivalSource, hp: Math.max(0, recovered.hp), broken: current.broken || !!blocked, used: recovered.used, damage: current.damage + damage,
             lastDamage: damage, chance: probability * (band ? .9 : 1), hits: current.hits + (blocked || damage > 0 ? 1 : 0) });
         }
       }
@@ -283,7 +286,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
       for (const stat of ['atk','spa','spe']) applyHitRank(attacker,stat,1,'유대변화');
       attacker.bondTriggered = true;
     }
-    return { a: attacker, d: defender, field: nextField, chance: hit.chance, damage: hit.damage, landed: hit.hits > 0, exitThresholdCrossed: !!hit.exitThresholdCrossed };
+    return { a: attacker, d: defender, field: nextField, chance: hit.chance, observedHp: hit.preBerryHp ?? hit.hp, damage: hit.damage, landed: hit.hits > 0, exitThresholdCrossed: !!hit.exitThresholdCrossed };
   }).flatMap(path => {
     if (!move?.bindsTarget || !path.landed || path.d.boundTurns || battleHp(path.d)<=0) return [path];
     const item = effectiveBattleItem(a,battleAbilityContext(a,d).atkAb);

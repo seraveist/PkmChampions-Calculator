@@ -1,9 +1,8 @@
 import { AbilityById, MoveById, PokemonById, calcMaxHp } from './01-core.js';
 import { calculateDamage, makePowerAttackModel, resolvePowerMoveUse } from './02-engine.js';
-import { rcAnalysisField, rcForecastKey, rcKnownOpponentItem, rcNextMyRanks, rcNextOpponentRanks, rcRenderMoveCombobox, rcVisibleMoveSet, revCalcState } from './04-40-revcalc-state.js';
+import { rcAnalysisField, rcObservedOpponentForSpeed, rcForecastKey, rcKnownOpponentItem, rcNextMyRanks, rcNextOpponentRanks, rcRenderMoveCombobox, rcVisibleMoveSet, revCalcState } from './04-40-revcalc-state.js';
 import { rcDamageBounds, rcMoveDefenseStat, rcMoveOffenseStat } from './04-41-revcalc-scoring.js';
-import { rcBuildOpponentState } from './04-42-revcalc-candidates.js';
-import { rcAdvanceAttack, rcBattleOrder, rcDamageCacheKey, rcEndOfExchange, rcHitOutcomes, rcHp, rcMoveForObservation } from './04-42-revcalc-exchange.js';
+import { rcAdvanceAttack, rcBattleOrder, rcDamageCacheKey, rcEndOfExchange, rcHitOutcomes, rcHp, rcObservationSide, rcMoveForObservation } from './04-42-revcalc-exchange.js';
 
 /* Forecasts retain exact members instead of crossing grouped EV ranges. */
 function rcHpPriority(c) {
@@ -62,8 +61,9 @@ function rcForecastSpeedValues(member, path, opp, move, precedingMove, cache) {
     const key = JSON.stringify([opp.pokemonIdx, opp.nature, opp.ability, member.item, min, max, path.order]);
     if (cache.has(key)) valid = cache.get(key);
     else {
-      const original = rcBuildOpponentState(PokemonById[opp.pokemonIdx], { nature: opp.nature, ability: opp.ability, item: member.item, evs: opp.evs });
-      valid = valid.filter(spe => rcBattleOrder(revCalcState.my, { ...original, evs: { ...original.evs, spe } }, rcMoveForObservation('my'), rcMoveForObservation('opp'), rcAnalysisField()).includes(path.order));
+      const original = rcObservedOpponentForSpeed(PokemonById[revCalcState.opp.pokemonIdx], member.nature ?? opp.nature, member.item, member.ability ?? opp.ability);
+      const my = rcObservationSide(revCalcState.my, 'my');
+      valid = valid.filter(spe => rcBattleOrder(my, { ...original, evs: { ...opp.evs, spe } }, rcMoveForObservation('my'), rcMoveForObservation('opp'), rcAnalysisField()).includes(path.order));
       cache.set(key, valid);
     }
   }
