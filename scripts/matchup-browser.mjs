@@ -443,7 +443,7 @@ async function main() {
     }
     await captureScreenshot(client,'matchup-coverage-dark');
     await client.evaluate("document.documentElement.dataset.theme='light';document.querySelector('[data-matchup-mode=defense]').click()");
-    check(await client.evaluate("(() => { const row=[...document.querySelectorAll('#matchupBody tr')].find(r=>r.querySelector('.t-Fire'));const button=row.cells[5].querySelector('button');button.click();return button.textContent==='0.5×' && document.getElementById('matchupCellDetail').textContent.includes('잠만보 · 0.5× · 두꺼운지방'); })()"),'defense cells show the corrected multiplier and ability together');
+    check(await client.evaluate("(() => { const row=[...document.querySelectorAll('#matchupBody tr')].find(r=>r.querySelector('.t-Fire'));const button=row.cells[5].querySelector('button');button.click();return button.textContent==='0.5×' && document.getElementById('matchupCellDetail').textContent.includes('잠만보 · 타입 1× → 두꺼운지방 0.5×') && button.getAttribute('aria-label') === document.getElementById('matchupCellDetail').textContent; })()"),'defense cells identify the base multiplier, ability and final multiplier for click and keyboard users');
     await client.evaluate("document.querySelector('.matchup-slot-clear[data-slot=\"0\"]').click()");
     check(await client.evaluate("matchupSlots[0]===null && matchupCoverageMoves[0].every(x=>x===null) && coverageCountByType('Fire')===0"),'removing a Pokemon clears its moves and counts');
     const exceptions=browserErrors.filter(e=>!/(net::ERR|Failed to load resource|favicon|pokeapi|pokemonshowdown)/i.test(e));
