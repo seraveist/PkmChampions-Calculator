@@ -45,8 +45,8 @@ check('Ground immunity and absorption retain true HP in observed exchanges',`
   const absorbed=rcExchangePaths(revCalcState.my,injured,MoveById.waterpulse,null,'my-first',new Map());
   requireCheck(absorbed.length && absorbed.every(p=>rcHp(p.opp)===151),'absorption must heal before matching observed HP');
 `);
-check('Observed Sitrus and Leftovers match their final HP and consumption',`
-setupExchange('garchomp','snorlax','earthquake','', 'my-first','sitrusberry');revCalcState.observedTheirPct='74';const a=revCalcState.my,d=rcBuildOpponentState(PokemonById.snorlax,{item:'sitrusberry'});const p=rcExchangePaths(a,d,MoveById.earthquake,null,'my-first',new Map());requireCheck(p.some(p=>rcHp(p.opp)===175&&p.opp.item===''),'Sitrus after HP missing');revCalcState.oppItemKnown='leftovers';revCalcState.observedTheirPct='63';d.item='leftovers';const l=rcExchangePaths(a,d,MoveById.earthquake,null,'my-first',new Map());requireCheck(l.some(p=>rcHp(p.opp)===149&&p.opp.item==='leftovers'),'Leftovers final HP missing');
+check('Receiver HP is matched before Sitrus or Leftovers; recovery advances the exchange',`
+setupExchange('garchomp','snorlax','earthquake','', 'my-first','sitrusberry');revCalcState.observedTheirPct='49';const a=revCalcState.my,d=rcBuildOpponentState(PokemonById.snorlax,{item:'sitrusberry'});const p=rcExchangePaths(a,d,MoveById.earthquake,null,'my-first',new Map());requireCheck(p.some(p=>rcHp(p.opp)===175&&p.opp.item===''),'Sitrus after HP missing');revCalcState.oppItemKnown='leftovers';revCalcState.observedTheirPct='57';d.item='leftovers';const l=rcExchangePaths(a,d,MoveById.earthquake,null,'my-first',new Map());requireCheck(l.some(p=>rcHp(p.opp)===149&&p.opp.item==='leftovers'),'Leftovers final HP missing');
 `);
 check('Hit timing does not add end-turn recovery',`
 setupExchange('garchomp','snorlax','earthquake','', 'my-first','leftovers');revCalcState.observationTiming='hit';revCalcState.observedTheirPct='57';const d=rcBuildOpponentState(PokemonById.snorlax,{item:'leftovers'});requireCheck(rcExchangePaths(revCalcState.my,d,MoveById.earthquake,null,'my-first',new Map()).some(p=>rcHp(p.opp)===135),'unexpected extra recovery');
@@ -224,8 +224,8 @@ check('Projected Life Orb pruning preserves the exhaustive observed path distrib
    const signature=paths=>paths.map(p=>[rcHp(p.my),rcHp(p.opp),p.chance].join('|')).sort().join(';');
    for(const index of [0,Math.floor(all.length/2),all.length-1]) {
      const sample=all[index];requireCheck(!!sample,'exhaustive fixture empty');
-     revCalcState.observedMyHp=String(rcHp(sample.my));revCalcState.observedTheirPct=String(Math.floor(rcHp(sample.opp)/calcStats(sample.opp).hp*100));
-     const expected=all.filter(p=>rcObservedHpMatches(p.my,'my')&&rcObservedHpMatches(p.opp,'opp'));
+     revCalcState.observedMyHp=String(sample.myHitHp);revCalcState.observedTheirPct=String(Math.floor(sample.oppHitHp/calcStats(sample.opp).hp*100));
+     const expected=all.filter(p=>rcObservedHpMatches(p.my,'my',p.myHitHp)&&rcObservedHpMatches(p.opp,'opp',p.oppHitHp));
      const actual=rcExchangePaths(a,d,MoveById.dragonclaw,MoveById.eruption,order,new Map());
      requireCheck(signature(actual)===signature(expected),'pruning changed paths for '+order+' sample '+index);
    }
@@ -268,10 +268,10 @@ check('Second-hit prefilter preserves recoil, healing, ability ranks and end-tur
   const all=rcExchangePaths(a,d,MoveById[attack],MoveById[reply],order,new Map(),false);
   requireCheck(all.length>0,'empty exhaustive fixture '+my+'/'+opp);
   for(const index of new Set([0,Math.floor(all.length/2),all.length-1])) {
-    const p=all[index];revCalcState.observedMyHp=String(rcHp(p.my));revCalcState.observedTheirPct=String(Math.floor(rcHp(p.opp)/calcMaxHp(p.opp)*100+1e-9));
-    const expected=all.filter(p=>rcObservedHpMatches(p.my,'my')&&rcObservedHpMatches(p.opp,'opp'));
+    const p=all[index];revCalcState.observedMyHp=String(p.myHitHp);revCalcState.observedTheirPct=String(Math.floor(p.oppHitHp/calcMaxHp(p.opp)*100+1e-9));
+    const expected=all.filter(p=>rcObservedHpMatches(p.my,'my',p.myHitHp)&&rcObservedHpMatches(p.opp,'opp',p.oppHitHp));
     const actual=rcExchangePaths(a,d,MoveById[attack],MoveById[reply],order,new Map());
-    requireCheck(signature(actual)===signature(expected),'changed full path '+my+'/'+opp+' '+order+' '+timing+' '+index);
+    requireCheck(signature(actual)===signature(expected.map(({myHitHp,oppHitHp,...endState})=>endState)),'changed full path '+my+'/'+opp+' '+order+' '+timing+' '+index);
   }
  }
 `);
@@ -287,11 +287,11 @@ check('Showdown observations retain the actual Jolly uninvested build', `
    ['garchomp','roughskin','dragonclaw','snorlax','immunity','amnesia',100,65,{bell:true}],
    ['garchomp','roughskin','bulldoze','milotic','competitive','dragonpulse',51,69,{}],
    ['jolteon','voltabsorb','thunderbolt','drampa','berserk','dragonpulse',53,45,{pct:65}],
-   ['charizard','blaze','inferno','snorlax','immunity','amnesia',153,69,{}],
+   ['charizard','blaze','inferno','snorlax','immunity','amnesia',153,75,{}],
    ['charizard','blaze','','snorlax','immunity','amnesia',153,100,{}],
    ['snorlax','immunity','belch','garchomp','roughskin','swordsdance',235,100,{}],
    ['weavile','pressure','throatchop','snorlax','immunity','hypervoice',145,68,{}],
-   ['persian','limber','fakeout','snorlax','immunity','bodypress',140,89,{}],
+   ['persian','limber','fakeout','snorlax','immunity','','',89,{}],
    ['jolteon','voltabsorb','thunderbolt','golisopod','emergencyexit','',140,20,{}],
    ['jolteon','voltabsorb','thunderbolt','golisopod','emergencyexit','waterfall',58,20,{}],
  ];
@@ -348,5 +348,67 @@ check('After a faster U-turn only the incoming matchup supplies damage and speed
  requireCheck(forecast.my.hpUnobserved && !forecast.opp.hpUnobserved,'missing outgoing damage became a measured HP value');
  rcSetMovePickerValue('myMove',''); rcSetMovePickerValue('oppMove','bodyslam');
  requireCheck(!s.myMove && s.oppMove==='bodyslam','receiver-only setup assigned an own action');
+`);
+check('Both Tailwind checkboxes reach the speed filter, battle order and next-turn speed ranges', `
+ for (const role of ['my','opp']) {
+   const mine=role==='my', order=mine?'my-first':'opp-first';
+   setupExchange(mine?'dragonite':'garchomp',mine?'garchomp':'dragonite','dragonclaw','dragonclaw',order,'');
+   const s=revCalcState; s.observedMoveOptions[role].tailwind=true;
+   const species=PokemonById[s.opp.pokemonIdx], ability=mine?'roughskin':'multiscale';
+   s.oppAbilityKnown=ability;
+   const my=rcObservationSide(s.my,'my'), foe=rcObservationSide(rcBuildOpponentState(species,{nature:'jolly',ability,item:''}),'opp');
+   const field=rcAnalysisField(), info=rcSpeedCandidateInfo(species,'jolly','',field,ability);
+   requireCheck(info.valid && info.mySpeed===effectiveSpeed(my,field,foe) && rcOpponentSpeedValue(species,'jolly','',0,ability,field)===effectiveSpeed(foe,field,my),'speed mismatch on '+role);
+   const [m,o]=['my','opp'].map(rcMoveForObservation);
+   const paths=rcExchangePaths(my,foe,m,o,order,new Map(),false);
+   const p=paths[Math.floor(paths.length/2)];
+   s.observedMyHp=String(p.myHitHp);s.observedTheirPct=String(Math.floor(p.oppHitHp*100/calcMaxHp(foe)));
+   const result=rcAnalyzeExchange(), member=result.candidates.find(c=>c.nature==='jolly' && !c.hpEv && !c.atkEv && !c.defEv);
+   requireCheck(member,'real build lost with '+role+' Tailwind');
+   s.turnOrder='unknown';
+   requireCheck(rcForecastSpeedValues(member,p,foe,m,o,new Map()).includes(0),'forecast discarded the observed order');
+ }
+`);
+check('Starting HP percentages retain every compatible integer and count each build once', `
+ setupExchange('machamp','snorlax','seismictoss','','unknown','');
+ const s=revCalcState; s.oppAbilityKnown='immunity'; s.oppStartHpPct=50;
+ requireCheck(rcStartingHpValues(235,50).join()==='118,119','50% of 235');
+ requireCheck(rcStartingHpValues(235,1).join()==='1,2,3,4' && rcStartingHpValues(235,100).join()==='235','display edge');
+ requireCheck(rcStartingHpValues(130,.77).join()==='1','precise imported HP ratio');
+ for (const [percent,hp] of [[28,68],[29,69]]) {
+   s.observedTheirPct=String(percent);
+   const result=rcAnalyzeExchange(), members=result.candidates.filter(c=>c.nature==='jolly' && c.hpEv===0);
+   requireCheck(members.length===1 && members[0].paths.some(p=>rcHp(p.opp)===hp),'lost starting HP for '+percent+'%');
+   requireCheck(Math.abs(members[0].totalScore-.5)<1e-9,'starting HP variants inflated candidate weight');
+ }
+`);
+check('A selected reply must be possible after the first attack', `
+ for (const myFirst of [true,false]) {
+   setupExchange(myFirst?'regieleki':'gyarados',myFirst?'gyarados':'regieleki',myFirst?'thunderbolt':'waterfall',myFirst?'waterfall':'thunderbolt',myFirst?'my-first':'opp-first','');
+   const s=revCalcState; s.oppAbilityKnown=myFirst?'intimidate':'transistor';
+   s.observedMyHp=myFirst?String(rcHp(s.my)):'0';s.observedTheirPct=myFirst?'0':'100';
+   requireCheck(!rcAnalyzeExchange().total,'a fainted participant executed a reply');
+   rcSetMovePickerValue(myFirst?'oppMove':'myMove','');
+   requireCheck(rcAnalyzeExchange().total>0,'a one-sided KO was rejected');
+ }
+`);
+check('Match before Sitrus, then use the recovered HP for the observed Eruption', `
+ setupExchange('garchomp','typhlosion','dragonclaw','eruption','my-first','sitrusberry');
+ const s=revCalcState, foe=rcSetHp(rcBuildOpponentState(PokemonById.typhlosion,{nature:'jolly',ability:'blaze',item:'sitrusberry'}),105);
+ s.observedTheirPct='23'; s.observedMyHp='156';
+ const [attack,reply]=['my','opp'].map(rcMoveForObservation);
+ const paths=rcExchangePaths(s.my,foe,attack,reply,'my-first',new Map());
+ requireCheck(paths.some(p=>p.opp.item==='' && rcHp(p.opp)===74 && rcHp(p.my)===156),'berry did not heal before the reply');
+ requireCheck(!rcExchangePaths(s.my,{...foe,item:''},attack,reply,'my-first',new Map()).length,'unhealed Eruption matched the same reply');
+`);
+check('An early multihit berry preserves pre-berry evidence and the later hits still land', `
+ setupExchange('dragapult','snorlax','dragondarts','','my-first','sitrusberry');
+ const a=revCalcState.my, d=rcSetHp(rcBuildOpponentState(PokemonById.snorlax,{item:'sitrusberry'}),145);
+ const m=rcMoveForObservation('my'), field=rcObservedField('dealt');
+ const hits=rcHitOutcomes(a,d,m,field,new Map());
+ requireCheck(hits.length && hits.every(h=>h.hits===2 && h.item==='' && h.preBerryHp===145-(h.damage-h.lastDamage)), 'first berry timing lost during second hit');
+ const sample=hits[0];revCalcState.observedTheirPct=String(Math.floor(sample.preBerryHp*100/calcMaxHp(d)));
+ const paths=rcExchangePaths(a,d,m,null,'my-first',new Map());
+ requireCheck(paths.some(p=>p.opp.item==='' && rcHp(p.opp)===sample.hp),'forecast HP did not include berry and remaining hit');
 `);
 console.log(passed+' exchange checks passed');

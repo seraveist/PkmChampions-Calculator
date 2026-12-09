@@ -122,7 +122,7 @@ function renderRevCalcInputs() {
   rcNormalizeObservedMyMove();
   const fieldOpen = container.querySelector('.rc-extra-observation')?.open;
   renderTrustedHTML(container,`
-    <div class="section-heading"><h3>회복 후 남은 HP</h3></div>
+    <div class="section-heading"><h3>피격 직후 남은 HP</h3></div>
     <div class="rc-input-grid">
       <section class="rc-action-block"><h3>내 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('myMove',revCalcState.myMove)}</div>${RotomUI.field('상대 남은 HP (%)',RotomUI.number({'data-rc-action':'observedTheirPct',disabled:!revCalcState.myMove,value:revCalcState.myMove ? revCalcState.observedTheirPct : '',min:0,max:100,placeholder:'0~100'}))}</div>${rcRenderObservationMoveOptions('my')}</section>
       <section class="rc-action-block"><h3>상대 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('oppMove',revCalcState.oppMove)}</div>${RotomUI.field('내 남은 HP',RotomUI.number({'data-rc-action':'observedMyHp',disabled:!revCalcState.oppMove,value:revCalcState.oppMove ? revCalcState.observedMyHp : '',min:0,max:calcStats(my).hp,placeholder:'실수치'}))}</div>${rcRenderObservationMoveOptions('opp')}</section>

@@ -367,6 +367,7 @@ async function main() {
     check(await client.evaluate(`['myMove','oppMove'].every((target,index) =>
       document.querySelector('#rc-input-body [data-rc-move-picker="'+target+'"]').getAttribute('aria-label').startsWith(index?'상대 공격 사용 기술':'내 공격 사용 기술'))
       && document.querySelector('[data-rc-opp-item=known]').getAttribute('aria-label').startsWith('관측 도구')`), 'observation pickers announce side, field and value');
+    check(await client.evaluate("document.querySelector('#rc-input-body .section-heading h3').textContent==='피격 직후 남은 HP'"),'the observation inputs identify the post-hit timing');
     check(await client.evaluate("!document.querySelector('#rc-opp-body .rc-move-combobox') && document.querySelectorAll('#rc-my-body [data-rc-move-picker=moveslot]').length===4"),'only my build has four move slots');
     for (const target of ['myMove','oppMove']) {
       await client.evaluate(`document.querySelector('[data-rc-move-picker=${target}]').click()`);

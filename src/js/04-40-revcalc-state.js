@@ -3,7 +3,7 @@ import { RotomUI } from './01-10-rotom-ui.js';
 import { calculateDamage, effectiveSpeed } from './02-engine.js';
 import { makeFieldState, makeSideState } from './03-10-calc-state.js';
 import { rcBuildOpponentState } from './04-42-revcalc-candidates.js';
-import { rcMovePriority } from './04-42-revcalc-exchange.js';
+import { rcMovePriority, rcObservationSide } from './04-42-revcalc-exchange.js';
 
 /* Reverse calculator state, field, move picker, item, ability, and speed helpers. */
 function rcDefaultField() {
@@ -500,26 +500,31 @@ function rcSpeedWithMods(baseSpeed, rank, item, status) {
 }
 
 function rcMySpeedValue() {
-  return effectiveSpeed(revCalcState.my, rcAnalysisField());
+  return effectiveSpeed(rcObservationSide(revCalcState.my, 'my'), rcAnalysisField());
 }
 
 function rcOpponentSpeedValue(oppP, nature, item, speEv, ability, field = rcAnalysisField()) {
-  const oppState = rcBuildOpponentState(oppP, {
-    evs: { spe: speEv },
-    nature,
-    item,
-    ...(ability !== undefined ? { ability } : {}),
-  });
-  return effectiveSpeed(oppState, field, revCalcState.my);
+  const opp = rcObservedOpponentForSpeed(oppP, nature, item, ability);
+  opp.evs.spe = speEv;
+  return effectiveSpeed(opp, field, rcObservationSide(revCalcState.my, 'my'));
+}
+
+function rcObservedOpponentForSpeed(oppP, nature, item, ability) {
+  const side = rcBuildOpponentState(oppP, { nature, item, ...(ability === undefined ? {} : { ability }) });
+  side.hpPct = Number(revCalcState.oppStartHpPct ?? 100) / 100;
+  side.fullHP = side.hpPct === 1;
+  return rcObservationSide(side, 'opp');
 }
 
 function rcSpeedCandidateInfo(oppP, nature, item, field = rcAnalysisField(), ability) {
   const rawOrder = revCalcState.turnOrder || 'unknown';
-  const myPriority = revCalcState.myMove ? rcMovePriority(revCalcState.my, MoveById[revCalcState.myMove], field) : null;
-  const oppPriority = revCalcState.oppMove ? rcMovePriority(rcBuildOpponentState(oppP, { ability, item }), MoveById[revCalcState.oppMove], field) : null;
+  const my = rcObservationSide(revCalcState.my, 'my');
+  const opp = rcObservedOpponentForSpeed(oppP, nature, item, ability);
+  const myPriority = revCalcState.myMove ? rcMovePriority(my, MoveById[revCalcState.myMove], field) : null;
+  const oppPriority = revCalcState.oppMove ? rcMovePriority(opp, MoveById[revCalcState.oppMove], field) : null;
   const priorityUnknown = myPriority == null || oppPriority == null || myPriority !== oppPriority;
   const order = !priorityUnknown && (rawOrder === 'opp-first' || rawOrder === 'my-first') ? rawOrder : 'unknown';
-  const mySpeed = effectiveSpeed(revCalcState.my, field, rcBuildOpponentState(oppP, { ability, item }));
+  const mySpeed = effectiveSpeed(my, field, opp);
   if (order === 'unknown') {
     return {
       active: false,
@@ -528,14 +533,15 @@ function rcSpeedCandidateInfo(oppP, nature, item, field = rcAnalysisField(), abi
       speMin: 0,
       speMax: 32,
       mySpeed,
-      oppSpeed: rcOpponentSpeedValue(oppP, nature, item, 0, ability, field),
+      oppSpeed: effectiveSpeed(opp, field, my),
       label: priorityUnknown && rawOrder !== 'unknown' ? '우선도 확인 필요 · 속도 미확인' : '속도 조건 없음',
     };
   }
 
   const ok = [];
   for (let speEv = 0; speEv <= 32; speEv++) {
-    const oppSpeed = rcOpponentSpeedValue(oppP, nature, item, speEv, ability, field);
+    opp.evs.spe = speEv;
+    const oppSpeed = effectiveSpeed(opp, field, my);
     let matches = false;
     if (order === 'opp-first') {
       matches = field.trickRoom ? oppSpeed <= mySpeed : oppSpeed >= mySpeed;
@@ -562,4 +568,4 @@ function rcSpeedCandidateInfo(oppP, nature, item, field = rcAnalysisField(), abi
   };
 }
 
-export { rcIsObservedPicker, rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcMoveSet, rcEnsureMoveInSet, rcVisibleMoveSet, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcObservedMyMoveIds, rcNormalizeObservedMyMove, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcSpeedCandidateInfo };
+export { rcIsObservedPicker, rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcMoveSet, rcEnsureMoveInSet, rcVisibleMoveSet, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcObservedMyMoveIds, rcNormalizeObservedMyMove, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcObservedOpponentForSpeed, rcSpeedCandidateInfo };
