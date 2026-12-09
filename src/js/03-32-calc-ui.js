@@ -197,7 +197,8 @@ function powerUiMovePresentation(slot, calc, calculated = powerUiCalculateSlot(s
 function powerUiMoveMarkup(slot, calc, view = powerUiMovePresentation(slot, calc)) {
   // Structural controls are only constructed for a new row, never for a refresh.
   const moveButton = powerUiMovePickerMarkup(slot,view);
-  return `<article class="move-row" data-move-row="${slot}">${moveButton}<div class="move-comparison">${view.powerMarkup}<div class="damage-summary">${view.damage}</div></div><div class="ko${view.koRandom ? ' ko--random' : ''}">${view.koMarkup}</div><button type="button" class="ui-button icon-button move-settings-button" data-move-settings="${slot}" aria-haspopup="dialog" aria-controls="calc-move-settings" aria-label="기술 ${slot+1} 조건 설정" ${view.settingsDisabled ? 'disabled' : ''}>${RotomUI.icon('settings')}</button><div class="move-notes">${view.notes}</div></article>`;
+  return `<article class="move-row" data-move-row="${slot}">${moveButton}<div class="move-comparison">${view.powerMarkup}<div class="damage-summary">${view.damage}</div></div><div class="ko${view.koRandom ? ' ko--random' : ''}">${view.koMarkup}</div><button type="button" class="ui-button icon-button move-settings-button" data-move-settings="${slot}" aria-haspopup="dialog" aria-controls="calc-move-settings" aria-label="기술 ${slot+1} 조건 설정" ${view.settingsDisabled ? 'disabled' : ''}>${RotomUI.icon('settings')}</button><div class="move-notes">${view.notes}</div>
+    <details class="move-breakdown" data-calc-move-details ${view.details ? '' : 'hidden'}><summary class="ui-disclosure">계산 내역${RotomUI.icon('chevron')}</summary><p>${view.details}</p></details></article>`;
 }
 
 function powerUiMovePickerMarkup(slot, view) {

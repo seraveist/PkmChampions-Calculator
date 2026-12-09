@@ -75,9 +75,9 @@ export async function readDamageUiFlow() {
   select('def','pokemonIdx','갑주무사','golisopod');
   select('atk','moves.0','10만볼트','thunderbolt');
   result.withReserve = card();
-  query('[data-move-settings="0"]').click();
-  result.switchDetails = query('[data-calc-move-details]').textContent;
-  query('#calc-move-settings').close();
+  query('[data-move-row="0"] [data-calc-move-details] summary').click();
+  result.switchDetails = query('[data-move-row="0"] [data-calc-move-details][open] p').textContent;
+  query('[data-move-row="0"] [data-calc-move-details] summary').click();
   toggleMoveSetting('[data-def-condition="noReserve"]');
   result.noReserve = card();
   toggleMoveSetting('[data-def-condition="noReserve"]');
@@ -123,9 +123,9 @@ export async function readDamageUiFlow() {
   select('atk','moves.0','땅고르기','bulldoze');
   select('def','pokemonIdx','저리더프','eelektross');
   result.immune = card();
-  query('[data-move-settings="0"]').click();
-  result.immuneDetails = query('[data-calc-move-details]').textContent;
-  query('#calc-move-settings').close();
+  query('[data-move-row="0"] [data-calc-move-details] summary').click();
+  result.immuneDetails = query('[data-move-row="0"] [data-calc-move-details][open] p').textContent;
+  query('[data-move-row="0"] [data-calc-move-details] summary').click();
   query('#gravity').click();
   result.gravity = card();
   query('#defReflect').click();

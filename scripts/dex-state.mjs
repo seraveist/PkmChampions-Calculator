@@ -95,7 +95,7 @@ test('Every emitted variable mechanic has a useful condition note', () => {
   assert(api.movePowerNote(api.MoveById.expandingforce).includes('자신이 땅에'));
   assert(api.movePowerNote(api.MoveById.knockoff).includes('메가스톤 제외'));
 });
-test('Applying the same learner from a move preserves its build and resets only the first move slot', () => {
+test('Applying the same learner from a move preserves its build, moves and slot conditions', () => {
   fresh();
   api.state.atk.moves = ['flamethrower', 'rockslide'];
   api.state.atk.evs.hp = 32;
@@ -104,19 +104,10 @@ test('Applying the same learner from a move preserves its build and resets only 
   api.state.atk.moveTypeOverrides = ['Fire', 'Ice', null, null];
   api.state.atk.moveCriticalOverrides = [true, true, false, false];
   api.state.atk.moveHitCounts = [5, 3, null, null];
+  const atkBefore = structuredClone(api.state.atk);
   const defBefore = structuredClone(api.state.def);
   api.applyDexAction('pokemon-atk', { type:'pokemon', id:'garchomp', parent:{ type:'move', id:'earthquake' } });
-  const adjusted = api.calcMoveWithConditions(api.MoveById.earthquake, api.state.atk, 0);
-  assert.equal(adjusted.bp, 100);
-  assert.equal(adjusted.type, 'Ground');
-  assert.equal(api.state.atk.moveCriticalOverrides[0], false);
-  assert.equal(api.state.atk.moveHitCounts[0], null);
-  assert.equal(api.state.atk.moveBpOverrides[1], 150);
-  assert.equal(api.state.atk.moveTypeOverrides[1], 'Ice');
-  assert.equal(api.state.atk.moveCriticalOverrides[1], true);
-  assert.equal(api.state.atk.moveHitCounts[1], 3);
-  assert.equal(api.state.atk.evs.hp, 32);
-  assert.equal(api.state.atk.nature, 'jolly');
+  assert.deepEqual(api.state.atk, atkBefore);
   assert.equal(api.state.field.weather, 'Rain');
   assert.deepEqual(api.state.def, defBefore);
 });

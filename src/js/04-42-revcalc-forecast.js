@@ -151,10 +151,11 @@ function rcForecastDirect(c, moveId, role, speedActive, selectedMyMoveId = null)
       }
     }
   }
-  if (!count) return { move, badges: ['기술·차단 상태 확인 필요'], summary: { rawMin: 0, rawMax: 0, pctMin: 0, pctMax: 0, koClass: 'ko-roll', koState: '조건 확인 필요', survival: '조건 확인 필요', order: '선후공 확인 필요' } };
+  if (!count) return { move, badges:['기술·차단 상태 확인 필요'], summary: { missingDamage:true, rawMin: 0, rawMax: 0, pctMin: 0, pctMax: 0, koClass: 'ko-roll', koState: '조건 확인 필요', survival: '조건 확인 필요', order: '선후공 확인 필요' } };
   const kinds = [formCertain, formPossible, formImpossible].filter(n => n > 0).length;
   const state = incomplete ? '조건 확인 필요' : kinds > 1 ? '형태에 따라 다름' : formCertain ? 'KO 확정' : formPossible ? 'KO 난수' : 'KO 불가';
   const summary = { rawMin: bounds.rawMin, rawMax: bounds.rawMax, pctMin: bounds.pctMin, pctMax: bounds.pctMax,
+    missingDamage:false, conditionReason:incomplete ? '일부 후보의 기술 조건 확인 필요' : '',
     koClass: state === 'KO 확정' ? 'ko-certain' : state === 'KO 불가' ? 'ko-none' : 'ko-roll', koState: state,
     survival: state === 'KO 확정' ? '확정으로 쓰러짐' : state === 'KO 불가' ? '확정 생존' : state === 'KO 난수' ? '난수로 쓰러짐' : state,
     order: !predicted && role === 'my' ? '상대 기술 미확인' : orders.size > 1 ? (allTied ? '동속' : '후보에 따라 선후공 다름') : orders.has('my-first') ? '내 선공' : '상대 선공',

@@ -60,6 +60,7 @@
 .party-preset-picker-member { grid-template-columns:40px minmax(0,1fr);align-items:center; }
 .party-preset-picker-member>.pokemon-sprite-slot { grid-row:1/3;width:40px;height:40px; }
 .party-preset-picker-member>span:not(.pokemon-sprite-slot),.party-preset-picker-party>span:not(.party-preset-picker-sprite-row) { color:var(--muted);font-size:var(--text-meta); }
+.party-preset-load-hint { grid-column:2;overflow-wrap:anywhere;font-size:var(--text-meta);color:var(--muted); }
 .party-preset-picker-member>b,.party-preset-picker-party>b { font-size:var(--text-value);overflow-wrap:anywhere; }
 .party-preset-picker-party>span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .party-preset-picker-sprite-row { display:flex;gap:2px;flex-wrap:wrap; }

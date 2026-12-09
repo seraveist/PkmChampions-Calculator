@@ -1837,7 +1837,7 @@ function hkoLabel(damages, hp, defSide, field, koContext = null, hitProfile = nu
 }
 
 /* 입력된 상태에서의 스피드 실수치. 턴 진행이나 자동 랭크 변화는 수행하지 않는다. */
-function effectiveSpeed(side, field, opponent = side) {
+function effectiveSpeed(side, field, opponent = side, modifiers = null) {
   const stats = calcStats(side);
   let spe = applyBoost(stats.spe, side.ranks.spe || 0);
   const { atkAb: ab, defAb: otherAb } = battleAbilityContext(side, opponent);
@@ -1847,6 +1847,8 @@ function effectiveSpeed(side, field, opponent = side) {
   const pokemon = PokemonById[side.pokemonIdx];
   
   const speMods = [];
+  const weather = effectiveWeather(field, ab, otherAb);
+  if (side.ranks.spe) modifiers?.push({kind:'rank', rank:side.ranks.spe});
   
   for (const rule of abilityData?.speedStatBoosts || []) {
     if (abilityRuleApplies(rule, {
@@ -1856,29 +1858,42 @@ function effectiveSpeed(side, field, opponent = side) {
       field,
       bp: 0,
       moveType: 'spe',
-      weather: effectiveWeather(field, ab, otherAb),
+      weather,
       effectiveness: 1,
       isCritical: false,
       isPhysical: false,
     })) {
-      speMods.push(mechanicMod(rule.mod));
+      const mod = mechanicMod(rule.mod);
+      speMods.push(mod);
+      modifiers?.push({kind:'ability', id:ab, mod, weather:rule.weather && weather, terrain:rule.terrain && field.terrain});
     }
   }
-  if (activeParadoxBoost(abilityData, field, effectiveWeather(field, ab, otherAb), itemData, side)
-      && highestBattleStat(stats) === 'spe') speMods.push(MOD.x1_5);
+  const paradox = activeParadoxBoost(abilityData, field, weather, itemData, side);
+  if (paradox && highestBattleStat(stats) === 'spe') {
+    speMods.push(MOD.x1_5);
+    modifiers?.push({kind:'ability', id:ab, mod:MOD.x1_5,
+      weather:asArray(paradox.weather).includes(weather) && weather,
+      terrain:paradox.terrain === field.terrain && field.terrain});
+  }
   
   // 아이템
   if (statBoostApplies(pokemon, itemData?.speedStatBoost, 'spe')) {
-    speMods.push(mechanicMod(itemData.speedStatBoost.mod));
+    const mod = mechanicMod(itemData.speedStatBoost.mod);
+    speMods.push(mod);
+    modifiers?.push({kind:'item', id:item, mod});
   }
   
   // 순풍은 다른 스피드 배율과 함께 적용하고, 마비는 그 결과를 절반으로 내린다.
-  if (side.tailwind) speMods.push(MOD.x2_0);
+  if (side.tailwind) {
+    speMods.push(MOD.x2_0);
+    modifiers?.push({kind:'tailwind', mod:MOD.x2_0});
+  }
   spe = pokeRound(spe * chainMods(speMods, 410, 131172) / 4096);
   
   // 마비 (Gen 7+: 0.5×)
   if (side.status === 'Paralysis' && !abilityData?.ignoresParalysisSpeedDrop) {
     spe = Math.floor(spe * 0.5);
+    modifiers?.push({kind:'paralysis', mod:MOD.x0_5});
   }
   
   return spe;

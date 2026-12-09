@@ -170,6 +170,35 @@ function partyPresetPickerMode(target) {
   return target === 'matchup' ? 'party' : 'member';
 }
 
+function partyPresetLoadHint(member, peers) {
+  if (!peers?.length || peers.length < 2) return '';
+  const parts = [];
+  let matches = peers.filter(peer => peer !== member);
+  for (const field of ['item','nature','ability']) {
+    const label = partyPresetCurrentLabel(field,member);
+    if (matches.some(peer => partyPresetCurrentLabel(field,peer) !== label)) {
+      parts.push(field === 'item' && !member.item ? '도구 없음' : label);
+      matches = matches.filter(peer => partyPresetCurrentLabel(field,peer) === label);
+    }
+  }
+  for (let i = 0; i < 4 && matches.length; i++) {
+    const move = member.moves?.[i] || '';
+    if (matches.some(peer => (peer.moves?.[i] || '') !== move)) {
+      parts.push(partyPresetCurrentLabel('move',member,i) || (i+1) + '번 기술 없음');
+      matches = matches.filter(peer => (peer.moves?.[i] || '') === move);
+    }
+  }
+  const stats = {hp:'HP',atk:'공격',def:'방어',spa:'특공',spd:'특방',spe:'속도'};
+  for (const stat of STATS) {
+    const points = member.evs?.[stat] || 0;
+    if (matches.some(peer => (peer.evs?.[stat] || 0) !== points)) {
+      parts.push(stats[stat] + ' ' + points);
+      matches = matches.filter(peer => (peer.evs?.[stat] || 0) === points);
+    }
+  }
+  return parts.join(' · ');
+}
+
 function renderPartyPresetPicker() {
   ensurePartyPresetPickerModal();
   const body = document.getElementById('partyPresetPickerBody');
@@ -206,8 +235,18 @@ function renderPartyPresetPicker() {
     return;
   }
 
+  const savedMembers = partyPresetData.parties.map(partyPresetFilledMembers);
+  const loadGroups = new Map();
+  if (mode !== 'save') {
+    for (const members of savedMembers) {
+      for (const {member} of members) {
+        if (!loadGroups.has(member.pokemon)) loadGroups.set(member.pokemon,[]);
+        loadGroups.get(member.pokemon).push(member);
+      }
+    }
+  }
   renderTrustedHTML(body, partyPresetData.parties.map((party, partyIndex) => {
-    const members = mode === 'save' ? party.members.map((member, slotIndex) => ({ member, slotIndex })) : partyPresetFilledMembers(party);
+    const members = mode === 'save' ? party.members.map((member, slotIndex) => ({ member, slotIndex })) : savedMembers[partyIndex];
     if (!members.length) return '';
     return `
       <section class="party-preset-picker-section ui-surface">
@@ -215,11 +254,13 @@ function renderPartyPresetPicker() {
         <div class="party-preset-picker-member-grid">
           ${members.map(({ member, slotIndex }) => {
             const pokemon = PokemonById[member.pokemon];
+            const hint = partyPresetLoadHint(member,loadGroups.get(member.pokemon));
             return `
               <button type="button" class="ui-button party-preset-picker-member" data-party-picker-party="${partyIndex}" data-party-picker-slot="${slotIndex}">
                 ${pokemonSpriteSlot(pokemon, { className: 'party-preset-picker-member-sprite' })}
                 <span>슬롯 ${slotIndex + 1}</span>
                 <b>${pokemon ? escapeHTML(pkName(pokemon)) : '빈 슬롯'}</b>
+                ${hint ? `<small class="party-preset-load-hint">${escapeHTML(hint)}</small>` : ''}
               </button>
             `;
           }).join('')}

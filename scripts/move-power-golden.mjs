@@ -119,8 +119,11 @@ test('Cards show actual immunity and survival outcomes and disclose theoretical 
  state.def=side('snorlax');state.def.item='focussash';
  assert(!powerUiMoveMarkup(0,makeCalcState()).includes('기합의띠'));
  state.atk.evs.atk=32;state.atk.nature='adamant';
- const sash=powerUiMoveMarkup(1,makeCalcState());assert(sash.includes('기합의띠 1 HP'));assert(!sash.includes('생존 효과 적용 전'));assert(sash.includes('234 HP'));
- assert(powerUiMovePresentation(1,makeCalcState()).details.includes('생존 효과 적용 전'));
+ const sash=powerUiMoveMarkup(1,makeCalcState());
+ const [summary, disclosure]=sash.split('<details ');
+ assert(summary.includes('기합의띠 1 HP'));assert(summary.includes('234 HP'));
+ assert(!summary.includes('생존 효과 적용 전'));assert(disclosure.includes('생존 효과 적용 전'));
+ assert(!disclosure.split('>')[0].includes('open'));
  setMainPageLoadState(null,'loading');assert(document.getElementById('pageLoadStatus').hidden);setMainPageLoadState(null,'error','불러오기 실패');assert(!document.getElementById('pageLoadStatus').hidden);
 `);
 test('Binding reports a single applied tick and honors item strength or prevention', `

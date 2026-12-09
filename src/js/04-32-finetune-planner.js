@@ -40,9 +40,9 @@ function ftSideConditionsHtml(role) {
   </div>`;
 }
 
-function ftFieldHtml() {
+function ftFieldHtml(open) {
   const field = fineTuneState.field;
-  return `<details class="field-panel ui-surface"><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon('settings')}필드 설정</span>${RotomUI.icon('chevron')}</summary><div class="field-controls">
+  return `<details class="field-panel ui-surface" data-ft-field-panel ${open ? 'open' : ''}><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon('settings')}필드 설정</span>${RotomUI.icon('chevron')}</summary><div class="field-controls">
     ${ftSelectHtml('날씨',CALC_WEATHER_OPTIONS,field.weather,{'data-ft-field':'weather'})}
     ${ftSelectHtml('필드',CALC_TERRAIN_OPTIONS,field.terrain,{'data-ft-field':'terrain'})}
     ${ftCheckHtml('중력',field.isGravity,{'data-ft-field':'isGravity'})}

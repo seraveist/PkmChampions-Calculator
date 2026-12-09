@@ -7,7 +7,7 @@ import { calcNatureLabel, cloneCalcValue, makeSideState, setSideCurrentHp } from
 import { calcAbilityOptionDataForPokemon, calcItemOptionData, calcNatureOptionData } from './03-20-calc-combobox.js';
 import { RC_MOVESET_SIZE, rcDefaultField, rcEnsureMoveInSet, rcForecastKey, rcItemCandidateCountLabel, rcMoveSet, rcNextMyRanks, rcNextOpponentRanks, rcSetMovePickerValue, rcResetItemCandidatesForOpponent, revCalcState } from './04-40-revcalc-state.js';
 import { rcAnalysisCache, rcAnalysisCacheKey, rcAnalyzeCachedAsync, rcCancelAnalysis } from './04-42-revcalc-candidates.js';
-import { renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcOpp, renderRevCalcResults } from './04-43-revcalc-render.js';
+import { rcUpdateMoveOverrideSummary, renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcOpp, renderRevCalcResults } from './04-43-revcalc-render.js';
 import { rcDefaultKnownOpponentItemForPokemon, rcFieldInputValue, rcSyncInputsFromDom } from './04-44-revcalc-events.js';
 
 /* Reverse calculator input actions, analysis trigger, and calculator handoff. */
@@ -193,7 +193,11 @@ function bind0445RevcalcActions() {
   if (bind0445RevcalcActionsBound) return;
   bind0445RevcalcActionsBound = true;
   for (const type of ['input', 'change', 'click']) document.getElementById('page-revcalc')?.addEventListener(type, e => {
-    if (type !== 'click') rcReadExtraObservationInput(e.target);
+    if (type !== 'click') {
+      rcReadExtraObservationInput(e.target);
+      const overrides = e.target.closest('[data-rc-options]');
+      if (overrides) rcUpdateMoveOverrideSummary(overrides);
+    }
     clearTimeout(rcInputRefreshTimer);
     rcInputRefreshTimer = setTimeout(() => { if (rcInvalidateChangedObservation()) renderRevCalcResults(); }, 0);
   });
