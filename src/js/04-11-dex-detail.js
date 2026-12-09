@@ -10,8 +10,7 @@ import { MOVE_CATEGORY_LABEL, currentDex, dexEntryIsCurrent, dexDescriptionBlock
 const PokemonByAbility = (() => {
   const idx = {};
   for (const p of POKEMON) {
-    for (const abName of Object.values(p.ab || {})) {
-      const aId = toId(abName);
+    for (const aId of new Set(Object.values(p.ab || {}).map(toId))) {
       if (!aId) continue;
       (idx[aId] = idx[aId] || []).push(p);
     }
@@ -57,15 +56,15 @@ function buildDexContent(type, id, options = {}) {
     return { titleKo: pkName(p), titleEn: p.name, body, actions };
   } else if (type === 'move') {
     const m = MoveById[id]; if (!m || !dexEntryIsCurrent(m, 'moves')) return null;
-    const [body, actions] = renderMoveDetail(m);
+    const [body, actions] = renderMoveDetail(m, options);
     return { titleKo: mvName(m), titleEn: m.name, body, actions };
   } else if (type === 'ability') {
     const a = AbilityById[id]; if (!a || !dexEntryIsCurrent(a, 'abilities')) return null;
-    const [body, actions] = renderAbilityDetail(a);
+    const [body, actions] = renderAbilityDetail(a, options);
     return { titleKo: abName(a), titleEn: a.name, body, actions };
   } else if (type === 'item') {
     const it = ItemById[id]; if (!it) return null;
-    const [body, actions] = renderItemDetail(it);
+    const [body, actions] = renderItemDetail(it, options);
     return { titleKo: itName(it), titleEn: it.name, body, actions };
   }
   return null;
@@ -92,7 +91,7 @@ function openDexDetail(type, id, parentCtx = null) {
   detailBody.scrollLeft = 0;
 }
 
-// 풀페이지로 상세 열기 (포켓몬/기술/특성 행 클릭)
+// 도감 목록에서 상세 열기
 function openDexDetailPage(type, id) {
   const learnsetFilter = { type: null, category: null };
   const content = buildDexContent(type, id, { fullPage: true, learnsetFilter });
@@ -105,18 +104,9 @@ function openDexDetailPage(type, id) {
   const headerActions = type === 'pokemon' && hasActions
     ? `<div class="dex-fullpage-head-actions">${content.actions}</div>`
     : '';
-  const titleBlock = type === 'pokemon' ? '' : `
-      <div class="dex-fullpage-title-block">
-        <span class="dex-fullpage-title-line">
-          <span class="dex-fullpage-title">${escapeHTML(content.titleKo)}</span>
-          ${content.titleEn !== content.titleKo ? `<span class="dex-fullpage-title-en">${escapeHTML(content.titleEn)}</span>` : ''}
-        </span>
-      </div>
-  `;
   renderTrustedHTML(container, `
     <div class="dex-fullpage-head">
       <button type="button" class="ui-label-action dex-fullpage-back" id="dexFullPageBack">뒤로</button>
-      ${titleBlock}
       ${headerActions}
     </div>
     <div class="dex-fullpage-body" data-detail-kind="${type}" id="dexFullPageBody">${content.body}</div>
@@ -141,21 +131,14 @@ function closeDexFullPage({ restoreFocus = false } = {}) {
   if (restoreFocus && previousId) target?.querySelector('[data-dex-id="' + CSS.escape(previousId) + '"] .dex-row-open')?.focus({ preventScroll: true });
 }
 
-// 모달 → 풀페이지로 이동 (현재 모달 닫고, 필요 시 서브탭 전환 후 풀페이지 표시).
-// 도구는 풀페이지가 없으므로 fallback 으로 모달을 새로 띄운다.
+// 관련 항목에서 연 상세는 해당 도감 탭에 표시한다.
 function navigateToDexDetailPage(type, id) {
-  if (type === 'item') {
-    // 도구는 풀페이지가 없으므로 그대로 모달로 (parent ctx 없이)
-    closeDexDetail();
-    openDexDetail(type, id);
-    return;
-  }
   closeDexDetail();
   // dex 탭 페이지로 강제 이동 (사용자가 계산기 탭에 있더라도)
   const dexNavTab = document.querySelector('.nav-tab[data-page="dex"]');
   if (dexNavTab && !dexNavTab.classList.contains('active')) dexNavTab.click();
-  // 서브탭(포켓몬/기술/특성) 동기화
-  const subTabMap = { pokemon: 'pokemon', move: 'moves', ability: 'abilities' };
+  // 열리는 상세와 서브탭 동기화
+  const subTabMap = { pokemon: 'pokemon', move: 'moves', ability: 'abilities', item: 'items' };
   const wantSub = subTabMap[type];
   if (wantSub && wantSub !== currentDex) {
     const subTabBtn = document.querySelector(`.dex-tab[data-dex="${wantSub}"]`);
@@ -169,6 +152,28 @@ function applyDexDynamicStyles(root) {
     const percent = Math.max(0, Math.min(100, Number(bar.dataset.statPercent) || 0));
     bar.style.width = `${percent}%`;
   });
+}
+
+function dexDetailOverview(name, english, meta, { fullPage = false, sprite = '' } = {}) {
+  if (!fullPage && !sprite && !meta) return '';
+  const heading = fullPage ? `<h2 class="dex-detail-name"><b>${escapeHTML(name)}</b>${english && english !== name ? `<small lang="en">${escapeHTML(english)}</small>` : ''}</h2>` : '';
+  return `<div class="dex-detail-overview">${sprite}<div class="dex-detail-identity">${heading}${meta ? `<div class="dex-detail-meta-row">${meta}</div>` : ''}</div></div>`;
+}
+
+function dexDetailSection(title, body) {
+  return body ? `<section class="ui-frame dex-modal-section"><h3 class="dex-modal-section-title">${title}</h3>${body}</section>` : '';
+}
+
+function dexPokemonLink(pokemon) {
+  return uiButton(pokemonSpriteSlot(pokemon, { size: 'sm' }) + `<span>${escapeHTML(pkName(pokemon))}</span>`, {
+    class: 'ui-label-action dex-link dex-related-link', 'data-dex-link': 'pokemon', 'data-id': pokemon.id,
+  });
+}
+
+function dexRelatedPokemon(title, pokemon) {
+  if (!pokemon.length) return '';
+  const sorted = [...pokemon].sort((a,b) => pkName(a).localeCompare(pkName(b), 'ko'));
+  return dexDetailSection(`${title} (${sorted.length})`, `<div class="dex-related-list">${sorted.map(dexPokemonLink).join('')}</div>`);
 }
 
 function renderPokemonDetail(p, { fullPage = false, learnsetFilter = {} } = {}) {
@@ -212,34 +217,10 @@ function renderPokemonDetail(p, { fullPage = false, learnsetFilter = {} } = {}) 
   if (p.primal) flags.push('<span class="dex-detail-token dex-detail-token-primal">원시회귀</span>');
   if (p.forme && !p.mega && !p.primal) flags.push(`폼: <b>${escapeHTML(pokemonFormLabel(p))}</b>`);
   const weightHtml = p.weightkg ? `<span class="dex-detail-weight">무게: <b>${p.weightkg}</b>kg</span>` : '';
-  const modalFlags = [...flags, weightHtml].filter(Boolean);
-  const detailLead = fullPage ? `
-      <div class="dex-modal-row dex-pokemon-detail-row dex-pokemon-detail-row--fullpage">
-        ${pokemonSpriteSlot(p, { className: 'dex-detail-sprite dex-detail-sprite--large', decorative: false })}
-        <span class="dex-detail-identity">
-          <span class="dex-detail-name">
-            <b>${escapeHTML(pkName(p))}</b>
-            ${p.name && p.name !== pkName(p) ? `<small>${escapeHTML(p.name)}</small>` : ''}
-          </span>
-          <span class="dex-detail-meta-row">
-            <span class="dex-detail-types">${p.types.map(t => dexTypePill(t)).join('')}</span>
-            ${weightHtml}
-            ${flags.length ? `<span class="dex-detail-sub">${flags.join(' · ')}</span>` : ''}
-          </span>
-        </span>
-      </div>
-  ` : `
-      <div class="dex-modal-row dex-pokemon-detail-row">
-        ${pokemonSpriteSlot(p, { className: 'dex-detail-sprite', decorative: false })}
-        ${p.types.map(t => dexTypePill(t)).join('')}
-        <span class="dex-detail-sub">${modalFlags.join(' · ')}</span>
-      </div>
-  `;
-
+  const meta = `<span class="dex-detail-types">${p.types.map(t => dexTypePill(t)).join('')}</span>${weightHtml}${flags.length ? `<span class="dex-detail-sub">${flags.join(' · ')}</span>` : ''}`;
+  const sprite = pokemonSpriteSlot(p, { className: 'dex-detail-sprite', decorative: false });
   const body = `
-    <div class="dex-modal-section dex-detail-overview">
-      ${detailLead}
-    </div>
+    ${dexDetailOverview(pkName(p), p.name, meta, { fullPage, sprite })}
     <div class="ui-frame dex-detail-summary">
       <section class="dex-modal-section dex-detail-stats">
         <h3 class="dex-modal-section-title">종족값</h3>
@@ -258,7 +239,7 @@ function renderPokemonDetail(p, { fullPage = false, learnsetFilter = {} } = {}) 
       </div>
     </div>
     <div class="ui-frame dex-modal-section dex-learnset-section">
-      <div class="dex-modal-section-title">학습 가능 기술 (${learnable.length})</div>
+      <h3 class="dex-modal-section-title">학습 가능 기술 (${learnable.length})</h3>
       <div data-learnset-wrap>${learnsetHtml}</div>
     </div>
   `;
@@ -374,7 +355,7 @@ function dexMoveTraits(move) {
 }
 
 // 기술 상세
-function renderMoveDetail(m) {
+function renderMoveDetail(m, options = {}) {
   const flagsHtml = dexMoveTraits(m).map(label => `<span class="dex-modal-flag">${label}</span>`).join(' ');
   // 다단히트
   let multihit = '';
@@ -385,60 +366,39 @@ function renderMoveDetail(m) {
   const descriptionBlock = description || !generated ? dexDescriptionBlock(description, m.descLong, m.descSource)
     : m.descLong ? `<details class="dex-desc-long"><summary class="ui-disclosure">영문 참고 ${RotomUI.icon('chevron')}</summary><small>Showdown · 다른 룰의 조건 포함 가능</small><p>${escapeHTML(m.descLong)}</p></details>` : '';
 
-  // 사용 가능 포켓몬
-  const users = (PokemonByMove[m.id] || []).slice().sort((a,b) => (a.koName||a.name).localeCompare(b.koName||b.name, 'ko'));
-  const userList = users.length > 0
-    ? `<div class="dex-link-list">${users.map(p => uiButton(escapeHTML(pkName(p)), { class: 'ui-label-action dex-link', 'data-dex-link': 'pokemon', 'data-id': p.id })).join('')}</div>`
-    : m.id === 'struggle' ? dexEmptyText('사용 가능한 기술이 없을 때 사용') : '';
-
-  const body = `
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-row">
-        ${dexTypePill(m.type)}
-        ${dexMoveCategoryBadge(m.cat)}
-        ${m.pri && m.pri !== 0 ? `<span class="dex-priority">우선도 ${m.pri > 0 ? '+' : ''}${m.pri}</span>` : ''}
-      </div>
-    </div>
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-row"><span class="label">위력</span><b>${movePowerLabel(m)}</b>${variableNote ? `<span class="dex-detail-note">(${variableNote})</span>` : ''}</div>
-      <div class="dex-modal-row"><span class="label">명중</span><b>${moveAccuracyLabel(m)}</b></div>
-      <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? '—'}</b></div>
-      ${m.cat === 'Status' ? '<p class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</p>' : ''}
-      ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ''}
-    </div>
-    ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ''}
-    ${(m.desc || m.descLong) && descriptionBlock ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descriptionBlock}</div>` : ''}
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">학습 포켓몬 (${users.length})</div>
-      ${userList}
-    </div>
-  `;
-
-  return [body, ''];
+  const meta = dexTypePill(m.type) + dexMoveCategoryBadge(m.cat)
+    + (m.pri ? `<span class="dex-priority">우선도 ${m.pri > 0 ? '+' : ''}${m.pri}</span>` : '');
+  const values = [
+    ['위력', movePowerLabel(m)], ['명중', moveAccuracyLabel(m)], ['PP', m.pp ?? '—'],
+    ...(multihit ? [['다단히트', multihit]] : []),
+  ];
+  const stats = `<dl class="dex-move-stats">${values.map(([label, value]) =>
+    `<div><dt>${label}</dt><dd><b>${value}</b></dd></div>`).join('')}</dl>`;
+  const note = m.cat === 'Status' ? '변화기는 피해를 계산하지 않습니다.' : variableNote;
+  const facts = stats + (note ? `<p class="dex-detail-note">${escapeHTML(note)}</p>` : '');
+  const effects = (m.desc || m.descLong) ? descriptionBlock : '';
+  const traits = flagsHtml ? `<div class="dex-modal-flag-row" aria-label="기술 특징" role="group">${flagsHtml}</div>` : '';
+  const users = PokemonByMove[m.id] || [];
+  const related = users.length ? dexRelatedPokemon('학습 포켓몬', users)
+    : m.id === 'struggle' ? dexDetailSection('사용 조건', dexEmptyText('사용 가능한 기술이 없을 때 사용')) : '';
+  return [dexDetailOverview(mvName(m), m.name, meta, options)
+    + dexDetailSection('기술 정보', facts)
+    + dexDetailSection('효과', effects + traits)
+    + related, ''];
 }
 
 // 특성 상세
-function renderAbilityDetail(a) {
-  const owners = (PokemonByAbility[a.id] || []).slice().sort((x,y) => (x.koName||x.name).localeCompare(y.koName||y.name, 'ko'));
-  const ownerList = owners.length > 0
-    ? `<div class="dex-link-list">${owners.map(p => uiButton(escapeHTML(pkName(p)), { class: 'ui-label-action dex-link', 'data-dex-link': 'pokemon', 'data-id': p.id })).join('')}</div>`
-    : '';
-
+function renderAbilityDetail(a, options = {}) {
   const stage = abilityStatStageText(a);
-  const descBlock = dexDescriptionBlock(a.desc, a.descLong, a.descSource) + (stage ? '<p class="dex-detail-note">' + stage + '</p>' : '');
-
-  const body = `
-    <div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descBlock}</div>
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">보유 포켓몬 (${owners.length})</div>
-      ${ownerList}
-    </div>
-  `;
-  return [body, ''];
+  const desc = dexDescriptionBlock(a.desc, a.descLong, a.descSource)
+    + (stage ? `<p class="dex-detail-note">${escapeHTML(stage)}</p>` : '');
+  return [dexDetailOverview(abName(a), a.name, '', options)
+    + dexDetailSection('효과', desc)
+    + dexRelatedPokemon('보유 포켓몬', PokemonByAbility[a.id] || []), ''];
 }
 
 // 도구 상세
-function renderItemDetail(it) {
+function renderItemDetail(it, options = {}) {
   // 카테고리 / 서브타입 배지
   const cat = itemCategoryOf(it);
   const subTags = [];
@@ -449,54 +409,29 @@ function renderItemDetail(it) {
   if (it.isPrimalOrb) subTags.push('<span class="dex-modal-flag dex-modal-flag-primal">원시구슬</span>');
   if (cat === 'equip' && subTags.length === 0) subTags.push('<span class="dex-modal-flag">장착형</span>');
 
-  let megaInfo = '';
-  if (it.ms) {
-    // ms = { "Charizard": "Charizard-Mega-X" } 형태 — 영문 포켓몬 이름. 한글 매핑 시도.
-    const targets = Object.entries(it.ms);
-    megaInfo = `
-      <div class="ui-frame dex-modal-section">
-        <div class="dex-modal-section-title">메가스톤 — 변환 대상</div>
-        <div class="dex-link-list">
-          ${targets.map(([orig, mega]) => {
-            const origId = toId(orig);
-            const megaId = toId(mega);
-            const origData = PokemonById[origId];
-            const megaData = PokemonById[megaId];
-            const origLabel = origData ? pkName(origData) : orig;
-            const megaLabel = megaData ? pkName(megaData) : mega;
-            return megaData
-              ? uiButton(`${escapeHTML(origLabel)} → ${escapeHTML(megaLabel)}`, { class: 'ui-label-action dex-link', 'data-dex-link': 'pokemon', 'data-id': megaId })
-              : `<span class="dex-modal-flag">${escapeHTML(origLabel)} → ${escapeHTML(megaLabel)}</span>`;
-          }).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  // 베리 자연의은혜 정보
-  let berryInfo = '';
+  const desc = dexDescriptionBlock(it.desc, it.descLong, it.descSource);
+  const attributes = [];
   if (it.isBerry && it.naturalGift) {
-    berryInfo = `<div class="dex-modal-row"><span class="label">자연의은혜</span>${dexTypePill(it.naturalGift.type)} <b>${it.naturalGift.basePower || '—'}</b></div>`;
+    attributes.push(`<div><dt>자연의은혜</dt><dd>${dexTypePill(it.naturalGift.type)} <b>${it.naturalGift.basePower ?? '—'}</b></dd></div>`);
   }
+  if (it.flingBp) attributes.push(`<div><dt>던지기 위력</dt><dd><b>${it.flingBp}</b></dd></div>`);
+  const facts = attributes.length ? `<dl class="dex-move-stats">${attributes.join('')}</dl>` : '';
 
-  const descBlock = dexDescriptionBlock(it.desc, it.descLong, it.descSource);
+  const transformations = Object.entries(it.ms || {});
+  const relatedLink = name => {
+    const pokemon = dexPokemonByLooseName(name);
+    return pokemon ? dexPokemonLink(pokemon) : `<span>${escapeHTML(name)}</span>`;
+  };
+  const megaInfo = transformations.map(([from, to]) =>
+    `<div class="dex-evolution-pair">${relatedLink(from)}<span aria-hidden="true">→</span>${relatedLink(to)}</div>`).join('');
+  const represented = new Set(transformations.flat().map(toId));
+  const owners = (it.itemUser || []).filter(name => !represented.has(toId(name)));
+  const dedicated = owners.length ? `<div class="dex-related-list">${owners.map(relatedLink).join('')}</div>` : '';
 
-  const body = `
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-flag-row">${subTags.join(' ')}</div>
-    </div>
-    <div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descBlock}</div>
-    ${berryInfo ? `<div class="ui-frame dex-modal-section">${berryInfo}</div>` : ''}
-    ${it.flingBp ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-row"><span class="label">던지기 위력</span><b>${it.flingBp}</b></div></div>` : ''}
-    ${megaInfo}
-    ${it.itemUser ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-row"><span class="label">전용</span>${it.itemUser.map(u => {
-      const ud = dexPokemonByLooseName(u);
-      return ud
-        ? uiButton(escapeHTML(pkName(ud)), { class: 'ui-label-action dex-link', 'data-dex-link': 'pokemon', 'data-id': ud.id })
-        : `<span class="dex-modal-flag">${escapeHTML(u)}</span>`;
-    }).join(' ')}</div></div>` : ''}
-  `;
-  return [body, ''];
+  return [dexDetailOverview(itName(it), it.name, subTags.join(' '), options)
+    + dexDetailSection('효과', desc + facts)
+    + dexDetailSection('메가진화 대상', megaInfo)
+    + dexDetailSection('전용 포켓몬', dedicated), ''];
 }
 
 // 도감에서 계산기 사이드로 포켓몬 적용. 실제 상태 변경 규칙은 calc state helper에 위임한다.
@@ -527,9 +462,6 @@ function switchToCalcTab() {
   if (calcTab) calcTab.click();
 }
 
-// 도감 행 클릭 — 포켓몬/기술/특성은 풀페이지, 도구는 모달
-
-
 // 학습기 타입 필터 — 풀페이지/모달 어느 쪽이든 처리 (학습기 영역만 다시 그림)
 function handleLearnsetFilterClick(e, scopeRoot, ctx) {
   const filterBtn = e.target.closest('[data-learnset-filter], [data-learnset-category]');
@@ -553,15 +485,6 @@ function handleLearnsetFilterClick(e, scopeRoot, ctx) {
   return true;
 }
 
-// 모달 내부 — cross-link / 학습기 필터 / 적용 버튼
-
-
-
-
-
-// 풀페이지 — 뒤로 가기 / cross-link / 학습기 필터 / 적용 버튼 (이벤트 위임)
-
-
 let bind0411DexDetailBound = false;
 function bind0411DexDetail() {
   if (bind0411DexDetailBound) return;
@@ -570,12 +493,9 @@ function bind0411DexDetail() {
     tbody.addEventListener('click', e => {
       const tr = e.target.closest('tr[data-dex-id]');
       if (!tr) return;
-      saveDexViewState(currentDex);
       const id = tr.dataset.dexId;
       const typeMap = { pokemon: 'pokemon', moves: 'move', abilities: 'ability', items: 'item' };
-      const t = typeMap[currentDex];
-      if (currentDex === 'items') openDexDetail(t, id);
-      else openDexDetailPage(t, id);
+      openDexDetailPage(typeMap[currentDex], id);
     });
   });
   document.getElementById('dexDetailBody')?.addEventListener('click', e => {

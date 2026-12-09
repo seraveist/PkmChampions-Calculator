@@ -392,6 +392,17 @@ async function main() {
     check(await client.evaluate("document.querySelector('#dexFullPageDetail [data-learnset-category=Status]').getAttribute('aria-pressed')==='true'"), 'keyboard can switch the category filter');
     await client.evaluate("openDexDetailPage('pokemon','garchomp')");
     check(await client.evaluate("dexFullPageCtx.learnsetFilter.type===null && dexFullPageCtx.learnsetFilter.category===null"), 'a newly opened Pokemon starts with all moves');
+    for (const [tab, type, id] of [['pokemon','pokemon','charizard'], ['moves','move','knockoff'], ['abilities','ability','overgrow'], ['items','item','charizarditex']]) {
+      await client.evaluate(`document.querySelector('[data-dex="${tab}"]').click();document.getElementById('dexResetFilters').click();document.querySelector('#dex-${tab} [data-dex-id="${id}"] .dex-row-open').click()`);
+      check(await client.evaluate(`document.querySelector('#dexFullPageBody[data-detail-kind="${type}"] .dex-detail-overview h2')?.textContent.trim() && !document.getElementById('dexDetailModal').open && document.activeElement.id==='dexFullPageBack'`), tab + ' list opens its named full page');
+      if (type === 'item') {
+        await client.evaluate("document.querySelector('#dexFullPageBody [data-dex-link=pokemon][data-id=charizardmegax]').click()");
+        check(await client.evaluate("document.getElementById('dexDetailModal').open && dexFullPageCtx.id==='charizarditex'"), 'mega stone links to its form without losing the item page');
+        await client.evaluate("closeDexDetail()");
+      }
+      await client.evaluate("document.getElementById('dexFullPageBack').click()");
+      check(await client.evaluate(`document.activeElement.closest('[data-dex-id]')?.dataset.dexId==='${id}'`), tab + ' back returns to the originating row');
+    }
     await client.evaluate("openDexDetailPage('move','knockoff')");
     check(await client.evaluate("document.getElementById('dexFullPageBody').innerText.includes('메가스톤 제외') && document.getElementById('dexFullPageBody').innerText.includes('PP') && !document.getElementById('dexFullPageBody').innerText.includes('플래그')"), 'move detail shows PP, corrected conditions and readable traits');
     for (const [type, id] of [['move','earthquake'], ['move','protect'], ['item','leftovers']]) {
