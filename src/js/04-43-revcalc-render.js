@@ -2,7 +2,7 @@ import { RotomUI, uiStatTable } from './01-10-rotom-ui.js';
 import { moveHitCountRange, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, abName, calcStats, escapeHTML, itName, mvName, pkName, renderTrustedHTML } from './01-core.js';
 import { CALC_TERRAIN_OPTIONS, CALC_WEATHER_OPTIONS, calcMoveCategoryLabel } from './03-10-calc-state.js';
 import { renderToolFormCombobox, renderToolPokemonSelectSubframe, renderToolTypePills } from './03-11-calc-shared-render.js';
-import { RC_MOVESET_SIZE, rcForecastKey, rcKnownOpponentItem, rcMoveSet, rcNormalizeObservedMyMove, rcPokemonAbilityIds, rcRenderMoveCombobox, revCalcState } from './04-40-revcalc-state.js';
+import { rcForecastKey, rcKnownOpponentItem, rcMoveSet, rcNormalizeObservedMyMove, rcPokemonAbilityIds, rcRenderMoveCombobox, revCalcState } from './04-40-revcalc-state.js';
 import { rcCandidateAbilityIds, rcCandidateEvParts, rcRoleCompletionInfo } from './04-41-revcalc-scoring.js';
 import { rcHp } from './04-42-revcalc-exchange.js';
 import { rcRenderExchangeSummary } from './04-42-revcalc-forecast.js';
@@ -48,10 +48,8 @@ function renderRevCalcOpp() {
   const keys=['hp','atk','def','spa','spd','spe'],names=['HP','공격','방어','특공','특방','속도'];
   renderTrustedHTML(container,`${picker}${p ? `${rcRenderStartConditions('opp')}
     <div class="section-heading stat-heading"><h3>관측 시작 랭크</h3></div>
-    <table class="stat-table" aria-label="상대 관측 시작 능력치"><colgroup><col>${keys.map(()=>'<col>').join('')}</colgroup><thead><tr><th scope="col"><span class="sr-only">구분</span></th>${names.map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">종족값</th>${keys.map(key=>`<td class="stat-base">${p.bs[key]}</td>`).join('')}</tr><tr><th scope="row">랭크</th>${keys.map((key,i)=>`<td>${key==='hp' ? '—' : RotomUI.select(Array.from({length:13},(_,j)=>[j-6,j>6 ? `+${j-6}` : j-6]),opp.ranks?.[key] || 0,{'data-rc-opp-rank-select':key,'aria-label':`상대 ${names[i]} 랭크`},'ui-select--rank')}</td>`).join('')}</tr></tbody></table>
-    <section class="rc-moves-section"><div class="section-heading"><h3>상대 기술배치</h3></div><div class="rc-move-set-grid">${Array.from({length:RC_MOVESET_SIZE},(_,slot)=>rcRenderMoveCombobox('knownOppMove',revCalcState.knownOppMoves?.[slot] || '',{slot})).join('')}</div></section>` : ''}`);
+    <table class="stat-table" aria-label="상대 관측 시작 능력치"><colgroup><col>${keys.map(()=>'<col>').join('')}</colgroup><thead><tr><th scope="col"><span class="sr-only">구분</span></th>${names.map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">종족값</th>${keys.map(key=>`<td class="stat-base">${p.bs[key]}</td>`).join('')}</tr><tr><th scope="row">랭크</th>${keys.map((key,i)=>`<td>${key==='hp' ? '—' : RotomUI.select(Array.from({length:13},(_,j)=>[j-6,j>6 ? `+${j-6}` : j-6]),opp.ranks?.[key] || 0,{'data-rc-opp-rank-select':key,'aria-label':`상대 ${names[i]} 랭크`},'ui-select--rank')}</td>`).join('')}</tr></tbody></table>` : ''}`);
   rcWireOppComboboxes();
-  rcWireMoveComboboxes(container);
 }
 
 function rcObservationSelect(role,key,label,choices,current) {
@@ -124,10 +122,10 @@ function renderRevCalcInputs() {
   rcNormalizeObservedMyMove();
   const fieldOpen = container.querySelector('.rc-extra-observation')?.open;
   renderTrustedHTML(container,`
-    <div class="section-heading"><h3>${['my','opp'].some(role => revCalcState.observedMoveOptions[role].actionResult === 'switched') ? '교체 직전 남은 HP' : '회복 후 남은 HP'}</h3></div>
+    <div class="section-heading"><h3>회복 후 남은 HP</h3></div>
     <div class="rc-input-grid">
-      <section class="rc-action-block"><h3>내 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('myMove',revCalcState.myMove)}</div>${RotomUI.field(revCalcState.observedMoveOptions.opp.actionResult === 'switched' ? '교체 직전 상대 HP (%)' : '상대 남은 HP (%)',RotomUI.number({'data-rc-action':'observedTheirPct',value:revCalcState.observedTheirPct,min:0,max:100,placeholder:'0~100'}))}</div>${rcRenderObservationMoveOptions('my')}</section>
-      <section class="rc-action-block"><h3>상대 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('oppMove',revCalcState.oppMove)}</div>${RotomUI.field(revCalcState.observedMoveOptions.my.actionResult === 'switched' ? '교체 직전 내 HP' : '내 남은 HP',RotomUI.number({'data-rc-action':'observedMyHp',value:revCalcState.observedMyHp,min:0,max:calcStats(my).hp,placeholder:'실수치'}))}</div>${rcRenderObservationMoveOptions('opp')}</section>
+      <section class="rc-action-block"><h3>내 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('myMove',revCalcState.myMove)}</div>${RotomUI.field('상대 남은 HP (%)',RotomUI.number({'data-rc-action':'observedTheirPct',disabled:!revCalcState.myMove,value:revCalcState.myMove ? revCalcState.observedTheirPct : '',min:0,max:100,placeholder:'0~100'}))}</div>${rcRenderObservationMoveOptions('my')}</section>
+      <section class="rc-action-block"><h3>상대 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('oppMove',revCalcState.oppMove)}</div>${RotomUI.field('내 남은 HP',RotomUI.number({'data-rc-action':'observedMyHp',disabled:!revCalcState.oppMove,value:revCalcState.oppMove ? revCalcState.observedMyHp : '',min:0,max:calcStats(my).hp,placeholder:'실수치'}))}</div>${rcRenderObservationMoveOptions('opp')}</section>
     </div>
     <div class="rc-facts-grid">${RotomUI.field('행동 순서',RotomUI.select(rcTurnOrderOptions().map(s=>[s.id,s.label]),revCalcState.turnOrder,{'data-rc-action':'turnOrder'}))}<div class="form-field"><span>관측 도구</span>${rcRenderOppItemCombobox(revCalcState.oppItemKnown)}</div>${RotomUI.field('관측 특성',RotomUI.select([['unknown','미관측'],...rcPokemonAbilityIds(oppP).map(id=>[id,abName(AbilityById[id] || {name:id})])],revCalcState.oppAbilityKnown,{'data-rc-action':'oppAbilityKnown'}))}</div>
     <details class="field-panel ui-surface rc-extra-observation" ${fieldOpen ? 'open' : ''}><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon('settings')}필드 · 포켓몬 조건</span>${RotomUI.icon('chevron')}</summary><div class="rc-extra-body">
@@ -148,7 +146,7 @@ function rcResultRange(min, max, digits = null) {
 function rcOrderLabel(analysis, role) {
   const order = analysis.summary?.order || '';
   const first = order === (role === 'my' ? '내 선공' : '상대 선공');
-  return first ? '선공' : role === 'my' ? ({'후보에 따라 선후공 다름':'선공 변동','상대 기술 미확인':'선공 미확인','선후공 확인 필요':'선공 미확인','동속':'동속'})[order] || '' : '';
+  return first ? '선공' : role === 'my' ? ({'후보에 따라 선후공 다름':'선공 변동','상대 기술 미확인':'선공 미확인','내 기술 미확인':'선공 미확인','선후공 확인 필요':'선공 미확인','동속':'동속'})[order] || '' : '';
 }
 
 function rcRenderFollowupMoveChip(analysis, role = 'my', hideOrder = false) {
@@ -195,10 +193,13 @@ function rcRenderNextStateSummary(summary, role, order = '') {
   const otherEvents = events.filter(event=>!rankPattern.test(event)).map(event=>event.replace(' (일부 후보)',' (일부)').replace('대검돌격 · 다음 행동 전까지 받는 피해 ×2','대검돌격 · 받는 피해 ×2'));
   const tags = [...ranks,...otherEvents];
   const clamp = n => Number.isFinite(n) ? Math.max(0,Math.min(100,n)) : 0;
-  const content = '<div class="rc-state-side rc-state-side--' + role + '"><div class="rc-state-identity"><span>' + (role === 'my' ? '내' : '상대') + '</span><strong title="' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '">' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '</strong>' + rcOrderTag(order) + '</div>' +
-    '<div class="rc-state-health"><div class="rc-state-hp"><span>HP</span><strong>' + rcResultRange(row.hpMin,row.hpMax) + '</strong><small>' + rcResultRange(row.pctMin,row.pctMax,1) + '%</small></div>' +
+  const health = row.hpUnobserved
+    ? '<div class="rc-state-health"><div class="rc-state-hp"><span>HP</span><strong>미관측</strong></div></div>'
+    : '<div class="rc-state-health"><div class="rc-state-hp"><span>HP</span><strong>' + rcResultRange(row.hpMin,row.hpMax) + '</strong><small>' + rcResultRange(row.pctMin,row.pctMax,1) + '%</small></div>' +
     '<div class="ui-meter rc-state-meter" aria-hidden="true"><span class="ui-meter-fill rc-state-max" data-rc-hp-fill="' + clamp(row.pctMax) + '"></span><span class="ui-meter-fill rc-state-min" data-rc-hp-fill="' + clamp(row.pctMin) + '"></span></div>' +
-    '</div>' +
+    '</div>';
+  const content = '<div class="rc-state-side rc-state-side--' + role + '"><div class="rc-state-identity"><span>' + (role === 'my' ? '내' : '상대') + '</span><strong title="' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '">' + escapeHTML(pokemon ? pkName(pokemon) : '포켓몬') + '</strong>' + rcOrderTag(order) + '</div>' +
+    health +
     (tags.length ? '<div class="rc-state-events">' + tags.map(tag=>'<span class="ui-tag">' + escapeHTML(tag) + '</span>').join('') + '</div>' : '') + '</div>';
   return '<div class="rc-next-state">' + content + '</div>';
 }
@@ -208,7 +209,7 @@ function rcRenderForecastSide(report, role) {
   const orders = moves.filter(entry => entry.summary && !entry.statusMove && !entry.unavailable).map(entry => rcOrderLabel(entry,role));
   const sharedOrder = report.state?.[role] && orders.length > 1 && orders.every(order => order === orders[0]) ? orders[0] : '';
   const mySide = role === 'my';
-  const title = mySide ? '내 기술' : '상대 관측 기술';
+  const title = mySide ? '내 기술' : '상대 기준 기술';
   const basis = mySide ? '상대 최대 HP 기준' : '내 최대 HP 기준';
   return `<section class="rc-duel-side rc-duel-side--${role}" aria-label="${title}">
     ${rcRenderNextStateSummary(report.state,role,sharedOrder)}

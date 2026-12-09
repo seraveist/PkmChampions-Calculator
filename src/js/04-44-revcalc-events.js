@@ -4,7 +4,7 @@ import { CALC_STATUS_OPTIONS, applyPokemonFormToSideState, calcFieldOptionLabel,
 import { wirePokemonSelectCombobox, wireSharedComboboxKeyboard } from './03-20-calc-combobox.js';
 import { calcComboboxHeaderHtml, calcRenderComboboxOption, calcRenderItemOption, calcRenderMoveOption, calcRenderPokemonOption, calcRenderSimplePokemonOption } from './03-21-calc-combobox-options.js';
 import { wireCalcCombobox } from './03-22-calc-combobox-events.js';
-import { RC_MOVESET_SIZE, rcDefaultField, rcFindMoveByTypedName, rcMoveLabel, rcMoveMatchesQuery, rcMoveNoneOption, rcMovePoolForPicker, rcMoveSet, rcIsObservedPicker, rcObservedPickerValue, rcRenderSimpleMoveOption, rcResetItemCandidatesForOpponent, rcSetMovePickerValue, revCalcState } from './04-40-revcalc-state.js';
+import { RC_MOVESET_SIZE, rcDefaultField, rcFindMoveByTypedName, rcMoveLabel, rcMoveMatchesQuery, rcMoveNoneOption, rcMovePoolForPicker, rcMoveSet, rcIsObservedPicker, rcRenderSimpleMoveOption, rcResetItemCandidatesForOpponent, rcSetMovePickerValue, revCalcState } from './04-40-revcalc-state.js';
 import { renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcResults } from './04-43-revcalc-render.js';
 import { rcComboData, rcComboKind, rcComboSearchMatches, rcCurrentComboId, rcNewObservation, rcReadExtraObservationInput } from './04-45-revcalc-actions.js';
 
@@ -456,7 +456,7 @@ function rcWireMoveComboboxes(scope) {
     const list = input.closest('.combobox')?.querySelector('.combobox-options');
     if (!list || input.dataset.pickerWired) return;
     input.dataset.pickerWired='1';
-    const current=()=>target==='moveslot' ? rcMoveSet()[Number(slot)] || '' : target==='knownOppMove' ? revCalcState.knownOppMoves?.[Number(slot)] || '' : rcIsObservedPicker(target) ? rcObservedPickerValue(target) : revCalcState[target] || '';
+    const current=()=>target==='moveslot' ? rcMoveSet()[Number(slot)] || '' : revCalcState[target] || '';
     const combo=wireSharedComboboxKeyboard(input,list,{
       showOptions:query=>{
         const empty = rcIsObservedPicker(target) ? { id:'', koName:'미관측' } : rcMoveNoneOption();
@@ -468,7 +468,7 @@ function rcWireMoveComboboxes(scope) {
         rcSetMovePickerValue(target,id,slot);
         uiSetPickerLabel(input,rcMoveLabel(id));
         if(target==='moveslot') renderRevCalcMy();
-        if(['moveslot','myMove','oppMove','knownOppMove'].includes(target)) renderRevCalcInputs();
+        if(['moveslot','myMove','oppMove'].includes(target)) renderRevCalcInputs();
         renderRevCalcResults();
       },
     });

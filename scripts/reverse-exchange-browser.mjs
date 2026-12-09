@@ -367,22 +367,18 @@ async function main() {
     check(await client.evaluate(`['myMove','oppMove'].every((target,index) =>
       document.querySelector('#rc-input-body [data-rc-move-picker="'+target+'"]').getAttribute('aria-label').startsWith(index?'상대 공격 사용 기술':'내 공격 사용 기술'))
       && document.querySelector('[data-rc-opp-item=known]').getAttribute('aria-label').startsWith('관측 도구')`), 'observation pickers announce side, field and value');
-    check(await client.evaluate("document.querySelectorAll('#rc-opp-body [data-rc-move-picker=knownOppMove]').length===4 && !document.querySelector('#rc-input-body [data-rc-move-picker=knownOppMove]')"),'all four opponent move slots belong to the opponent build');
-    await client.evaluate(`document.querySelector('[data-rc-move-picker=oppMove]').click(); document.querySelector('.picker-dialog [data-id="@skipped"]').click(); rcSyncInputsFromDom(); renderRevCalcAll()`);
-    check(await client.evaluate("rcObservedPickerValue('oppMove')==='@skipped' && !revCalcState.oppMove && document.querySelector('[data-rc-move-picker=oppMove]').textContent.includes('미행동')"),'a skipped action survives redraw without becoming a known move');
-    await client.evaluate("rcSetMovePickerValue('oppMove','');renderRevCalcAll()");
-    const opponentMoveIds=await client.evaluate("rcLearnableMovesForPokemon(PokemonById.typhlosion).slice(0,4).map(m=>m.id)");
-    for (const [index,slot] of [3,0,2,1].entries()) {
-      const id=opponentMoveIds[index];
-      await client.evaluate(`document.querySelector('#rc-opp-body [data-rc-move-slot="${slot}"]').click();var search=document.querySelector('.picker-dialog input');search.value=rcMoveLabel(${JSON.stringify(id)});search.dispatchEvent(new Event('input',{bubbles:true}));`);
-      await client.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-      await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-      check(await client.evaluate(`revCalcState.knownOppMoves[${slot}]===${JSON.stringify(id)} && !revCalcState.oppMove && document.querySelector('#rc-input-body [data-rc-move-picker=oppMove]').textContent.includes('미관측')`),'observed attack stays blank when editing slot '+(slot+1));
-      await client.evaluate('rcSyncInputsFromDom();renderRevCalcAll()');
-      check(await client.evaluate(`!revCalcState.oppMove && !revCalcState.predictedOppMove`),'input sync preserves selection order after slot '+(slot+1));
+    check(await client.evaluate("!document.querySelector('#rc-opp-body .rc-move-combobox') && document.querySelectorAll('#rc-my-body [data-rc-move-picker=moveslot]').length===4"),'only my build has four move slots');
+    for (const target of ['myMove','oppMove']) {
+      await client.evaluate(`document.querySelector('[data-rc-move-picker=${target}]').click()`);
+      check(await client.evaluate(`(() => { const options=[...document.querySelectorAll('.picker-dialog[open] [data-id]')]; return options.filter(e=>!e.dataset.id).length===1 && options.find(e=>!e.dataset.id).textContent.trim()==='미관측' && options.every(e=>!e.dataset.id || MoveById[e.dataset.id]); })()`),'only one unknown action alongside real moves for '+target);
+      await client.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
     }
-    check(await client.evaluate("revCalcState.knownOppMoves.length===4 && rcKnownOpponentMoves().length===4"),'the full opponent moveset remains available for follow-up comparisons');
-    await client.evaluate("revCalcState.knownOppMoves=['','','',''];revCalcState.oppMove='';revCalcState.predictedOppMove='';renderRevCalcAll()");
+    await client.evaluate(`document.querySelector('[data-rc-move-picker=myMove]').click();var search=document.querySelector('.picker-dialog input');search.value='드래곤클로';search.dispatchEvent(new Event('input',{bubbles:true}))`);
+    await client.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    check(await client.evaluate("revCalcState.myMove==='dragonclaw' && !revCalcState.oppMove && !rcMoveSet().some(Boolean) && !document.querySelector('[data-rc-action=observedTheirPct]').disabled && document.querySelector('[data-rc-action=observedMyHp]').disabled"),'one observation works without filling a moveset or the other HP');
+    check(await waitFor(()=>client.evaluate("document.activeElement===document.querySelector('[data-rc-move-picker=myMove]')"),3000),'keyboard focus returns to the observed move');
+    await client.evaluate("rcSetMovePickerValue('myMove','');renderRevCalcAll()");
     for (const enabled of [true,false]) {
       await client.evaluate(`var trick=document.querySelector('[data-rc-field=trickRoom]');trick.closest('label').click();`);
       check(await client.evaluate(`revCalcState.field.trickRoom===${enabled}`),'Trick Room change stores boolean '+enabled);
@@ -407,12 +403,12 @@ async function main() {
         const controls=['weather','terrain'].map(k=>document.querySelector('[data-rc-field='+k+']'));
         const sizes=controls.map(e=>e.getBoundingClientRect());
         const checks=['trickRoom','isGravity'].map(k=>document.querySelector('input[type=checkbox][data-rc-field='+k+']').getBoundingClientRect());
-        const moves=[...document.querySelectorAll('#rc-opp-body .rc-move-combobox')];
+        const moves=[...document.querySelectorAll('#rc-my-body .rc-move-combobox')];
         return sizes.every(r=>Math.abs(r.height-sizes[0].height)<1 && Math.abs(r.width-sizes[0].width)<1)
           && (innerWidth<=700 || sizes.every(r=>Math.abs(r.top-sizes[0].top)<1))
           && checks.every(r=>r.width===18 && r.height===18 && r.top===checks[0].top)
           && moves.every(e=>e.scrollWidth<=e.clientWidth+1);
-      })()`),'field controls align and opponent move slots fit at '+width+'px');
+      })()`),'field controls align and own move slots fit at '+width+'px');
       const compact=await client.evaluate(`(() => {
         const sameRow=(a,b)=>Math.abs((a.top+a.bottom-b.top-b.bottom)/2)<2;
         return {start:[...document.querySelectorAll('.rc-start-row')].every(row=>sameRow(row.querySelector('input').getBoundingClientRect(),row.querySelector('.ui-choice-trigger').getBoundingClientRect())),state:[...document.querySelectorAll('.rc-state-side')].every(row=>sameRow(row.querySelector('.rc-state-identity').getBoundingClientRect(),row.querySelector('.rc-state-health').getBoundingClientRect())),weights:[...document.querySelectorAll('#page-revcalc input.ui-control,#page-revcalc select.ui-control,#page-revcalc .ui-select-trigger')].filter(e=>e.getBoundingClientRect().width>0).map(e=>Number(getComputedStyle(e).fontWeight)),clipped:[...document.querySelectorAll('.rc-state-hp,.rc-start-row')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)};
@@ -443,23 +439,11 @@ async function main() {
       const html=rcRenderNextStateSummary({my:row},'my');
       return html.includes('지구력 · 방어 +1') && html.includes('암석봉인 · 속도 -1') && html.includes('자뭉열매 · 소모') && !html.includes('공격 0') && (html.match(/class="ui-tag"/g)||[]).length===3;
     })()`),'actual rank and item changes remain visible');
-    await client.evaluate("document.querySelector('#rc-opp-body [data-rc-move-picker=knownOppMove]').click();var search=document.querySelector('.picker-dialog input');search.value='화염방사';search.dispatchEvent(new Event('input',{bubbles:true}));");
+    await client.evaluate("document.querySelector('[data-rc-move-picker=predictedOppMove]').click();var search=document.querySelector('.picker-dialog input');search.value='화염방사';search.dispatchEvent(new Event('input',{bubbles:true}));");
     await client.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
     await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-    check(await client.evaluate("revCalcState.knownOppMoves[0]==='flamethrower' && !document.querySelector('.picker-dialog[open]')"),
-      'Enter selects the opponent move and closes its picker');
-    // The picker restores focus after the selection handler has redrawn the controls.
-    const focusReturned = await waitFor(() => client.evaluate(`
-      document.activeElement === document.querySelector('#rc-opp-body [data-rc-move-picker="knownOppMove"][data-rc-move-slot="0"]')
-    `), 3000);
-    check(focusReturned, 'keyboard focus returns to the original opponent move slot');
-    check(await client.evaluate("revCalcState.oppMove==='eruption' && !!revCalcState.results && !revCalcState.resultsStale"),'editing a known move preserves the observed attack and matching candidates');
-    await client.evaluate('renderRevCalcOpp();rcSyncInputsFromDom()');
-    check(await client.evaluate("revCalcState.knownOppMoves[0]==='flamethrower' && document.querySelector('#rc-opp-body [data-rc-move-picker=knownOppMove]').innerText.includes('화염방사')"),'opponent move selection survives redraw and input sync');
-    await client.evaluate("rcSetMovePickerValue('oppMove','eruption');renderRevCalcInputs();document.getElementById('rcAnalyze').click()");
-    await waitFor(()=>client.evaluate("!revCalcState.analyzing"),60000);
-    await waitFor(()=>client.evaluate("!!revCalcState.results?.forecast && !revCalcState.results?.pendingForecastKey"),60000);
-    check(await client.evaluate("revCalcState.results.results[0].cardReport.opp.some(r=>r.move.id==='flamethrower') && document.querySelector('.rc-duel-side--opp').innerText.includes('화염방사')"),'known opponent moves refresh cards through the worker');
+    await waitFor(()=>client.evaluate("revCalcState.results?.results[0].cardReport?.opp.some(r=>r.move.id==='flamethrower')"),60000);
+    check(await client.evaluate("revCalcState.oppMove==='eruption' && !revCalcState.resultsStale && document.querySelector('.rc-duel-side--opp').innerText.includes('화염방사')"),'choosing a hypothetical next move preserves the observed move and candidate results');
     check(await client.evaluate("!!document.querySelector('.rc-next-state') && document.querySelector('.rc-followup-damage').innerText.includes('%')"),'cards show final state and damage ranges');
     await installAxe(client);
     await checkAxe(client, 'reverse rebuilt cards');
@@ -478,7 +462,7 @@ async function main() {
     check(await client.evaluate("revCalcState.observedTheirPct==='54'"),'cancel preserves the observation');
     await client.evaluate("document.getElementById('rcNewObservation').click();document.querySelector('[data-party-confirm-apply]').click()");
     await sleep(150);
-    check(await client.evaluate("!revCalcState.analyzing&&!revCalcState.results&&revCalcState.myMoveSet[0]==='dragonclaw'&&revCalcState.observedMyHp===''&&!revCalcState.opp.pokemonIdx&&rcKnownOpponentMoves().length===0"),'new observation cancels pending work, clears observations and preserves the build');
+    check(await client.evaluate("!revCalcState.analyzing&&!revCalcState.results&&revCalcState.myMoveSet[0]==='dragonclaw'&&revCalcState.observedMyHp===''&&!revCalcState.opp.pokemonIdx&&!revCalcState.predictedOppMove && !revCalcState.oppMove"),'new observation cancels pending work, clears observations and preserves the build');
     await client.evaluate("revCalcState.my=makeSideState('kangaskhanmega');Object.assign(revCalcState.my,{nature:'adamant',evs:{hp:32,atk:32,def:0,spa:0,spd:0,spe:0},ability:'parentalbond',item:'kangaskhanite'});revCalcState.opp={pokemonIdx:'azumarill',ranks:{atk:0,def:0,spa:0,spd:0,spe:0},status:'none'};Object.assign(revCalcState,{myMove:'thunderpunch',myMoveSet:['thunderpunch','','',''],oppMove:'playrough',predictedOppMove:'playrough',oppItemKnown:'fairyfeather',observedTheirPct:'32',observedMyHp:'109',turnOrder:'my-first'});renderRevCalcAll();document.getElementById('rcAnalyze').click()");
     await waitFor(()=>client.evaluate("!revCalcState.analyzing"),60000);
     await client.evaluate("revCalcState.openResultIndexes=[0];renderRevCalcResults()");
