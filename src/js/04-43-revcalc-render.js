@@ -14,7 +14,7 @@ function rcRenderStartConditions(role) {
   const own = role==='my', side = revCalcState[role], max = own ? calcStats(side).hp : 100;
   const input = RotomUI.number({'data-rc-action':own ? 'myStartHp' : 'oppStartHpPct',min:own ? 1 : 0.01,step:own ? 1 : 0.01,max,value:own ? rcHp(side) : revCalcState.oppStartHpPct ?? 100,'aria-label':own ? '내 시작 HP' : '상대 시작 HP %'});
   return '<div class="rc-start-row">' + RotomUI.field('시작 HP','<span class="rc-start-value">' + input + '<span>' + (own ? '/ '+max : '%') + '</span></span>','form-field--inline') +
-    RotomUI.select(rcStatusOptions().map(s=>[s.id,s.label]),side.status,{'data-rc-action':own ? 'myStatus' : 'oppStatus','aria-label':own ? '내 상태' : '상대 상태'},'ui-select--choice rc-start-status') + '</div>';
+    RotomUI.select(rcStatusOptions().map(s=>[s.id,s.label]),side.status,{'data-rc-action':own ? 'myStatus' : 'oppStatus','aria-label':own ? '내 상태' : '상대 상태'},'ui-select--choice ui-select--status rc-start-status') + '</div>';
 }
 
 function rcSetStagePanelState(panelId, state) {

@@ -72,8 +72,9 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .ui-search>.ui-icon { --ui-icon-size:18px;color:var(--muted); }
 .ui-search>.ui-control { border:0;background:none;box-shadow:none;padding:8px 0; }
 
-/* Small fixed choices use one anchored list; arrows never shift the centered label. */
+/* Fixed choices open an anchored list. Status triggers reserve space for the chevron. */
 .ui-choice-trigger { position:relative;width:100%;padding:8px 24px;font-size:var(--control-font,var(--text-value));color:var(--ink);text-align:center; }
+.ui-select--status>.ui-choice-trigger { padding-inline:10px 22px; }
 .ui-choice-trigger>.ui-chevron { position:absolute;right:6px;top:50%;transform:translateY(-50%); }
 .ui-choice-menu { position:fixed;inset:auto;margin:0;padding:4px;border:1px solid var(--line);border-radius:var(--ui-radius);background:var(--panel);color:var(--ink);box-shadow:var(--shadow-surface);overflow:auto;overscroll-behavior:contain; }
 .ui-choice-menu:popover-open { display:grid; }
