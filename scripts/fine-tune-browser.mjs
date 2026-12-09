@@ -365,16 +365,9 @@ async function main() {
     await client.evaluate("activateMainPage('finetune', { updateHash: true })",true);
     await client.evaluate("ftSelectCombo('my','garchomp');ftSelectCombo('opp','qwilfish');fineTuneState.my.evs={hp:32,atk:32,def:0,spa:0,spd:0,spe:0};fineTuneState.opp.ability='swiftswim';renderFineTuneAll();");
     check(await client.evaluate("ftOppSpeedCase(fineTuneState.opp,32,'hardy')===274"), 'opponent rain ability is applied by the same engine');
-    for (const value of ['-10','10001','12.5','200','']) {
-      const entered = await client.evaluate(`(() => {
-        const input=document.getElementById('ftTargetSpeed');input.value=${JSON.stringify(value)};
-        input.dispatchEvent(new Event('input',{bubbles:true}));
-        const row=ftBuildSpeedTable().find(entry=>entry.label==='직접 입력');
-        return {invalid:input.getAttribute('aria-invalid'),note:!document.getElementById('ftSpeedError').hidden,speed:row?.oppSpe ?? null};
-      })()`);
-      const invalid=['-10','10001','12.5'].includes(value);
-      check(entered.invalid===String(invalid) && entered.note===invalid && entered.speed===(value==='200'?200:null),'manual speed input and table agree for '+value);
-    }
+    check(await client.evaluate("!document.querySelector('#ftTargetSpeed, #ftSpeedError') && document.querySelectorAll('.ft-speed-embedded input').length===1"), 'the margin is the only speed comparison input');
+    const rainRows = await client.evaluate("[...document.querySelectorAll('.ft-speed-case')].map(row=>[Number(row.cells[1].textContent),Number(row.cells[2].textContent)])");
+    check(rainRows.length===4 && rainRows[1][0]===274 && rainRows.every(([speed,target])=>target===speed+1), 'all four target speeds follow the selected opponent and margin');
     await client.evaluate("var field=document.querySelector('[data-ft-field=weather]');field.value='none';field.dispatchEvent(new Event('change',{bubbles:true}));");
     check(await client.evaluate("document.getElementById('ft-speed-body').innerText.includes('27pt 부족') && !document.querySelector('[data-ft-target=spe][data-ft-point=\"29\"]:not(:disabled)')"), 'over-budget speed goal shows reallocation and cannot apply');
     await client.evaluate("var point=document.querySelector('[data-ft-ev=hp]');point.value='5';point.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-ft-target=spe][data-ft-point=\"29\"]').click();");
@@ -409,8 +402,8 @@ async function main() {
     check(await client.evaluate("fineTuneState.my.evs.hp===20 && document.activeElement.dataset.ftEv==='hp'"), 'point typing keeps focus across live rerenders');
     await client.evaluate("fineTuneState.my.status='Paralysis';fineTuneState.my.tailwind=true;renderFineTuneAll();document.querySelector('[data-ft-clear-conditions=my]').click();");
     check(await client.evaluate("fineTuneState.my.status==='none' && !fineTuneState.my.tailwind"), 'visible condition reset clears status and Tailwind');
-    await client.evaluate("fineTuneState.targetSpeed='170';renderFineTuneAll();loadSideToFineTune('atk');");
-    check(await client.evaluate("document.getElementById('ftTargetSpeed').value==='' && fineTuneState.targetSpeed===''"), 'calculator import clears the previous manual speed target in state and UI');
+    await client.evaluate("loadSideToFineTune('atk')");
+    check(await client.evaluate("fineTuneState.opp.pokemonIdx===state.def.pokemonIdx && Number(document.querySelector('.ft-speed-case:last-child').cells[1].textContent)===effectiveSpeed(state.def,state.field,state.atk)"), 'calculator import uses the opposing build for the current allocation');
     await client.evaluate("ftSelectCombo('my','garchomp');fineTuneState.my.item='leftovers';fineTuneState.my.evs={hp:16,atk:0,def:0,spa:0,spd:0,spe:0};ftSelectCombo('opp','houndoom');fineTuneState.margin=1;document.getElementById('ftMargin').value='1';fineTuneState.field=makeFieldState();renderFineTuneAll();");
     for (const width of [1440,375,320]) {
       await setViewport(client,width,1000);

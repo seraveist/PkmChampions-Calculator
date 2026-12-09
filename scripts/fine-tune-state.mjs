@@ -304,7 +304,6 @@ api.fineTuneState.my.evs = { hp: 32, atk: 32, def: 0, spa: 0, spd: 0, spe: 0 };
 api.fineTuneState.opp = api.makeSideState('qwilfish');
 api.fineTuneState.field = api.makeFieldState();
 api.fineTuneState.margin = 1;
-api.fineTuneState.targetSpeed = '';
 let fastest = api.ftBuildSpeedTable()[0];
 assertEqual(fastest.need, 29, 'minimum speed investment remains visible beyond remaining budget');
 assertEqual(fastest.available, 2, 'speed goal shows currently assignable points');
@@ -317,11 +316,10 @@ assertEqual(api.ftApplyTarget('spe', 29), true, 'goal applies after the user fre
 assertEqual(Object.values(api.fineTuneState.my.evs).reduce((sum, n) => sum + n, 0), 66, 'speed goal application preserves total cap');
 api.fineTuneState.margin = 0;
 assertOk(api.ftBuildSpeedTable().every(row => row.oppSpe === row.target), 'zero margin explicitly permits a speed tie');
-api.fineTuneState.targetSpeed = '999';
-assertEqual(api.ftBuildSpeedTable().at(-1).need, null, 'unreachable manual speed target is distinct from budget shortage');
+api.fineTuneState.margin = 999;
+assertOk(api.ftBuildSpeedTable().every(row => row.need === null && row.target === row.oppSpe + 999), 'unreachable opponent benchmarks remain distinct from budget shortage');
 api.fineTuneState.opp = api.makeSideState();
-api.fineTuneState.targetSpeed = '150';
-assertEqual(api.ftBuildSpeedTable().length, 1, 'manual speed target works without selecting an opponent');
+assertEqual(api.ftBuildSpeedTable().length, 0, 'no comparison targets exist without an opponent');
 
 api.fineTuneState.my = api.makeSideState('qwilfish');
 api.fineTuneState.my.item = 'sitrusberry';
