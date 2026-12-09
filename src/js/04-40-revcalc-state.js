@@ -151,31 +151,13 @@ function rcMoveLabel(moveId) {
   return MoveById[moveId] ? mvName(MoveById[moveId]) : '';
 }
 
-function rcMoveSet() {
-  if (!Array.isArray(revCalcState.myMoveSet)) revCalcState.myMoveSet = ['', '', '', ''];
-  while (revCalcState.myMoveSet.length < RC_MOVESET_SIZE) revCalcState.myMoveSet.push('');
-  if (revCalcState.myMoveSet.length > RC_MOVESET_SIZE) revCalcState.myMoveSet = revCalcState.myMoveSet.slice(0, RC_MOVESET_SIZE);
-  return revCalcState.myMoveSet;
-}
-
-function rcEnsureMoveInSet(moveId) {
-  if (!moveId) return;
-  const moves = rcMoveSet();
-  if (moves.includes(moveId)) return;
-  const empty = moves.findIndex(id => !id);
-  moves[empty >= 0 ? empty : 0] = moveId;
-}
-
 function rcVisibleMoveSet() {
-  const moves = rcMoveSet().filter(id => MoveById[id] && MoveById[id].cat !== 'Status');
-  if (revCalcState.myMove && MoveById[revCalcState.myMove]?.cat !== 'Status' && !moves.includes(revCalcState.myMove)) {
-    moves.unshift(revCalcState.myMove);
-  }
-  return moves.slice(0, RC_MOVESET_SIZE);
+  const ids = [revCalcState.nextMyMove, revCalcState.myMove, ...(revCalcState.myMoveSet || [])];
+  return [...new Set(ids)].filter(id => MoveById[id] && MoveById[id].cat !== 'Status').slice(0, RC_MOVESET_SIZE);
 }
 
 function rcForecastKey() {
-  return JSON.stringify([[...new Set(rcVisibleMoveSet())], revCalcState.predictedOppMove || revCalcState.oppMove, revCalcState.nextMyMove || revCalcState.myMove, rcNextMyRanks(), rcNextOpponentRanks()]);
+  return JSON.stringify([rcVisibleMoveSet(), revCalcState.predictedOppMove || revCalcState.oppMove, revCalcState.nextMyMove || revCalcState.myMove, rcNextMyRanks(), rcNextOpponentRanks()]);
 }
 
 function rcLearnableMovesForPokemon(p, includeStatus = false) {
@@ -199,54 +181,31 @@ function rcRenderSimpleMoveOption(option, currentId) {
   return `<div class="${optionClass}" data-id="${escapeHTML(id)}" role="option" aria-selected="${selected ? 'true' : 'false'}"><b>${escapeHTML(rcMoveOptionLabel(option))}</b></div>`;
 }
 
-function rcObservedMyMoveIds() {
-  const ids = [...rcMoveSet(), revCalcState.myMove].filter(id => MoveById[id]);
-  return ids.filter((id, idx, arr) => arr.indexOf(id) === idx);
-}
-
-function rcNormalizeObservedMyMove() {
-  const ids = rcObservedMyMoveIds();
-  if (revCalcState.nextMyMove && !ids.includes(revCalcState.nextMyMove)) revCalcState.nextMyMove = '';
-}
-
 function rcMovePoolForPicker(target) {
-  const myP = PokemonById[revCalcState.my.pokemonIdx];
-  const oppP = PokemonById[revCalcState.opp.pokemonIdx];
-  if (target === 'moveslot') return rcLearnableMovesForPokemon(myP, true);
-  if (target === 'oppMove' || target === 'predictedOppMove') return rcLearnableMovesForPokemon(oppP, true);
-  const known = rcObservedMyMoveIds().map(id => MoveById[id]);
-  if (target === 'nextMyMove') return known;
-  if (target === 'myMove') {
-    const ids = new Set(known.map(move => move.id));
-    return [...known, ...rcLearnableMovesForPokemon(myP, true).filter(move => !ids.has(move.id))];
+  if (target === 'oppMove' || target === 'predictedOppMove') {
+    return rcLearnableMovesForPokemon(PokemonById[revCalcState.opp.pokemonIdx], true);
   }
-  return MOVES;
+  const knownIds = new Set([...(revCalcState.myMoveSet || []), revCalcState.myMove].filter(id => MoveById[id]));
+  const known = [...knownIds].map(id => MoveById[id]);
+  const learnable = rcLearnableMovesForPokemon(PokemonById[revCalcState.my.pokemonIdx], true);
+  return [...known, ...learnable.filter(move => !knownIds.has(move.id))];
 }
 
 function rcRenderMoveCombobox(target, value, options = {}) {
-  const slotAttr = Number.isInteger(options.slot) ? ` data-rc-move-slot="${options.slot}"` : '';
   const compactClass = options.compact ? ' compact' : '';
   const placeholder = options.placeholder || (rcIsObservedPicker(target) ? '미관측' : '기술 선택');
-  const sideLabel = ['myMove', 'moveslot', 'nextMyMove'].includes(target) ? '내' : '상대';
-  const fieldLabel = Number.isInteger(options.slot) ? `${sideLabel} 기술 ${options.slot + 1}` : rcIsObservedPicker(target) ? `${sideLabel} 공격 사용 기술` : `${sideLabel} 기준 기술`;
+  const sideLabel = ['myMove', 'nextMyMove'].includes(target) ? '내' : '상대';
+  const fieldLabel = rcIsObservedPicker(target) ? `${sideLabel} 공격 사용 기술` : `${sideLabel} 기준 기술`;
   return `
     <div class="combobox rc-move-combobox tool-move-combobox${compactClass}">
-      <button type="button" class="ui-button ui-select-trigger ui-field-trigger cb-trigger cb-input rc-move-input tool-move-input" data-rc-move-picker="${target}"${slotAttr} value="${escapeHTML(rcMoveLabel(value))}" aria-label="${fieldLabel}: ${escapeHTML(rcMoveLabel(value) || placeholder)}"><span class="ui-select-content picker-label">${escapeHTML(rcMoveLabel(value) || placeholder)}</span>${RotomUI.icon('chevron')}</button>
+      <button type="button" class="ui-button ui-select-trigger ui-field-trigger cb-trigger cb-input rc-move-input tool-move-input" data-rc-move-picker="${target}" value="${escapeHTML(rcMoveLabel(value))}" aria-label="${fieldLabel}: ${escapeHTML(rcMoveLabel(value) || placeholder)}"><span class="ui-select-content picker-label">${escapeHTML(rcMoveLabel(value) || placeholder)}</span>${RotomUI.icon('chevron')}</button>
       <div class="combobox-options"></div>
     </div>
   `;
 }
 
-function rcSetMovePickerValue(target, id, slot = null) {
+function rcSetMovePickerValue(target, id) {
   const moveId = id && MoveById[id] ? id : '';
-  if (target === 'moveslot') {
-    const idx = parseInt(slot, 10);
-    if (Number.isInteger(idx) && idx >= 0 && idx < RC_MOVESET_SIZE) {
-      rcMoveSet()[idx] = moveId;
-      rcNormalizeObservedMyMove();
-    }
-    return;
-  }
   if (rcIsObservedPicker(target)) {
     if (revCalcState[target] === moveId) return;
     const role = target === 'myMove' ? 'my' : 'opp';
@@ -568,4 +527,4 @@ function rcSpeedCandidateInfo(oppP, nature, item, field = rcAnalysisField(), abi
   };
 }
 
-export { rcIsObservedPicker, rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcMoveSet, rcEnsureMoveInSet, rcVisibleMoveSet, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcObservedMyMoveIds, rcNormalizeObservedMyMove, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcObservedOpponentForSpeed, rcSpeedCandidateInfo };
+export { rcIsObservedPicker, rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcVisibleMoveSet, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcObservedOpponentForSpeed, rcSpeedCandidateInfo };

@@ -2,7 +2,7 @@ import { RotomUI, uiStatTable } from './01-10-rotom-ui.js';
 import { moveHitCountRange, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, abName, calcStats, escapeHTML, itName, mvName, pkName, renderTrustedHTML } from './01-core.js';
 import { CALC_TERRAIN_OPTIONS, CALC_WEATHER_OPTIONS, calcMoveCategoryLabel } from './03-10-calc-state.js';
 import { renderToolFormCombobox, renderToolPokemonSelectSubframe, renderToolTypePills } from './03-11-calc-shared-render.js';
-import { rcForecastKey, rcKnownOpponentItem, rcMoveSet, rcNormalizeObservedMyMove, rcPokemonAbilityIds, rcRenderMoveCombobox, revCalcState } from './04-40-revcalc-state.js';
+import { rcForecastKey, rcKnownOpponentItem, rcPokemonAbilityIds, rcRenderMoveCombobox, revCalcState } from './04-40-revcalc-state.js';
 import { rcCandidateAbilityIds, rcCandidateEvParts, rcRoleCompletionInfo } from './04-41-revcalc-scoring.js';
 import { rcHp } from './04-42-revcalc-exchange.js';
 import { rcRenderExchangeSummary } from './04-42-revcalc-forecast.js';
@@ -34,10 +34,8 @@ function renderRevCalcMy() {
     <div class="attributes">${['ability','item','nature'].map(key=>RotomUI.picker({ability:'특성',item:'도구',nature:'성격'}[key],rcComboLabel(key,my[key]),{class:'rc-cb-input','data-rc-pick':'my'+key})).join('')}</div>
     <div class="section-heading stat-heading"><h3>관측 시작 능력치</h3><span class="budget">노력치 <strong>${total}</strong> / 66</span></div>
     ${uiStatTable(my,{evAttr:'data-rc-ev',rankAttr:'data-rc-rank-select'})}
-    ${rcRenderStartConditions('my')}
-    <section class="rc-moves-section"><div class="section-heading"><h3>내 기술배치</h3></div><div class="rc-move-set-grid">${rcMoveSet().map((id,slot)=>rcRenderMoveCombobox('moveslot',id,{slot})).join('')}</div></section>` : ''}`);
+    ${rcRenderStartConditions('my')}` : ''}`);
   rcWireMyComboboxes();
-  rcWireMoveComboboxes(container);
 }
 
 function renderRevCalcOpp() {
@@ -119,7 +117,6 @@ function renderRevCalcInputs() {
   const ready = !!PokemonById[my.pokemonIdx] && !!oppP;
   rcSetStagePanelState('rc-input-panel',ready ? 'ready' : 'locked');
   if (!ready) { renderTrustedHTML(container,'<div class="empty-state">양쪽 포켓몬을 선택하세요.</div>'); return; }
-  rcNormalizeObservedMyMove();
   const fieldOpen = container.querySelector('.rc-extra-observation')?.open;
   renderTrustedHTML(container,`
     <div class="section-heading"><h3>피격 직후 남은 HP</h3></div>

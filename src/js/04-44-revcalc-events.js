@@ -4,8 +4,8 @@ import { CALC_STATUS_OPTIONS, applyPokemonFormToSideState, calcFieldOptionLabel,
 import { wirePokemonSelectCombobox, wireSharedComboboxKeyboard } from './03-20-calc-combobox.js';
 import { calcComboboxHeaderHtml, calcRenderComboboxOption, calcRenderItemOption, calcRenderMoveOption, calcRenderPokemonOption, calcRenderSimplePokemonOption } from './03-21-calc-combobox-options.js';
 import { wireCalcCombobox } from './03-22-calc-combobox-events.js';
-import { RC_MOVESET_SIZE, rcDefaultField, rcFindMoveByTypedName, rcMoveLabel, rcMoveMatchesQuery, rcMoveNoneOption, rcMovePoolForPicker, rcMoveSet, rcIsObservedPicker, rcRenderSimpleMoveOption, rcResetItemCandidatesForOpponent, rcSetMovePickerValue, revCalcState } from './04-40-revcalc-state.js';
-import { renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcResults } from './04-43-revcalc-render.js';
+import { rcDefaultField, rcFindMoveByTypedName, rcMoveLabel, rcMoveMatchesQuery, rcMoveNoneOption, rcMovePoolForPicker, rcIsObservedPicker, rcRenderSimpleMoveOption, rcResetItemCandidatesForOpponent, rcSetMovePickerValue, revCalcState } from './04-40-revcalc-state.js';
+import { renderRevCalcAll, renderRevCalcInputs, renderRevCalcResults } from './04-43-revcalc-render.js';
 import { rcComboData, rcComboKind, rcComboSearchMatches, rcCurrentComboId, rcNewObservation, rcReadExtraObservationInput } from './04-45-revcalc-actions.js';
 
 /* Reverse calculator DOM synchronization and events. */
@@ -20,11 +20,7 @@ function rcSyncInputsFromDom() {
     const target = el.dataset.rcMovePicker;
     const pool = rcMovePoolForPicker(target);
     const id = rcFindMoveByTypedName(el.value, pool);
-    if (id !== undefined) rcSetMovePickerValue(target, id, el.dataset.rcMoveSlot);
-  });
-  root.querySelectorAll('[data-rc-moveslot]').forEach(el => {
-    const idx = parseInt(el.dataset.rcMoveslot, 10);
-    if (Number.isInteger(idx) && idx >= 0 && idx < RC_MOVESET_SIZE) rcMoveSet()[idx] = el.value;
+    if (id !== undefined) rcSetMovePickerValue(target, id);
   });
   const evInputs = Array.from(root.querySelectorAll('[data-rc-ev], [data-tool-stat-point-input]'));
   if (evInputs.length) {
@@ -452,11 +448,11 @@ function rcWireFieldComboboxes(scope) {
 function rcWireMoveComboboxes(scope) {
   const root = scope || document.getElementById('page-revcalc');
   root?.querySelectorAll('[data-rc-move-picker]').forEach(input => {
-    const target = input.dataset.rcMovePicker, slot = input.dataset.rcMoveSlot;
+    const target = input.dataset.rcMovePicker;
     const list = input.closest('.combobox')?.querySelector('.combobox-options');
     if (!list || input.dataset.pickerWired) return;
     input.dataset.pickerWired='1';
-    const current=()=>target==='moveslot' ? rcMoveSet()[Number(slot)] || '' : revCalcState[target] || '';
+    const current=()=>revCalcState[target] || (target==='nextMyMove' ? revCalcState.myMove : target==='predictedOppMove' ? revCalcState.oppMove : '');
     const combo=wireSharedComboboxKeyboard(input,list,{
       showOptions:query=>{
         const empty = rcIsObservedPicker(target) ? { id:'', koName:'미관측' } : rcMoveNoneOption();
@@ -465,10 +461,9 @@ function rcWireMoveComboboxes(scope) {
       },
       onSelect:option=>{
         const id=option.dataset.id || '';
-        rcSetMovePickerValue(target,id,slot);
+        rcSetMovePickerValue(target,id);
         uiSetPickerLabel(input,rcMoveLabel(id));
-        if(target==='moveslot') renderRevCalcMy();
-        if(['moveslot','myMove','oppMove'].includes(target)) renderRevCalcInputs();
+        if(rcIsObservedPicker(target)) renderRevCalcInputs();
         renderRevCalcResults();
       },
     });

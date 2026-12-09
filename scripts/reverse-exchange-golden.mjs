@@ -315,7 +315,7 @@ check('Priority attacks use the observed opposing action', `
 `);
 check('Observations distinguish executed and absorbed attacks from missing actions', `
  setupExchange('venusaur','jolteon','',''); const s=revCalcState, f=makeFieldState();
- rcSetMovePickerValue('moveslot','solarbeam',0);
+ s.myMoveSet=['solarbeam','','',''];
  requireCheck(!s.myMove && !rcMoveForObservation('my'),'first slot became an observation');
  rcSetMovePickerValue('myMove','solarbeam');
  const a=s.my,d=makeSideState('jolteon');
@@ -336,7 +336,7 @@ check('After a faster U-turn only the incoming matchup supplies damage and speed
  setupExchange('garchomp','snorlax','','','unknown',''); const s=revCalcState;
  s.myMoveSet=['','','','']; s.oppAbilityKnown='immunity';
  requireCheck(rcMovePoolForPicker('myMove').some(m=>m.id==='dragonclaw'),'direct observation requires loading a move slot');
- rcSetMovePickerValue('myMove','dragonclaw'); rcNormalizeObservedMyMove();
+ rcSetMovePickerValue('myMove','dragonclaw');
  requireCheck(s.myMove==='dragonclaw' && !s.myMoveSet.some(Boolean),'observation modified the build');
  s.observedTheirPct='65'; const result=rcAnalyzeExchange();
  requireCheck(result.total>0 && result.mode==='def-only' && !result.speedActive,'one-sided observation produced false speed or offense constraints');
@@ -348,6 +348,21 @@ check('After a faster U-turn only the incoming matchup supplies damage and speed
  requireCheck(forecast.my.hpUnobserved && !forecast.opp.hpUnobserved,'missing outgoing damage became a measured HP value');
  rcSetMovePickerValue('myMove',''); rcSetMovePickerValue('oppMove','bodyslam');
  requireCheck(!s.myMove && s.oppMove==='bodyslam','receiver-only setup assigned an own action');
+`);
+check('A comparison move uses the learnset independently of observed and imported moves', `
+ setupExchange('garchomp','snorlax','','bodyslam');
+ const s=revCalcState; s.myMoveSet=[]; s.oppAbilityKnown='immunity'; s.observedMyHp='130';
+ requireCheck(rcMovePoolForPicker('nextMyMove').some(m=>m.id==='earthquake'),'empty observation prevented comparison');
+ rcSetMovePickerValue('nextMyMove','earthquake');
+ requireCheck(!s.myMove && !rcMoveForObservation('my') && rcVisibleMoveSet().join()==='earthquake','comparison became an observation');
+ rcSetMovePickerValue('myMove','dragonclaw');
+ s.myMoveSet=['dragonclaw','rockslide','firefang','crunch'];
+ const before=JSON.stringify(s.myMoveSet);
+ requireCheck(rcMovePoolForPicker('myMove')[0].id==='dragonclaw','imported moves lost priority');
+ const withComparison=rcVisibleMoveSet();
+ requireCheck(withComparison.includes('earthquake') && withComparison.includes('dragonclaw') && withComparison.length===4,'observed or comparison move missing');
+ rcSetMovePickerValue('nextMyMove','');
+ requireCheck(JSON.stringify(s.myMoveSet)===before && rcVisibleMoveSet().join()===s.myMoveSet.join(),'comparison modified imported moves');
 `);
 check('Both Tailwind checkboxes reach the speed filter, battle order and next-turn speed ranges', `
  for (const role of ['my','opp']) {
