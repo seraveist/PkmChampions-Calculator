@@ -796,11 +796,8 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 #dexTableItems th:last-child { width:78px; }
 .dex-fullpage-head { display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line); }
 .dex-fullpage-head-actions { margin-left:auto;display:flex;gap:6px; }
-.dex-fullpage-title-line { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap; }
-.dex-fullpage-title { font-size:var(--text-pokemon);font-weight:800;line-height:1.35; }
-.dex-fullpage-title-en { font-size:var(--text-label);color:var(--muted); }
-.dex-fullpage-body { display:grid;gap:22px;padding:20px; }
-.dex-fullpage-body[data-detail-kind=pokemon] { gap:16px; }
+.dex-fullpage-body { display:grid;gap:16px;padding:20px; }
+.dex-detail-overview { display:flex;align-items:center;gap:8px;min-width:0; }
 .dex-detail-summary { display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start; }
 .dex-detail-facts { display:grid;gap:12px;min-width:0;padding-left:20px;border-left:1px solid var(--line); }
 .dex-detail-fact { display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center; }
@@ -809,14 +806,13 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-modal-section { min-width:0; }
 .dex-learnset-list>.ui-button + .ui-button { border-top:1px solid var(--line);border-radius:0; }
 .dex-modal-section-title { font-size:var(--text-subheading);font-weight:750;margin-bottom:10px; }
-.dex-modal-row { display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:var(--text-compact); }
-.dex-modal-row>.label { width:44px;color:var(--muted);font-size:var(--text-label); }
 .dex-detail-sprite { width:72px;height:72px;flex-basis:72px; }
 .dex-detail-identity { min-width:0;flex:1; }
-.dex-detail-name { display:flex;align-items:baseline;gap:10px;flex-wrap:wrap; }
+.dex-detail-name { display:flex;align-items:baseline;gap:3px 10px;flex-wrap:wrap;overflow-wrap:anywhere;margin:0; }
 .dex-detail-name>b { font-size:var(--text-pokemon);font-weight:800;line-height:1.35;letter-spacing:-.8px; }
-.dex-detail-name>small { font-size:var(--text-label);color:var(--muted); }
-.dex-detail-meta-row { display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:var(--text-meta);color:var(--muted); }
+.dex-detail-name>small { font-size:var(--text-label);font-weight:400;color:var(--muted); }
+.dex-detail-meta-row { display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--text-meta);color:var(--muted); }
+.dex-detail-name + .dex-detail-meta-row { margin-top:6px; }
 .dex-detail-types { display:flex;gap:4px; }
 .dex-detail-sub,.dex-detail-note,.dex-detail-weight { font-size:var(--text-meta);color:var(--muted); }
 .dex-modal-stat-grid { display:grid;grid-template-columns:42px minmax(0,1fr) 34px;gap:8px;align-items:center;max-width:500px;font-size:var(--text-compact);font-variant-numeric:tabular-nums; }
@@ -836,6 +832,14 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-matchup-label.x05,.dex-matchup-label.x025 { color:var(--color-side-defense-strong); }
 .dex-matchup-label.x0 { color:var(--accent); }
 .dex-matchup-types { display:flex;gap:4px;flex-wrap:wrap; }
+.dex-move-stats { display:flex;align-items:flex-start;gap:10px 24px;flex-wrap:wrap;margin:0; }
+.dex-move-stats>div { min-width:3.5em; }
+.dex-move-stats dt { font-size:var(--text-meta);color:var(--muted); }
+.dex-move-stats dd { display:flex;align-items:center;gap:6px;margin:4px 0 0;font-size:var(--text-value);font-variant-numeric:tabular-nums; }
+.dex-modal-section>:is(.dex-desc-main,.dex-desc-long,.dex-move-stats) + :is(.dex-move-stats,.dex-modal-flag-row,.dex-detail-note) { margin-top:12px; }
+.dex-related-list { display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:2px 8px; }
+.dex-related-link { display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:0;max-width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere; }
+.dex-evolution-pair { display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap; }
 .dex-learnset-filter-row { margin-bottom:8px; }
 .dex-learnset-count { font-size:var(--text-meta);color:var(--muted);margin:12px 0; }
 .dex-learnset-type-header { display:flex;align-items:center;gap:8px;margin-top:16px;margin-bottom:6px; }
@@ -847,7 +851,7 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-modal[open] { display:flex;flex-direction:column;overflow:clip; }
 .dex-modal-head { flex:none; }
 .dex-modal-title-en { font-size:var(--text-meta);color:var(--muted); }
-.dex-modal-body { overflow:auto;min-height:0;display:grid;gap:20px;padding:12px 20px 20px;overscroll-behavior:contain; }
+.dex-modal-body { overflow:auto;min-height:0;display:grid;gap:16px;padding:12px 20px 20px;overscroll-behavior:contain; }
 .dex-cat-badge { font-size:var(--text-meta);font-weight:500;white-space:nowrap; }
 @media(hover:hover) { .dex-table tbody tr[data-dex-id]:hover td { background:var(--input); } }
 @media(max-width:700px) {
@@ -869,7 +873,7 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 #dexTableAbilities th:nth-child(2),#dexTableItems th:nth-child(2) { width:128px; }
 .dex-list-sprite { display:none; }
 .dex-fullpage-head { padding:12px;gap:8px;flex-wrap:wrap; }
-.dex-fullpage-body { padding:14px;gap:20px; }
+.dex-fullpage-body { padding:14px; }
 .dex-detail-summary { grid-template-columns:minmax(0,1fr);gap:14px; }
 .dex-detail-facts { padding-left:0;padding-top:14px;border-left:0;border-top:1px solid var(--line); }
 .dex-detail-name>small { display:block;flex-basis:100%; }
@@ -5654,7 +5658,7 @@ var(--bg-input);
     return `<article class="move-row" data-move-row="${slot}">${moveButton}<div class="move-comparison">${view.powerMarkup}<div class="damage-summary">${view.damage}</div></div><div class="ko${view.koRandom ? " ko--random" : ""}">${view.koMarkup}</div><button type="button" class="ui-button icon-button move-settings-button" data-move-settings="${slot}" aria-haspopup="dialog" aria-controls="calc-move-settings" aria-label="기술 ${slot + 1} 조건 설정" ${view.settingsDisabled ? "disabled" : ""}>${RotomUI.icon("settings")}</button><div class="move-notes">${view.notes}</div></article>`;
   }
   function powerUiMovePickerMarkup(slot, view) {
-    return `<div class="combobox result-move-picker">${RotomUI.trigger(view.pickerContent, { "data-cb-type": "move", "data-side": "atk", "data-field": `moves.${slot}`, value: view.moveName, title: view.moveName || "기술 선택", "aria-label": `기술 ${slot + 1}: ${view.moveName || "선택"}`, disabled: view.pickerDisabled }, "ui-field-trigger cb-input cb-trigger move-select")}<div class="combobox-options" role="listbox"></div></div>`;
+    return `<div class="combobox result-move-picker">${RotomUI.trigger(view.pickerContent, { "data-cb-type": "move", "data-side": "atk", "data-field": `moves.${slot}`, value: view.moveName, title: view.moveName || "기술 선택", "aria-label": `기술 ${slot + 1}: ${view.moveName || "선택"}`, disabled: view.pickerDisabled }, "cb-input cb-trigger move-select")}<div class="combobox-options" role="listbox"></div></div>`;
   }
   function setPowerUiStatusTimer(value) {
     powerUiStatusTimer = value;
@@ -8865,17 +8869,17 @@ var(--bg-input);
     } else if (type === "move") {
       const m = MoveById[id];
       if (!m || !dexEntryIsCurrent(m, "moves")) return null;
-      const [body, actions] = renderMoveDetail(m);
+      const [body, actions] = renderMoveDetail(m, options);
       return { titleKo: mvName(m), titleEn: m.name, body, actions };
     } else if (type === "ability") {
       const a = AbilityById[id];
       if (!a || !dexEntryIsCurrent(a, "abilities")) return null;
-      const [body, actions] = renderAbilityDetail(a);
+      const [body, actions] = renderAbilityDetail(a, options);
       return { titleKo: abName(a), titleEn: a.name, body, actions };
     } else if (type === "item") {
       const it = ItemById[id];
       if (!it) return null;
-      const [body, actions] = renderItemDetail(it);
+      const [body, actions] = renderItemDetail(it, options);
       return { titleKo: itName(it), titleEn: it.name, body, actions };
     }
     return null;
@@ -8910,18 +8914,9 @@ var(--bg-input);
     if (!container) return;
     const hasActions = !!(content.actions || "").trim();
     const headerActions = type === "pokemon" && hasActions ? `<div class="dex-fullpage-head-actions">${content.actions}</div>` : "";
-    const titleBlock = type === "pokemon" ? "" : `
-      <div class="dex-fullpage-title-block">
-        <span class="dex-fullpage-title-line">
-          <span class="dex-fullpage-title">${escapeHTML(content.titleKo)}</span>
-          ${content.titleEn !== content.titleKo ? `<span class="dex-fullpage-title-en">${escapeHTML(content.titleEn)}</span>` : ""}
-        </span>
-      </div>
-  `;
     renderTrustedHTML(container, `
     <div class="dex-fullpage-head">
       <button type="button" class="ui-label-action dex-fullpage-back" id="dexFullPageBack">뒤로</button>
-      ${titleBlock}
       ${headerActions}
     </div>
     <div class="dex-fullpage-body" data-detail-kind="${type}" id="dexFullPageBody">${content.body}</div>
@@ -8945,15 +8940,10 @@ var(--bg-input);
     if (restoreFocus && previousId) target?.querySelector('[data-dex-id="' + CSS.escape(previousId) + '"] .dex-row-open')?.focus({ preventScroll: true });
   }
   function navigateToDexDetailPage(type, id) {
-    if (type === "item") {
-      closeDexDetail();
-      openDexDetail(type, id);
-      return;
-    }
     closeDexDetail();
     const dexNavTab = document.querySelector('.nav-tab[data-page="dex"]');
     if (dexNavTab && !dexNavTab.classList.contains("active")) dexNavTab.click();
-    const subTabMap = { pokemon: "pokemon", move: "moves", ability: "abilities" };
+    const subTabMap = { pokemon: "pokemon", move: "moves", ability: "abilities", item: "items" };
     const wantSub = subTabMap[type];
     if (wantSub && wantSub !== currentDex) {
       const subTabBtn = document.querySelector(`.dex-tab[data-dex="${wantSub}"]`);
@@ -8966,6 +8956,26 @@ var(--bg-input);
       const percent = Math.max(0, Math.min(100, Number(bar.dataset.statPercent) || 0));
       bar.style.width = `${percent}%`;
     });
+  }
+  function dexDetailOverview(name, english, meta, { fullPage = false, sprite = "" } = {}) {
+    if (!fullPage && !sprite && !meta) return "";
+    const heading = fullPage ? `<h2 class="dex-detail-name"><b>${escapeHTML(name)}</b>${english && english !== name ? `<small lang="en">${escapeHTML(english)}</small>` : ""}</h2>` : "";
+    return `<div class="dex-detail-overview">${sprite}<div class="dex-detail-identity">${heading}${meta ? `<div class="dex-detail-meta-row">${meta}</div>` : ""}</div></div>`;
+  }
+  function dexDetailSection(title, body) {
+    return body ? `<section class="ui-frame dex-modal-section"><h3 class="dex-modal-section-title">${title}</h3>${body}</section>` : "";
+  }
+  function dexPokemonLink(pokemon) {
+    return uiButton(pokemonSpriteSlot(pokemon, { size: "sm" }) + `<span>${escapeHTML(pkName(pokemon))}</span>`, {
+      class: "ui-label-action dex-link dex-related-link",
+      "data-dex-link": "pokemon",
+      "data-id": pokemon.id
+    });
+  }
+  function dexRelatedPokemon(title, pokemon) {
+    if (!pokemon.length) return "";
+    const sorted = [...pokemon].sort((a, b) => pkName(a).localeCompare(pkName(b), "ko"));
+    return dexDetailSection(`${title} (${sorted.length})`, `<div class="dex-related-list">${sorted.map(dexPokemonLink).join("")}</div>`);
   }
   function renderPokemonDetail(p, { fullPage = false, learnsetFilter = {} } = {}) {
     const stats = ["hp", "atk", "def", "spa", "spd", "spe"];
@@ -9000,33 +9010,10 @@ var(--bg-input);
     if (p.primal) flags.push('<span class="dex-detail-token dex-detail-token-primal">원시회귀</span>');
     if (p.forme && !p.mega && !p.primal) flags.push(`폼: <b>${escapeHTML(pokemonFormLabel(p))}</b>`);
     const weightHtml = p.weightkg ? `<span class="dex-detail-weight">무게: <b>${p.weightkg}</b>kg</span>` : "";
-    const modalFlags = [...flags, weightHtml].filter(Boolean);
-    const detailLead = fullPage ? `
-      <div class="dex-modal-row dex-pokemon-detail-row dex-pokemon-detail-row--fullpage">
-        ${pokemonSpriteSlot(p, { className: "dex-detail-sprite dex-detail-sprite--large", decorative: false })}
-        <span class="dex-detail-identity">
-          <span class="dex-detail-name">
-            <b>${escapeHTML(pkName(p))}</b>
-            ${p.name && p.name !== pkName(p) ? `<small>${escapeHTML(p.name)}</small>` : ""}
-          </span>
-          <span class="dex-detail-meta-row">
-            <span class="dex-detail-types">${p.types.map((t) => dexTypePill(t)).join("")}</span>
-            ${weightHtml}
-            ${flags.length ? `<span class="dex-detail-sub">${flags.join(" · ")}</span>` : ""}
-          </span>
-        </span>
-      </div>
-  ` : `
-      <div class="dex-modal-row dex-pokemon-detail-row">
-        ${pokemonSpriteSlot(p, { className: "dex-detail-sprite", decorative: false })}
-        ${p.types.map((t) => dexTypePill(t)).join("")}
-        <span class="dex-detail-sub">${modalFlags.join(" · ")}</span>
-      </div>
-  `;
+    const meta = `<span class="dex-detail-types">${p.types.map((t) => dexTypePill(t)).join("")}</span>${weightHtml}${flags.length ? `<span class="dex-detail-sub">${flags.join(" · ")}</span>` : ""}`;
+    const sprite = pokemonSpriteSlot(p, { className: "dex-detail-sprite", decorative: false });
     const body = `
-    <div class="dex-modal-section dex-detail-overview">
-      ${detailLead}
-    </div>
+    ${dexDetailOverview(pkName(p), p.name, meta, { fullPage, sprite })}
     <div class="ui-frame dex-detail-summary">
       <section class="dex-modal-section dex-detail-stats">
         <h3 class="dex-modal-section-title">종족값</h3>
@@ -9045,7 +9032,7 @@ var(--bg-input);
       </div>
     </div>
     <div class="ui-frame dex-modal-section dex-learnset-section">
-      <div class="dex-modal-section-title">학습 가능 기술 (${learnable.length})</div>
+      <h3 class="dex-modal-section-title">학습 가능 기술 (${learnable.length})</h3>
       <div data-learnset-wrap>${learnsetHtml}</div>
     </div>
   `;
@@ -9159,7 +9146,7 @@ var(--bg-input);
     };
     return [...new Set(Object.entries(labels).filter(([key]) => move.flags?.[key]).map(([, label]) => label))];
   }
-  function renderMoveDetail(m) {
+  function renderMoveDetail(m, options = {}) {
     const flagsHtml = dexMoveTraits(m).map((label) => `<span class="dex-modal-flag">${label}</span>`).join(" ");
     let multihit = "";
     if (m.mh) multihit = Array.isArray(m.mh) ? `${m.mh[0]}~${m.mh[1]}타` : `${m.mh}타`;
@@ -9167,47 +9154,28 @@ var(--bg-input);
     const generated = m.descSource === "기술 데이터 요약";
     const description = generated ? m.desc.split(" · ").filter((part) => !/^(물리 공격|특수 공격|기본 위력 \d+|명중 (필중|\d+%)|우선도 [+-]?\d+)$/.test(part)).join(" · ") : m.desc;
     const descriptionBlock = description || !generated ? dexDescriptionBlock(description, m.descLong, m.descSource) : m.descLong ? `<details class="dex-desc-long"><summary class="ui-disclosure">영문 참고 ${RotomUI.icon("chevron")}</summary><small>Showdown · 다른 룰의 조건 포함 가능</small><p>${escapeHTML(m.descLong)}</p></details>` : "";
-    const users = (PokemonByMove[m.id] || []).slice().sort((a, b) => (a.koName || a.name).localeCompare(b.koName || b.name, "ko"));
-    const userList = users.length > 0 ? `<div class="dex-link-list">${users.map((p) => uiButton(escapeHTML(pkName(p)), { class: "ui-label-action dex-link", "data-dex-link": "pokemon", "data-id": p.id })).join("")}</div>` : m.id === "struggle" ? dexEmptyText("사용 가능한 기술이 없을 때 사용") : "";
-    const body = `
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-row">
-        ${dexTypePill(m.type)}
-        ${dexMoveCategoryBadge(m.cat)}
-        ${m.pri && m.pri !== 0 ? `<span class="dex-priority">우선도 ${m.pri > 0 ? "+" : ""}${m.pri}</span>` : ""}
-      </div>
-    </div>
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-row"><span class="label">위력</span><b>${movePowerLabel(m)}</b>${variableNote ? `<span class="dex-detail-note">(${variableNote})</span>` : ""}</div>
-      <div class="dex-modal-row"><span class="label">명중</span><b>${moveAccuracyLabel(m)}</b></div>
-      <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? "—"}</b></div>
-      ${m.cat === "Status" ? '<p class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</p>' : ""}
-      ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ""}
-    </div>
-    ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ""}
-    ${(m.desc || m.descLong) && descriptionBlock ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descriptionBlock}</div>` : ""}
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">학습 포켓몬 (${users.length})</div>
-      ${userList}
-    </div>
-  `;
-    return [body, ""];
+    const meta = dexTypePill(m.type) + dexMoveCategoryBadge(m.cat) + (m.pri ? `<span class="dex-priority">우선도 ${m.pri > 0 ? "+" : ""}${m.pri}</span>` : "");
+    const values = [
+      ["위력", movePowerLabel(m)],
+      ["명중", moveAccuracyLabel(m)],
+      ["PP", m.pp ?? "—"],
+      ...multihit ? [["다단히트", multihit]] : []
+    ];
+    const stats = `<dl class="dex-move-stats">${values.map(([label, value]) => `<div><dt>${label}</dt><dd><b>${value}</b></dd></div>`).join("")}</dl>`;
+    const note = m.cat === "Status" ? "변화기는 피해를 계산하지 않습니다." : variableNote;
+    const facts = stats + (note ? `<p class="dex-detail-note">${escapeHTML(note)}</p>` : "");
+    const effects = m.desc || m.descLong ? descriptionBlock : "";
+    const traits = flagsHtml ? `<div class="dex-modal-flag-row" aria-label="기술 특징" role="group">${flagsHtml}</div>` : "";
+    const users = PokemonByMove[m.id] || [];
+    const related = users.length ? dexRelatedPokemon("학습 포켓몬", users) : m.id === "struggle" ? dexDetailSection("사용 조건", dexEmptyText("사용 가능한 기술이 없을 때 사용")) : "";
+    return [dexDetailOverview(mvName(m), m.name, meta, options) + dexDetailSection("기술 정보", facts) + dexDetailSection("효과", effects + traits) + related, ""];
   }
-  function renderAbilityDetail(a) {
-    const owners = (PokemonByAbility[a.id] || []).slice().sort((x, y) => (x.koName || x.name).localeCompare(y.koName || y.name, "ko"));
-    const ownerList = owners.length > 0 ? `<div class="dex-link-list">${owners.map((p) => uiButton(escapeHTML(pkName(p)), { class: "ui-label-action dex-link", "data-dex-link": "pokemon", "data-id": p.id })).join("")}</div>` : "";
+  function renderAbilityDetail(a, options = {}) {
     const stage = abilityStatStageText(a);
-    const descBlock = dexDescriptionBlock(a.desc, a.descLong, a.descSource) + (stage ? '<p class="dex-detail-note">' + stage + "</p>" : "");
-    const body = `
-    <div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descBlock}</div>
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-section-title">보유 포켓몬 (${owners.length})</div>
-      ${ownerList}
-    </div>
-  `;
-    return [body, ""];
+    const desc = dexDescriptionBlock(a.desc, a.descLong, a.descSource) + (stage ? `<p class="dex-detail-note">${escapeHTML(stage)}</p>` : "");
+    return [dexDetailOverview(abName(a), a.name, "", options) + dexDetailSection("효과", desc) + dexRelatedPokemon("보유 포켓몬", PokemonByAbility[a.id] || []), ""];
   }
-  function renderItemDetail(it) {
+  function renderItemDetail(it, options = {}) {
     const cat = itemCategoryOf(it);
     const subTags = [];
     if (cat === "mega") subTags.push('<span class="dex-modal-flag dex-modal-flag-mega">메가스톤</span>');
@@ -9216,45 +9184,23 @@ var(--bg-input);
     if (it.isGem) subTags.push('<span class="dex-modal-flag dex-modal-flag-gem">젬</span>');
     if (it.isPrimalOrb) subTags.push('<span class="dex-modal-flag dex-modal-flag-primal">원시구슬</span>');
     if (cat === "equip" && subTags.length === 0) subTags.push('<span class="dex-modal-flag">장착형</span>');
-    let megaInfo = "";
-    if (it.ms) {
-      const targets = Object.entries(it.ms);
-      megaInfo = `
-      <div class="ui-frame dex-modal-section">
-        <div class="dex-modal-section-title">메가스톤 — 변환 대상</div>
-        <div class="dex-link-list">
-          ${targets.map(([orig, mega]) => {
-        const origId = toId(orig);
-        const megaId = toId(mega);
-        const origData = PokemonById[origId];
-        const megaData = PokemonById[megaId];
-        const origLabel = origData ? pkName(origData) : orig;
-        const megaLabel = megaData ? pkName(megaData) : mega;
-        return megaData ? uiButton(`${escapeHTML(origLabel)} → ${escapeHTML(megaLabel)}`, { class: "ui-label-action dex-link", "data-dex-link": "pokemon", "data-id": megaId }) : `<span class="dex-modal-flag">${escapeHTML(origLabel)} → ${escapeHTML(megaLabel)}</span>`;
-      }).join("")}
-        </div>
-      </div>
-    `;
-    }
-    let berryInfo = "";
+    const desc = dexDescriptionBlock(it.desc, it.descLong, it.descSource);
+    const attributes = [];
     if (it.isBerry && it.naturalGift) {
-      berryInfo = `<div class="dex-modal-row"><span class="label">자연의은혜</span>${dexTypePill(it.naturalGift.type)} <b>${it.naturalGift.basePower || "—"}</b></div>`;
+      attributes.push(`<div><dt>자연의은혜</dt><dd>${dexTypePill(it.naturalGift.type)} <b>${it.naturalGift.basePower ?? "—"}</b></dd></div>`);
     }
-    const descBlock = dexDescriptionBlock(it.desc, it.descLong, it.descSource);
-    const body = `
-    <div class="ui-frame dex-modal-section">
-      <div class="dex-modal-flag-row">${subTags.join(" ")}</div>
-    </div>
-    <div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">설명</div>${descBlock}</div>
-    ${berryInfo ? `<div class="ui-frame dex-modal-section">${berryInfo}</div>` : ""}
-    ${it.flingBp ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-row"><span class="label">던지기 위력</span><b>${it.flingBp}</b></div></div>` : ""}
-    ${megaInfo}
-    ${it.itemUser ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-row"><span class="label">전용</span>${it.itemUser.map((u) => {
-      const ud = dexPokemonByLooseName(u);
-      return ud ? uiButton(escapeHTML(pkName(ud)), { class: "ui-label-action dex-link", "data-dex-link": "pokemon", "data-id": ud.id }) : `<span class="dex-modal-flag">${escapeHTML(u)}</span>`;
-    }).join(" ")}</div></div>` : ""}
-  `;
-    return [body, ""];
+    if (it.flingBp) attributes.push(`<div><dt>던지기 위력</dt><dd><b>${it.flingBp}</b></dd></div>`);
+    const facts = attributes.length ? `<dl class="dex-move-stats">${attributes.join("")}</dl>` : "";
+    const transformations = Object.entries(it.ms || {});
+    const relatedLink = (name) => {
+      const pokemon = dexPokemonByLooseName(name);
+      return pokemon ? dexPokemonLink(pokemon) : `<span>${escapeHTML(name)}</span>`;
+    };
+    const megaInfo = transformations.map(([from, to]) => `<div class="dex-evolution-pair">${relatedLink(from)}<span aria-hidden="true">→</span>${relatedLink(to)}</div>`).join("");
+    const represented = new Set(transformations.flat().map(toId));
+    const owners = (it.itemUser || []).filter((name) => !represented.has(toId(name)));
+    const dedicated = owners.length ? `<div class="dex-related-list">${owners.map(relatedLink).join("")}</div>` : "";
+    return [dexDetailOverview(itName(it), it.name, subTags.join(" "), options) + dexDetailSection("효과", desc + facts) + dexDetailSection("메가진화 대상", megaInfo) + dexDetailSection("전용 포켓몬", dedicated), ""];
   }
   function applyPokemonToSide(pokemonId, sideKey) {
     return !!applyPokemonToCalcSide(sideKey, pokemonId).applied;
@@ -9307,12 +9253,9 @@ var(--bg-input);
       tbody.addEventListener("click", (e) => {
         const tr = e.target.closest("tr[data-dex-id]");
         if (!tr) return;
-        saveDexViewState(currentDex);
         const id = tr.dataset.dexId;
         const typeMap = { pokemon: "pokemon", moves: "move", abilities: "ability", items: "item" };
-        const t = typeMap[currentDex];
-        if (currentDex === "items") openDexDetail(t, id);
-        else openDexDetailPage(t, id);
+        openDexDetailPage(typeMap[currentDex], id);
       });
     });
     document.getElementById("dexDetailBody")?.addEventListener("click", (e) => {
@@ -9360,8 +9303,7 @@ var(--bg-input);
       PokemonByAbility = (() => {
         const idx = {};
         for (const p of POKEMON) {
-          for (const abName2 of Object.values(p.ab || {})) {
-            const aId = toId(abName2);
+          for (const aId of new Set(Object.values(p.ab || {}).map(toId))) {
             if (!aId) continue;
             (idx[aId] = idx[aId] || []).push(p);
           }

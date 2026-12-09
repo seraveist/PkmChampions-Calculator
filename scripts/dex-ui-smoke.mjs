@@ -152,7 +152,7 @@ expectText(calcUiSource, 'data-party-import-target="calc:${sideKey}"', 'calculat
 expectText(viewSource, 'data-party-import-target="finetune:my"', 'fine-tune party target remains available');
 expectText(viewSource, 'data-party-import-target="revcalc:my"', 'reverse party target remains available');
 
-expectPattern(viewSource, /if \(currentDex === 'items'\) openDexDetail\(t, id\);\s*else openDexDetailPage\(t, id\);/s, 'dex row click should route items to modal and other dex rows to full-page detail');
+expectText(viewSource, 'openDexDetailPage(typeMap[currentDex], id);', 'all Dex list rows should open the shared full-page detail');
 expectPattern(viewSource, /navigateToDexDetailPage\(link\.dataset\.dexLink, link\.dataset\.id\);/, 'modal cross-links should navigate to detail pages');
 expectPattern(viewSource, /openDexDetail\(link\.dataset\.dexLink, link\.dataset\.id, \{ \.\.\.dexFullPageCtx \}\);/, 'full-page cross-links should open modal with parent context');
 expectPattern(viewSource, /handleLearnsetFilterClick\(e, document\.getElementById\('dexDetailBody'\), dexModalCtx\)/, 'modal learnset filter handler is missing');

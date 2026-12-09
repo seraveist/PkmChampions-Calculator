@@ -372,6 +372,7 @@ async function main() {
     const report=[];
     await client.evaluate("state.atk=makeSideState('garchomp');state.def=makeSideState('dragonite');state.atk.moves=['earthquake','dragonclaw','rockslide','firefang'];state.atk.item='lifeorb';state.def.evs.hp=32;renderSide('atk');renderSide('def');runCalc();");
     check(await client.evaluate("document.querySelectorAll('#calc-results-body .move-row').length===4"),'four moves render in the shared result grid');
+    check(await client.evaluate("[...document.querySelectorAll('#calc-results-body .move-select')].every(button=>getComputedStyle(button).borderTopWidth==='0px' && !button.classList.contains('ui-field-trigger'))"),'damage rows use the borderless move selector');
     await client.evaluate("document.querySelector('[data-side=atk][data-cb-type=item]').click()");
     check(await client.evaluate("document.querySelectorAll('dialog.picker-dialog[open] .combobox-option').length===ITEMS.length+1"),'item picker exposes the complete catalog');
     await client.evaluate("document.querySelector('[data-picker-close]').click()");
