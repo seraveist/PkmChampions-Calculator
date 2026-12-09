@@ -10,8 +10,8 @@ function confirmUiReplacement({ title, message, actionLabel }) {
     dialog.setAttribute('aria-describedby', 'partyPresetConfirmMessage');
     renderTrustedHTML(dialog, `<div class="dialog-heading"><h2 id="partyPresetConfirmTitle"></h2></div>
       <p id="partyPresetConfirmMessage" class="party-preset-confirm-message"></p>
-      <div class="dialog-actions"><button type="button" class="ui-button" data-party-confirm-cancel>취소</button>
-      <button type="button" class="ui-button ui-button--primary" data-party-confirm-apply></button></div>`);
+      <div class="dialog-actions"><button type="button" class="ui-label-action" data-party-confirm-cancel>취소</button>
+      <button type="button" class="ui-label-action" data-party-confirm-apply></button></div>`);
     dialog.querySelector('h2').textContent = title;
     dialog.querySelector('p').textContent = message;
     const cancel = dialog.querySelector('[data-party-confirm-cancel]');

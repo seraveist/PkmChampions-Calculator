@@ -7,11 +7,11 @@
 .ui-number-prefix>span { grid-column:1;grid-row:1;z-index:1;padding-left:20px;color:var(--ink);pointer-events:none; }
 .ui-number-prefix>input { grid-column:1/-1;grid-row:1;padding-left:30px;appearance:textfield; }
 .ui-number-prefix>input::-webkit-inner-spin-button,.ui-number-prefix>input::-webkit-outer-spin-button { appearance:none;margin:0; }
-@media (hover:hover) { .ui-button:not(:disabled):hover { background:var(--button-hover,var(--color-surface-muted)); } }
-.ui-button--primary { --button-bg:var(--accent);--button-hover:var(--accent);--button-color:var(--color-surface-canvas);font-weight:700; }
-.ui-button--primary:hover { filter:brightness(.95); }
+@media (hover:hover) { .ui-button:not(:disabled):hover { background:var(--button-hover,var(--color-surface-muted)); } .ui-check:has(.ui-checkbox:enabled):hover { box-shadow:inset 0 0 0 1px var(--color-control-edge); } }
+.ui-button--primary { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
+.ui-button--primary:not(:disabled):active { filter:brightness(.9); }
 .ui-button--filter { --button-bg:var(--input);--button-height:40px;padding:6px 12px;font-size:var(--text-label); }
-.ui-button--filter[aria-pressed="true"] { --button-bg:var(--accent);--button-hover:var(--accent);--button-color:var(--color-surface-canvas);font-weight:700; }
+.ui-button--filter[aria-pressed="true"] { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
 .ui-button--option { --focus-offset:-2px;text-align:left;width:100%; }
 .ui-button--option[aria-current="true"] { --button-bg:var(--input); }
 .ui-button--option[aria-current="true"] strong { color:var(--color-side-defense-strong); }
@@ -44,8 +44,19 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .ui-number::-webkit-inner-spin-button { -webkit-appearance:none; }
 .form-field { display:flex;flex-direction:column;min-width:0;gap:var(--field-gap,6px);font-size:var(--field-font,var(--text-label));color:var(--muted); }
 .form-field--inline { flex-direction:row;align-items:center;white-space:nowrap; }
-.ui-check { display:flex;align-items:center;gap:var(--check-gap,8px);min-height:var(--check-height,40px);font-size:var(--check-font,13px);color:var(--ink);cursor:pointer; }
-.ui-checkbox { width:var(--check-size,17px);height:var(--check-size,17px);flex:none;margin:0;accent-color:var(--accent); }
+.ui-check { display:flex;align-items:center;gap:var(--check-gap,8px);min-height:var(--check-height,40px);padding:4px 6px;border-radius:6px;font-size:var(--check-font,13px);color:var(--ink);cursor:pointer; }
+.ui-checkbox { appearance:none;display:grid;place-content:center;flex:0 0 18px;width:18px;height:18px;margin:0;border:1.5px solid var(--color-control-edge);border-radius:4px;background:var(--panel);cursor:inherit; }
+.ui-checkbox:checked { background:var(--color-control-selected);border-color:var(--color-control-selected); }
+.ui-checkbox:checked::before { content:"";width:10px;height:6px;box-sizing:border-box;border:solid var(--color-on-selected);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
+.ui-check:has(.ui-checkbox:checked) { background:var(--color-control-tint);font-weight:650; }
+.ui-check:has(.ui-checkbox:disabled) { color:var(--muted);cursor:default; }
+.ui-checkbox:disabled { border-style:dashed;border-color:var(--color-control-edge); }
+.ui-checkbox:disabled:checked { background:var(--muted); }
+.ui-checkbox:disabled:checked::before { border-color:var(--panel); }
+@media (forced-colors:active) {
+  .ui-checkbox { appearance:auto; }
+  .ui-checkbox:checked::before { content:none; }
+}
 .ui-search { display:flex;align-items:center;gap:10px;background:var(--input);border:1px solid var(--line);border-radius:var(--ui-radius);padding:0 12px; }
 .ui-search:focus-within { border-color:var(--ui-focus-color);box-shadow:0 0 0 var(--ui-focus-width) var(--ui-focus-color); }
 .ui-search>.ui-icon { --ui-icon-size:18px;color:var(--muted); }

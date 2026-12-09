@@ -32,6 +32,10 @@
 @layer tokens {
 :root {
 color-scheme: light;
+--color-control-edge: #718096;
+--color-control-selected: #69469d;
+--color-on-selected: #ffffff;
+--color-control-tint: #f3edf9;
 --color-surface-canvas: #eef2f6;
 --color-surface-elevated: #ffffff;
 --color-surface-panel: #fbfcfe;
@@ -94,6 +98,10 @@ color-scheme: light;
 }
 :root[data-theme="dark"] {
 color-scheme: dark;
+--color-control-edge: #8799ad;
+--color-control-selected: #c5a5ee;
+--color-on-selected: #182231;
+--color-control-tint: #29223a;
 --color-surface-canvas: #0f1621;
 --color-surface-elevated: #182231;
 --color-surface-panel: #1b2635;
@@ -200,11 +208,11 @@ h2 { font-size:var(--text-section);letter-spacing:-.4px; }
 .ui-number-prefix>span { grid-column:1;grid-row:1;z-index:1;padding-left:20px;color:var(--ink);pointer-events:none; }
 .ui-number-prefix>input { grid-column:1/-1;grid-row:1;padding-left:30px;appearance:textfield; }
 .ui-number-prefix>input::-webkit-inner-spin-button,.ui-number-prefix>input::-webkit-outer-spin-button { appearance:none;margin:0; }
-@media (hover:hover) { .ui-button:not(:disabled):hover { background:var(--button-hover,var(--color-surface-muted)); } }
-.ui-button--primary { --button-bg:var(--accent);--button-hover:var(--accent);--button-color:var(--color-surface-canvas);font-weight:700; }
-.ui-button--primary:hover { filter:brightness(.95); }
+@media (hover:hover) { .ui-button:not(:disabled):hover { background:var(--button-hover,var(--color-surface-muted)); } .ui-check:has(.ui-checkbox:enabled):hover { box-shadow:inset 0 0 0 1px var(--color-control-edge); } }
+.ui-button--primary { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
+.ui-button--primary:not(:disabled):active { filter:brightness(.9); }
 .ui-button--filter { --button-bg:var(--input);--button-height:40px;padding:6px 12px;font-size:var(--text-label); }
-.ui-button--filter[aria-pressed="true"] { --button-bg:var(--accent);--button-hover:var(--accent);--button-color:var(--color-surface-canvas);font-weight:700; }
+.ui-button--filter[aria-pressed="true"] { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
 .ui-button--option { --focus-offset:-2px;text-align:left;width:100%; }
 .ui-button--option[aria-current="true"] { --button-bg:var(--input); }
 .ui-button--option[aria-current="true"] strong { color:var(--color-side-defense-strong); }
@@ -233,8 +241,19 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .ui-number::-webkit-inner-spin-button { -webkit-appearance:none; }
 .form-field { display:flex;flex-direction:column;min-width:0;gap:var(--field-gap,6px);font-size:var(--field-font,var(--text-label));color:var(--muted); }
 .form-field--inline { flex-direction:row;align-items:center;white-space:nowrap; }
-.ui-check { display:flex;align-items:center;gap:var(--check-gap,8px);min-height:var(--check-height,40px);font-size:var(--check-font,13px);color:var(--ink);cursor:pointer; }
-.ui-checkbox { width:var(--check-size,17px);height:var(--check-size,17px);flex:none;margin:0;accent-color:var(--accent); }
+.ui-check { display:flex;align-items:center;gap:var(--check-gap,8px);min-height:var(--check-height,40px);padding:4px 6px;border-radius:6px;font-size:var(--check-font,13px);color:var(--ink);cursor:pointer; }
+.ui-checkbox { appearance:none;display:grid;place-content:center;flex:0 0 18px;width:18px;height:18px;margin:0;border:1.5px solid var(--color-control-edge);border-radius:4px;background:var(--panel);cursor:inherit; }
+.ui-checkbox:checked { background:var(--color-control-selected);border-color:var(--color-control-selected); }
+.ui-checkbox:checked::before { content:"";width:10px;height:6px;box-sizing:border-box;border:solid var(--color-on-selected);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
+.ui-check:has(.ui-checkbox:checked) { background:var(--color-control-tint);font-weight:650; }
+.ui-check:has(.ui-checkbox:disabled) { color:var(--muted);cursor:default; }
+.ui-checkbox:disabled { border-style:dashed;border-color:var(--color-control-edge); }
+.ui-checkbox:disabled:checked { background:var(--muted); }
+.ui-checkbox:disabled:checked::before { border-color:var(--panel); }
+@media (forced-colors:active) {
+.ui-checkbox { appearance:auto; }
+.ui-checkbox:checked::before { content:none; }
+}
 .ui-search { display:flex;align-items:center;gap:10px;background:var(--input);border:1px solid var(--line);border-radius:var(--ui-radius);padding:0 12px; }
 .ui-search:focus-within { border-color:var(--ui-focus-color);box-shadow:0 0 0 var(--ui-focus-width) var(--ui-focus-color); }
 .ui-search>.ui-icon { --ui-icon-size:18px;color:var(--muted); }
@@ -300,14 +319,14 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .field-label { display:flex;align-items:center;gap:8px;font-size:var(--text-compact);font-weight:650;white-space:nowrap; }
 .field-label>.ui-icon { color:var(--muted); }
 .field-controls { --ui-control-height:40px;--control-padding:6px 7px;--control-font:var(--text-label);--field-font:var(--text-meta);--field-gap:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 14px 12px; }
-.field-checks { --check-height:36px;--check-gap:5px;--check-font:var(--text-label);--check-size:16px;grid-column:1/-1;display:flex;gap:2px 12px;flex-wrap:wrap; }
+.field-checks { --check-height:40px;--check-gap:7px;--check-font:var(--text-label);grid-column:1/-1;display:flex;gap:2px 12px;flex-wrap:wrap; }
 .field-checks .check { white-space:nowrap; }
 .participant-picker { min-width:0; }
 .participant-actions,.participant-meta { display:flex;align-items:center;gap:6px;flex-wrap:wrap; }
-.participant-actions .ui-label-action { min-height:32px;padding:4px 8px;font-size:var(--text-meta); }
+.participant-actions .ui-label-action { min-height:40px;padding:4px 8px;font-size:var(--text-meta); }
 .participant-actions .icon-button { --button-height:32px;--ui-icon-size:16px; }
 .participant-actions:empty,.participant-meta:empty { display:none; }
-.participant-actions-end { margin-left:auto;display:flex;gap:4px; }
+.participant-actions-end { margin-left:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:100%; }
 .participant-meta { margin:0 0 10px; }
 .tool-pokemon-combobox { min-width:0; }
 .tool-form-combobox { width:140px; }
@@ -324,6 +343,7 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .field-panel summary>.ui-chevron { margin-left:auto; }
 .field-panel summary .field-label { flex:1; }
 @media(max-width:700px) {
+.participant-actions .ui-label-action { min-height:44px; }
 .pokemon-sprite-slot { flex-basis:40px;width:40px;height:40px; }
 .pokemon-heading { display:flex;align-items:center;gap:10px;flex-wrap:wrap; }
 .type-list { margin-top:0; }
@@ -411,6 +431,8 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .party-preset-text-actions { display:flex;justify-content:flex-end;gap:8px;padding:16px 20px; }
 .party-preset-storage-warning { margin:0 20px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--canvas);font-size:var(--text-label);line-height:1.6; }
 .party-preset-confirm { --dialog-width:min(480px,calc(100% - 32px)); }
+.party-preset-confirm .dialog-actions { justify-content:flex-end;gap:8px; }
+.party-preset-confirm [data-party-confirm-apply] { --action-color:var(--color-status-warning);--action-edge:var(--action-color); }
 .party-preset-confirm-message { white-space:pre-line;max-height:55vh;overflow-y:auto;padding:0 20px;line-height:1.7;overflow-wrap:anywhere; }
 body.party-preset-open { overflow:hidden; }
 @media(min-width:901px) {
@@ -427,7 +449,7 @@ body.party-preset-open { overflow:hidden; }
 .party-preset-modal-head { grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:8px; }
 .party-preset-modal-head>.party-preset-close { grid-column:2;grid-row:1; }
 .party-preset-modal-actions { grid-column:1/-1;grid-row:2; }
-.party-preset-modal-actions>.ui-label-action { min-height:34px; }
+.party-preset-modal-actions>.ui-label-action { min-height:44px; }
 .party-preset-party-title { width:100%; }
 .party-preset-party-actions { gap:4px; }
 .party-preset-party-actions>.ui-label-action { padding-inline:7px; }
@@ -516,7 +538,7 @@ body.party-preset-open { overflow:hidden; }
 .ui-state--negative { --state-ink:var(--color-side-attack-strong); }
 .ui-state--warning { --state-ink:var(--color-status-warning); }
 .ui-state--action { --state-ink:var(--accent); }
-.ui-label-action.ui-action--apply { --action-bg:color-mix(in srgb,var(--accent) 10%,var(--panel));--action-color:var(--accent); }
+.ui-label-action.ui-action--apply { --action-color:var(--color-control-selected);--action-edge:var(--color-control-selected); }
 .ui-panel-head { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 0; }
 .ui-panel-body { min-width:0;padding:14px 20px 18px; }
 .ui-panel-head :where(h2,h3) { font-size:var(--text-section);font-weight:750;letter-spacing:-.4px; }
@@ -525,10 +547,13 @@ body.party-preset-open { overflow:hidden; }
 .section-heading { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px; }
 .section-heading h3 { font-size:var(--text-value);font-weight:750;letter-spacing:-.4px; }
 .action-row,.ui-action-row,.ui-field-actions { display:flex;align-items:center;gap:6px;flex-wrap:wrap; }
-.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:0;border-radius:10px;background:var(--action-bg,var(--input));padding:6px 12px;font:inherit;font-size:var(--text-label);font-weight:650;color:var(--action-color,var(--ink));cursor:pointer;white-space:nowrap; }
-.ui-btn-primary,.btn-calculate { --action-bg:var(--accent);--action-color:var(--canvas); }
+.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--action-edge,var(--color-control-edge));border-radius:8px;background:var(--action-bg,var(--panel));padding:6px 12px;font:inherit;font-size:var(--text-label);font-weight:650;color:var(--action-color,var(--ink));cursor:pointer;white-space:nowrap; }
+.ui-btn-primary,.btn-calculate { --action-bg:var(--color-control-selected);--action-color:var(--color-on-selected);--action-edge:var(--action-bg); }
 :where(button):disabled { cursor:default;opacity:.45; }
-@media(hover:hover) { .ui-label-action:not(:disabled):hover,.btn-secondary:not(:disabled):hover { background:var(--color-surface-muted); } }
+@media(hover:hover) { :is(.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate):not(:disabled):hover { background:color-mix(in srgb,var(--action-color,var(--ink)) 8%,var(--action-bg,var(--panel))); } }
+:is(.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate):not(:disabled):active { box-shadow:inset 0 0 0 1px currentColor; }
+.ui-action--attack { --action-color:var(--color-side-attack-strong);--action-edge:var(--action-color); }
+.ui-action--defense { --action-color:var(--color-side-defense-strong);--action-edge:var(--action-color); }
 .ui-label-action.is-static { pointer-events:none; }
 .form-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
 .form-grid--three { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -624,8 +649,13 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .battle-grid { --participant-gap:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--participant-gap);position:relative; }
 .battle-grid .ui-panel-body { padding:18px 22px 14px; }
 .battle-grid .participant-actions { margin-top:8px; }
-.swap-button { --button-height:40px;--button-radius:50%;--button-bg:var(--panel);position:absolute;left:50%;top:112px;transform:translateX(-50%);border:1px solid var(--line);box-shadow:0 0 0 5px var(--canvas);width:40px;z-index:1; }
-.calc-field-checks { padding:0 14px 12px; }
+.swap-button { --button-height:40px;--button-radius:50%;--button-bg:var(--panel);position:absolute;left:50%;top:112px;transform:translateX(-50%);border:1px solid var(--color-control-edge);box-shadow:0 0 0 5px var(--canvas);width:40px;z-index:1; }
+.swap-button:active { --button-bg:var(--color-control-tint);border-color:var(--color-control-selected); }
+.calc-field-checks { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:0 14px 14px; }
+.calc-condition-group { min-width:0;margin:0;padding:4px 0 0;border:0;border-top:1px solid var(--line); }
+.calc-condition-group:last-child { grid-column:1/-1; }
+.calc-condition-group legend { padding:0 6px 0 0;font-size:var(--text-label);font-weight:700;color:var(--muted); }
+.calc-condition-options { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,114px),1fr));gap:3px; }
 #calc-field-summary { margin-left:auto;color:var(--muted);font-size:var(--text-meta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 #calc-field-panel .field-label { flex:0 1 auto; }
 #calc-field-panel summary>.ui-chevron { margin-left:0; }
@@ -677,6 +707,8 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 }
 @media(max-width:900px) { .battle-grid { --participant-gap:12px;grid-template-columns:minmax(0,1fr); }.swap-button { grid-column:1;grid-row:2;top:calc(var(--participant-gap) / -2);transform:translate(-50%,-50%) rotate(90deg); } }
 @media(max-width:700px) {
+.calc-field-checks { grid-template-columns:minmax(0,1fr); }
+.calc-condition-options { --check-height:44px; }
 .battle-grid .ui-panel-body { padding:14px; }
 .move-rows { --result-padding:14px;grid-template-columns:minmax(0,1fr) max-content 36px;column-gap:10px; }
 .move-row { row-gap:8px;padding-block:13px; }
@@ -705,7 +737,7 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-filter-limit { font-size:var(--text-meta);color:var(--muted);padding-inline:6px; }
 .dex-type-filter { --dex-filter-gap:4px; }
 .dex-type-filter .type-filter-btn { --button-height:32px;--button-radius:6px;padding:3px 8px;border:1px solid transparent; }
-.dex-type-filter .type-filter-btn[aria-pressed=true] { --button-bg:color-mix(in srgb,var(--accent) 12%,var(--panel));--button-color:color-mix(in srgb,var(--accent) 76%,var(--ink));--button-hover:var(--button-bg);border-color:color-mix(in srgb,var(--accent) 50%,var(--panel)); }
+.dex-type-filter .type-filter-btn[aria-pressed=true] { --button-bg:color-mix(in srgb,var(--accent) 12%,var(--panel));--button-color:color-mix(in srgb,var(--accent) 76%,var(--ink));--button-hover:var(--button-bg);border-color:var(--color-control-selected);box-shadow:inset 0 -2px var(--color-control-selected); }
 .dex-result-count { color:var(--muted);font-size:var(--text-label);margin:0 1px 6px; }
 .dex-content { display:none;min-width:0; }
 .dex-content.active { display:block; }
@@ -800,8 +832,7 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-learnset-list { display:grid; }
 .dex-fullpage-actions,.dex-modal-actions { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line); }
 .dex-action-label { font-size:var(--text-label);color:var(--muted); }
-.dex-modal-btn.atk { color:var(--color-side-attack-strong); }
-.dex-modal-btn.def { color:var(--color-side-defense-strong); }
+.dex-link-list .dex-link { --action-edge:transparent;--action-color:var(--color-side-defense-strong);text-decoration:underline;text-underline-offset:3px;padding-inline:6px; }
 .dex-modal { --dialog-width:min(760px,calc(100% - 32px)); }
 .dex-modal[open] { display:flex;flex-direction:column;overflow:clip; }
 .dex-modal-head { flex:none; }
@@ -852,6 +883,8 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .ft-hp-panel { grid-column:1;grid-row:2;container-type:inline-size; }
 .ft-planner-controls { display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px; }
 .ft-planner-controls>.form-field { width:100px; }
+.ft-planner-controls>.ui-check,.ft-planner-controls>.ui-label-action { min-height:var(--ui-control-height); }
+.ft-editor .field-controls>.ui-check,.ft-speed-panel .field-controls>.ui-check { align-self:end;min-height:var(--ui-control-height); }
 .ft-planner-controls>.ui-label-action { margin-left:auto; }
 .ft-planner-note { font-size:var(--text-meta);color:var(--muted);line-height:1.6; }
 .ft-speed-embedded { padding-top:16px;border-top:1px solid var(--line); }
@@ -918,14 +951,22 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 }
 }
 @layer pages {
-.matchup-mode-tabs { display:flex;gap:6px;margin-bottom:16px; }
-.matchup-mode-btn[aria-selected=true] { --button-bg:var(--accent);--button-hover:var(--accent);--button-color:var(--canvas);font-weight:700; }
+.matchup-mode-tabs { display:inline-flex;max-width:100%;margin-bottom:16px;border:1px solid var(--color-control-edge);border-radius:8px;background:var(--panel); }
+.matchup-mode-btn { --button-bg:transparent;--button-radius:0;--focus-offset:-3px;display:inline-flex;align-items:center;justify-content:center;gap:6px; }
+.matchup-mode-btn:first-child { border-radius:7px 0 0 7px; }
+.matchup-mode-btn:last-child { border-radius:0 7px 7px 0; }
+.matchup-mode-btn::before { content:"";width:10px;height:6px;box-sizing:border-box;border:solid transparent;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
+.matchup-mode-btn[aria-selected=true]::before { border-color:currentColor; }
+.matchup-mode-btn[aria-selected=true]:focus-visible { outline-color:var(--color-on-selected); }
+.matchup-mode-btn[aria-selected=true] { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
 .matchup-slots { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
 .matchup-slot { padding:12px;min-width:0; }
 .matchup-slot-head { display:flex;align-items:center;gap:8px;min-height:32px; }
 .matchup-slot-head .eyebrow { color:var(--muted);font-size:var(--text-badge);letter-spacing:1px;margin-right:auto; }
 .matchup-slot-head .type-list { margin-top:0; }
-.matchup-slot-clear { --button-height:32px;--ui-icon-size:16px; }
+.matchup-slot-clear,.matchup-move-clear { border:1px solid var(--color-control-edge); }
+.matchup-move-clear:disabled { visibility:hidden; }
+.matchup-slot-clear { --button-height:36px;--ui-icon-size:16px; }
 .matchup-cb-input { padding:2px 4px;font-size:var(--text-section);font-weight:800;line-height:1.35; }
 .matchup-cb-input .ui-select-content { display:flex;align-items:center;gap:8px; }
 .matchup-cb-input .picker-label { min-width:0;overflow-wrap:anywhere;font-weight:inherit; }
@@ -986,6 +1027,8 @@ width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .matchup-legend { display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:var(--text-meta);margin-top:12px; }
 @media(max-width:900px) { .matchup-slots { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) {
+.matchup-slot-clear,.matchup-move-clear { --button-height:44px; }
+.matchup-move-field { grid-template-columns:14px minmax(0,1fr) 44px; }
 .matchup-coverage-inputs { grid-template-columns:minmax(0,1fr); }
 .matchup-coverage-card { padding:12px; }
 .matchup-results-panel { margin-top:20px; }
@@ -1028,6 +1071,7 @@ width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .rc-extra-body { padding:0 16px 14px;display:grid;gap:16px; }
 .rc-extra-body h4 { font-size:var(--text-label);font-weight:650;margin-bottom:6px; }
 .rc-toggle-grid { display:flex;gap:8px;flex-wrap:wrap; }
+.rc-analyze-btn.is-analyzing { --action-bg:var(--panel);--action-color:var(--ink);--action-edge:var(--color-control-edge); }
 .rc-analysis-progress { display:flex;align-items:center;gap:10px;padding:24px;justify-content:center; }
 .rc-analysis-copy { display:grid;gap:4px;font-size:var(--text-compact); }
 .rc-analysis-copy>span { color:var(--muted);font-size:var(--text-meta); }
@@ -1406,10 +1450,48 @@ var(--bg-input);
       </div>
       <details class="field-panel ui-surface" id="calc-field-panel"><summary class="ui-disclosure" id="calc-field-head"><span class="field-label"><span data-ui-icon="settings"></span>필드 설정</span><span id="calc-field-summary"></span><span data-ui-icon="chevron"></span></summary>
         <div class="field-controls" id="calc-field-controls"></div>
-        <div class="field-checks calc-field-checks"><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="autoEntry" checked>등장 특성</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="defReflect">리플렉터</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="defLightScreen">빛의장막</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="gravity">중력</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="atkHelpingHand" disabled>도우미</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinSword">검의재앙</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinTablet">목간의재앙</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinBeads">구슬의재앙</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinVessel">그릇의재앙</label>
-          <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="trickRoom">트릭룸</label>
-          <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-calc-tailwind="atk">내 순풍</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" data-calc-tailwind="def">상대 순풍</label>
-          <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allySteelySpirit">아군 강철정신</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyBattery">배터리</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyPowerSpot">파워스폿</label><label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyFriendGuard">프렌드가드</label>
+        <div class="calc-field-checks">
+          <fieldset class="calc-condition-group">
+            <legend>공통 조건</legend>
+            <div class="calc-condition-options">
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="autoEntry" checked>등장 특성</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="gravity">중력</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="trickRoom">트릭룸</label>
+            </div>
+          </fieldset>
+          <fieldset class="calc-condition-group">
+            <legend>순풍</legend>
+            <div class="calc-condition-options">
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-calc-tailwind="atk">내 순풍</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-calc-tailwind="def">상대 순풍</label>
+            </div>
+          </fieldset>
+          <fieldset class="calc-condition-group">
+            <legend>방어측 장막</legend>
+            <div class="calc-condition-options">
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="defReflect">리플렉터</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="defLightScreen">빛의장막</label>
+            </div>
+          </fieldset>
+          <fieldset class="calc-condition-group">
+            <legend>재앙 특성</legend>
+            <div class="calc-condition-options">
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinSword">검의재앙</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinTablet">목간의재앙</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinBeads">구슬의재앙</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="ruinVessel">그릇의재앙</label>
+            </div>
+          </fieldset>
+          <fieldset class="calc-condition-group">
+            <legend>아군 지원</legend>
+            <div class="calc-condition-options">
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" id="atkHelpingHand" disabled>도우미</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allySteelySpirit">아군 강철정신</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyBattery">배터리</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyPowerSpot">파워스폿</label>
+              <label class="ui-check"><input class="ui-checkbox" type="checkbox" data-power-field="allyFriendGuard">프렌드가드</label>
+            </div>
+          </fieldset>
         </div>
       </details>
       <section class="calc-results-panel results-section" id="damage-results"><div class="section-heading"><h3>기술별 피해</h3><div class="ui-surface target-summary" id="target-hp"></div></div><div id="entry-effects" class="entry-effects"></div><div id="calc-results-body" class="move-rows ui-surface"></div></section>
@@ -8324,8 +8406,8 @@ var(--bg-input);
       dialog.setAttribute("aria-describedby", "partyPresetConfirmMessage");
       renderTrustedHTML(dialog, `<div class="dialog-heading"><h2 id="partyPresetConfirmTitle"></h2></div>
       <p id="partyPresetConfirmMessage" class="party-preset-confirm-message"></p>
-      <div class="dialog-actions"><button type="button" class="ui-button" data-party-confirm-cancel>취소</button>
-      <button type="button" class="ui-button ui-button--primary" data-party-confirm-apply></button></div>`);
+      <div class="dialog-actions"><button type="button" class="ui-label-action" data-party-confirm-cancel>취소</button>
+      <button type="button" class="ui-label-action" data-party-confirm-apply></button></div>`);
       dialog.querySelector("h2").textContent = title;
       dialog.querySelector("p").textContent = message;
       const cancel = dialog.querySelector("[data-party-confirm-cancel]");
@@ -8957,8 +9039,8 @@ var(--bg-input);
     </div>
   `;
     const actions = `
-    <button type="button" class="ui-label-action dex-modal-btn atk" data-dex-apply="pokemon-atk">공격측</button>
-    <button type="button" class="ui-label-action dex-modal-btn def" data-dex-apply="pokemon-def">방어측</button>
+    <button type="button" class="ui-label-action dex-modal-btn atk ui-action--attack" data-dex-apply="pokemon-atk">공격측</button>
+    <button type="button" class="ui-label-action dex-modal-btn def ui-action--defense" data-dex-apply="pokemon-def">방어측</button>
   `;
     return [body, actions];
   }
@@ -9097,9 +9179,9 @@ var(--bg-input);
       ${userList}
     </div>
   `;
-    const actions = m.cat === "Status" ? '<button type="button" class="ui-label-action dex-modal-btn" disabled>변화기는 데미지 계산 불가</button>' : `
+    const actions = m.cat === "Status" ? '<span class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</span>' : `
       <span class="dex-action-label">공격측 슬롯</span><span data-dex-status role="status"></span>
-      ${[1, 2, 3, 4].map((i) => uiButton(`슬롯 ${i}`, { class: "ui-label-action dex-modal-btn atk", "data-dex-apply": `move-${i - 1}` })).join("")}
+      ${[1, 2, 3, 4].map((i) => uiButton(`슬롯 ${i}`, { class: "ui-label-action dex-modal-btn atk ui-action--attack", "data-dex-apply": `move-${i - 1}` })).join("")}
     `;
     return [body, actions];
   }
@@ -9165,8 +9247,8 @@ var(--bg-input);
     }).join(" ")}</div></div>` : ""}
   `;
     const actions = `
-    <button type="button" class="ui-label-action dex-modal-btn atk" data-dex-apply="item-atk">공격측</button>
-    <button type="button" class="ui-label-action dex-modal-btn def" data-dex-apply="item-def">방어측</button>
+    <button type="button" class="ui-label-action dex-modal-btn atk ui-action--attack" data-dex-apply="item-atk">공격측</button>
+    <button type="button" class="ui-label-action dex-modal-btn def ui-action--defense" data-dex-apply="item-def">방어측</button>
   `;
     return [body, actions];
   }
@@ -10486,7 +10568,7 @@ var(--bg-input);
       inputClass: "ft-cb-input",
       inputAttrs: { "data-ft-pick": "my", "aria-label": "내 포켓몬" },
       primaryActions: '<button type="button" class="ui-label-action" data-party-import-target="finetune:my">불러오기</button>',
-      titleActions: p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action" data-ft-apply-side="atk">공격측으로 적용</button><button type="button" class="ui-label-action" data-ft-apply-side="def">방어측으로 적용</button></div>' : "",
+      titleActions: p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action ui-action--attack" data-ft-apply-side="atk">공격측으로 적용</button><button type="button" class="ui-label-action ui-action--defense" data-ft-apply-side="def">방어측으로 적용</button></div>' : "",
       metaActions: renderToolFormCombobox({ pokemonId: my.pokemonIdx, inputClass: "ft-cb-input", pickAttr: "data-ft-pick", pickValue: "myForm" })
     });
     const ev = ftEvSummary(my), bulk = p ? ftBulkMetrics(my) : null;
@@ -13307,8 +13389,7 @@ var(--bg-input);
 
   // src/js/04-44-revcalc-events.js
   function rcFieldInputValue(input) {
-    if (input.type === "checkbox") return input.checked;
-    return input.dataset.rcField === "trickRoom" ? input.value === "true" : input.value;
+    return input.type === "checkbox" ? input.checked : input.value;
   }
   function rcSyncInputsFromDom() {
     const root = document.getElementById("page-revcalc");
@@ -13731,7 +13812,8 @@ var(--bg-input);
     </div>
     <div class="rc-facts-grid">${RotomUI.field("행동 순서", RotomUI.select(rcTurnOrderOptions().map((s) => [s.id, s.label]), revCalcState.turnOrder, { "data-rc-action": "turnOrder" }))}<div class="form-field"><span>관측 도구</span>${rcRenderOppItemCombobox(revCalcState.oppItemKnown)}</div>${RotomUI.field("관측 특성", RotomUI.select([["unknown", "미관측"], ...rcPokemonAbilityIds(oppP).map((id) => [id, abName(AbilityById[id] || { name: id })])], revCalcState.oppAbilityKnown, { "data-rc-action": "oppAbilityKnown" }))}</div>
     <details class="field-panel ui-surface rc-extra-observation"><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon("settings")}필드 · 추가 관측</span>${RotomUI.icon("chevron")}</summary><div class="rc-extra-body">
-      <div class="form-grid form-grid--three">${RotomUI.field("날씨", RotomUI.select(CALC_WEATHER_OPTIONS.map((s) => [s.id, s.label]), revCalcState.field.weather, { "data-rc-field": "weather" }))}${RotomUI.field("필드", RotomUI.select(CALC_TERRAIN_OPTIONS.map((s) => [s.id, s.label]), revCalcState.field.terrain, { "data-rc-field": "terrain" }))}${RotomUI.field("트릭룸", RotomUI.select([["false", "해제"], ["true", "적용"]], !!revCalcState.field.trickRoom, { "data-rc-field": "trickRoom" }))}${RotomUI.check("중력", { "data-rc-field": "isGravity", checked: !!revCalcState.field.isGravity })}</div>
+      <div class="form-grid">${RotomUI.field("날씨", RotomUI.select(CALC_WEATHER_OPTIONS.map((s) => [s.id, s.label]), revCalcState.field.weather, { "data-rc-field": "weather" }))}${RotomUI.field("필드", RotomUI.select(CALC_TERRAIN_OPTIONS.map((s) => [s.id, s.label]), revCalcState.field.terrain, { "data-rc-field": "terrain" }))}</div>
+      <div class="field-checks">${RotomUI.check("트릭룸", { "data-rc-field": "trickRoom", checked: !!revCalcState.field.trickRoom })}${RotomUI.check("중력", { "data-rc-field": "isGravity", checked: !!revCalcState.field.isGravity })}</div>
       <div class="rc-input-grid">${conditions("dealt", "내 공격 조건")}${conditions("received", "상대 공격 조건")}</div>
     </div></details>`);
     rcWireMoveComboboxes(container);
@@ -14303,7 +14385,7 @@ var(--bg-input);
           <textarea aria-describedby="partyPresetEvGuide" id="partyPresetTextArea" class="ui-control party-preset-textarea" aria-labelledby="partyPresetTextTitle" spellcheck="false"></textarea>
         <p class="party-preset-status" id="partyPresetTextStatus" role="status"></p>
           <div class="party-preset-text-actions">
-            <button type="button" class="ui-label-action party-preset-action" id="partyPresetTextApply">가져오기 적용</button>
+            <button type="button" class="ui-label-action ui-btn-primary party-preset-action" id="partyPresetTextApply">가져오기 적용</button>
             <button type="button" class="ui-label-action party-preset-action" id="partyPresetTextCopy">복사</button>
           </div>
         </div>

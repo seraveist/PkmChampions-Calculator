@@ -1,12 +1,20 @@
 /* Team slots and an aligned type table. Shared controls own all input appearance. */
-.matchup-mode-tabs { display:flex;gap:6px;margin-bottom:16px; }
-.matchup-mode-btn[aria-selected=true] { --button-bg:var(--accent);--button-hover:var(--accent);--button-color:var(--canvas);font-weight:700; }
+.matchup-mode-tabs { display:inline-flex;max-width:100%;margin-bottom:16px;border:1px solid var(--color-control-edge);border-radius:8px;background:var(--panel); }
+.matchup-mode-btn { --button-bg:transparent;--button-radius:0;--focus-offset:-3px;display:inline-flex;align-items:center;justify-content:center;gap:6px; }
+.matchup-mode-btn:first-child { border-radius:7px 0 0 7px; }
+.matchup-mode-btn:last-child { border-radius:0 7px 7px 0; }
+.matchup-mode-btn::before { content:"";width:10px;height:6px;box-sizing:border-box;border:solid transparent;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
+.matchup-mode-btn[aria-selected=true]::before { border-color:currentColor; }
+.matchup-mode-btn[aria-selected=true]:focus-visible { outline-color:var(--color-on-selected); }
+.matchup-mode-btn[aria-selected=true] { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
 .matchup-slots { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
 .matchup-slot { padding:12px;min-width:0; }
 .matchup-slot-head { display:flex;align-items:center;gap:8px;min-height:32px; }
 .matchup-slot-head .eyebrow { color:var(--muted);font-size:var(--text-badge);letter-spacing:1px;margin-right:auto; }
 .matchup-slot-head .type-list { margin-top:0; }
-.matchup-slot-clear { --button-height:32px;--ui-icon-size:16px; }
+.matchup-slot-clear,.matchup-move-clear { border:1px solid var(--color-control-edge); }
+.matchup-move-clear:disabled { visibility:hidden; }
+.matchup-slot-clear { --button-height:36px;--ui-icon-size:16px; }
 .matchup-cb-input { padding:2px 4px;font-size:var(--text-section);font-weight:800;line-height:1.35; }
 .matchup-cb-input .ui-select-content { display:flex;align-items:center;gap:8px; }
 .matchup-cb-input .picker-label { min-width:0;overflow-wrap:anywhere;font-weight:inherit; }
@@ -67,6 +75,8 @@
 .matchup-legend { display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:var(--text-meta);margin-top:12px; }
 @media(max-width:900px) { .matchup-slots { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) {
+  .matchup-slot-clear,.matchup-move-clear { --button-height:44px; }
+  .matchup-move-field { grid-template-columns:14px minmax(0,1fr) 44px; }
   .matchup-coverage-inputs { grid-template-columns:minmax(0,1fr); }
   .matchup-coverage-card { padding:12px; }
   .matchup-results-panel { margin-top:20px; }

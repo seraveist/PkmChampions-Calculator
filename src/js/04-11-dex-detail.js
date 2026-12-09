@@ -269,8 +269,8 @@ function renderPokemonDetail(p, { fullPage = false, learnsetFilter = {} } = {}) 
   `;
 
   const actions = `
-    <button type="button" class="ui-label-action dex-modal-btn atk" data-dex-apply="pokemon-atk">공격측</button>
-    <button type="button" class="ui-label-action dex-modal-btn def" data-dex-apply="pokemon-def">방어측</button>
+    <button type="button" class="ui-label-action dex-modal-btn atk ui-action--attack" data-dex-apply="pokemon-atk">공격측</button>
+    <button type="button" class="ui-label-action dex-modal-btn def ui-action--defense" data-dex-apply="pokemon-def">방어측</button>
   `;
   return [body, actions];
 }
@@ -419,10 +419,10 @@ function renderMoveDetail(m) {
   `;
 
   const actions = m.cat === 'Status'
-    ? '<button type="button" class="ui-label-action dex-modal-btn" disabled>변화기는 데미지 계산 불가</button>'
+    ? '<span class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</span>'
     : `
       <span class="dex-action-label">공격측 슬롯</span><span data-dex-status role="status"></span>
-      ${[1,2,3,4].map(i => uiButton(`슬롯 ${i}`, { class: 'ui-label-action dex-modal-btn atk', 'data-dex-apply': `move-${i-1}` })).join('')}
+      ${[1,2,3,4].map(i => uiButton(`슬롯 ${i}`, { class: 'ui-label-action dex-modal-btn atk ui-action--attack', 'data-dex-apply': `move-${i-1}` })).join('')}
     `;
   return [body, actions];
 }
@@ -507,8 +507,8 @@ function renderItemDetail(it) {
     }).join(' ')}</div></div>` : ''}
   `;
   const actions = `
-    <button type="button" class="ui-label-action dex-modal-btn atk" data-dex-apply="item-atk">공격측</button>
-    <button type="button" class="ui-label-action dex-modal-btn def" data-dex-apply="item-def">방어측</button>
+    <button type="button" class="ui-label-action dex-modal-btn atk ui-action--attack" data-dex-apply="item-atk">공격측</button>
+    <button type="button" class="ui-label-action dex-modal-btn def ui-action--defense" data-dex-apply="item-def">방어측</button>
   `;
   return [body, actions];
 }
