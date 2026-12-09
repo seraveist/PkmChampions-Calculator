@@ -229,9 +229,11 @@ function rcRenderMoveCombobox(target, value, options = {}) {
   const slotAttr = Number.isInteger(options.slot) ? ` data-rc-move-slot="${options.slot}"` : '';
   const compactClass = options.compact ? ' compact' : '';
   const placeholder = options.placeholder || '기술 선택';
+  const sideLabel = target === 'myMove' || target === 'moveslot' ? '내' : '상대';
+  const fieldLabel = Number.isInteger(options.slot) ? `${sideLabel} 기술 ${options.slot + 1}` : `${sideLabel} 공격 사용 기술`;
   return `
     <div class="combobox rc-move-combobox tool-move-combobox${compactClass}">
-      <button type="button" class="ui-button ui-select-trigger cb-trigger cb-input rc-move-input tool-move-input" data-rc-move-picker="${target}"${slotAttr} value="${escapeHTML(rcMoveLabel(value))}" aria-label="${escapeHTML(placeholder)}${Number.isInteger(options.slot) ? ' '+(options.slot+1) : ''}"><span class="ui-select-content picker-label">${escapeHTML(rcMoveLabel(value) || placeholder)}</span>${RotomUI.icon('chevron')}</button>
+      <button type="button" class="ui-button ui-select-trigger ui-field-trigger cb-trigger cb-input rc-move-input tool-move-input" data-rc-move-picker="${target}"${slotAttr} value="${escapeHTML(rcMoveLabel(value))}" aria-label="${fieldLabel}: ${escapeHTML(rcMoveLabel(value) || placeholder)}"><span class="ui-select-content picker-label">${escapeHTML(rcMoveLabel(value) || placeholder)}</span>${RotomUI.icon('chevron')}</button>
       <div class="combobox-options"></div>
     </div>
   `;

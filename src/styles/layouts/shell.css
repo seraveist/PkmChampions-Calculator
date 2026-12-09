@@ -27,9 +27,10 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .site-footer { max-width:1152px;margin:0 auto;padding:16px 24px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:var(--text-meta);line-height:1.7;text-align:center; }
 .site-footer p { margin:0; }
 .site-footer-links { display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:4px; }
-.site-footer-links a { display:inline-flex;align-items:center;min-height:32px;color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere; }
+.site-footer-links a { display:inline-flex;align-items:center;min-height:32px;color:var(--ink);overflow-wrap:anywhere; }
 .calculation-guide { display:none;max-width:68ch;margin:0 auto;padding:16px 24px 24px;line-height:1.7; }
 .calculation-guide:target { display:block; }
+.site-footer-links a,.calculation-guide a { text-decoration:underline;text-underline-offset:3px; }
 .calculation-guide p { margin-block:8px; }
 
 @media(max-width:1200px) { .site-shell { grid-template-columns:minmax(0,1152px); }.ad-rail { display:none; } }

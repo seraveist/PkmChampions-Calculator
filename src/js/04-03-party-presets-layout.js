@@ -35,7 +35,7 @@ function renderPartyPresetSlot(member,partyIndex,slotIndex,clearedSlot) {
       <span class="party-preset-slot-label">${slotIndex+1}</span>
       ${p ? `<button type="button" class="ui-button icon-button party-preset-slot-toggle" ${attrs} data-party-slot-toggle aria-label="${escapeHTML(pkName(p))} ${detailAction}" title="${detailAction}" aria-expanded="${!collapsed}" aria-controls="${detailId}">${RotomUI.icon('details')}</button>${pokemonSpriteSlot(p)}` : ''}
       ${partyPresetComboboxHtml({partyIndex,slotIndex,type:'pokemon',value:member.pokemon,label:partyPresetCurrentLabel('pokemon',member)})}
-      ${p ? `<button type="button" class="ui-button icon-button party-preset-clear" ${attrs} aria-label="포켓몬 ${slotIndex+1} 비우기">${RotomUI.icon('close')}</button>` : ''}
+      ${p ? `<button type="button" class="ui-button icon-button ui-clear-button party-preset-clear" ${attrs} aria-label="포켓몬 ${slotIndex+1} 비우기">${RotomUI.icon('close')}</button>` : ''}
     </div>
     ${!p && clearedSlot?.partyIndex === partyIndex && clearedSlot.slotIndex === slotIndex ? '<button type="button" class="ui-label-action" data-undo-cleared-slot>비우기 되돌리기</button>' : ''}
     ${p ? `<div class="party-preset-detail" id="${detailId}" ${collapsed ? 'hidden' : ''}>

@@ -20,7 +20,7 @@ function renderToolFormCombobox({
   const currentLabel = calcPokemonFormLabel(currentForm);
   const { class: buttonClass = '', ...extraButtonAttrs } = buttonAttrs;
   const attrs = {
-    class: toolClassNames('cb-input cb-trigger form-switch-btn', inputClass, buttonClass),
+    class: toolClassNames('ui-field-trigger cb-input cb-trigger form-switch-btn', inputClass, buttonClass),
     'data-cb-type': 'form',
     'aria-label': ariaLabel,
     'aria-expanded': 'false',

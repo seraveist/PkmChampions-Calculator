@@ -201,7 +201,7 @@ function powerUiMoveMarkup(slot, calc, view = powerUiMovePresentation(slot, calc
 }
 
 function powerUiMovePickerMarkup(slot, view) {
-  return `<div class="combobox result-move-picker">${RotomUI.trigger(view.pickerContent,{'data-cb-type':'move','data-side':'atk','data-field':`moves.${slot}`,value:view.moveName,title:view.moveName || '기술 선택','aria-label':`기술 ${slot+1}: ${view.moveName || '선택'}`,disabled:view.pickerDisabled},'cb-input cb-trigger move-select')}<div class="combobox-options" role="listbox"></div></div>`;
+  return `<div class="combobox result-move-picker">${RotomUI.trigger(view.pickerContent,{'data-cb-type':'move','data-side':'atk','data-field':`moves.${slot}`,value:view.moveName,title:view.moveName || '기술 선택','aria-label':`기술 ${slot+1}: ${view.moveName || '선택'}`,disabled:view.pickerDisabled},'ui-field-trigger cb-input cb-trigger move-select')}<div class="combobox-options" role="listbox"></div></div>`;
 }
 
 // Assignment stays in the module that owns the live binding.

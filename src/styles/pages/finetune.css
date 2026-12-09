@@ -17,8 +17,8 @@
 .ft-speed-table { min-width:400px; }
 .ft-speed-table th:first-child { width:29%; }
 .ft-speed-table td:last-child { width:120px; }
-.ft-speed-actions { display:grid;justify-content:center;gap:6px; }
-.ft-speed-outcome { width:90px;min-height:40px;padding:6px 8px;border-radius:10px;font-size:var(--text-label);font-weight:650;line-height:1.5; }
+.ft-speed-actions { display:grid;justify-content:center;justify-items:center;gap:6px; }
+.ft-speed-actions>.ui-label-action { min-width:90px; }
 .ft-speed-chip { display:flex;align-items:baseline;gap:5px;padding:5px 9px;background:var(--input);border-radius:7px; }
 .ft-speed-chip em { font-style:normal; }
 .ft-speed-chip.fastest,.ft-speed-chip.fastest b,.ft-speed-label.fastest { color:var(--color-side-attack-strong); }

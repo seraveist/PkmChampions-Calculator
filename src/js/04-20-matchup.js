@@ -208,7 +208,7 @@ function renderMatchupSlots() {
       <div class="matchup-slot-head">
         <span class="eyebrow">${String(slot+1).padStart(2,'0')}</span>
         <div class="combobox">${trigger}<div class="combobox-options" role="listbox"></div></div>
-        ${p ? `<button type="button" class="ui-button icon-button matchup-slot-clear" data-slot="${slot}" aria-label="${slot+1}번 포켓몬 비우기">${RotomUI.icon('close')}</button>` : ''}
+        ${p ? `<button type="button" class="ui-button icon-button ui-clear-button matchup-slot-clear" data-slot="${slot}" aria-label="${slot+1}번 포켓몬 비우기">${RotomUI.icon('close')}</button>` : ''}
       </div>
       ${p ? `<div class="matchup-slot-config">${forms.length>1 ? RotomUI.field('폼',RotomUI.select(forms.map(form=>[form.id,pkName(form)]),p.id,{class:'matchup-form-select','data-slot':slot,'aria-label':`${slot+1}번 폼`})) : ''}${RotomUI.field('특성',RotomUI.select(abilities.map(a=>[a.id,abName(a)]),matchupSelectedAbilityId(slot,p),{class:'matchup-ability-select','data-slot':slot,'aria-label':`${slot+1}번 특성`}))}</div>` : ''}</section>`;
   }).join(''));
@@ -316,7 +316,7 @@ function renderMatchupCoverageInputs() {
     if(!p) return '';
     return `<section class="matchup-coverage-card ui-surface"><div class="section-heading"><h3>${escapeHTML(pkName(p))}</h3></div><div class="matchup-move-grid">${matchupCoverageMoves[slot].map((id,moveIndex)=>{
       const m=MoveById[id];
-      return `<div class="matchup-move-field"><span class="matchup-move-num">${moveIndex+1}</span><div class="combobox">${RotomUI.trigger(`<span class="picker-label">${escapeHTML(m ? mvName(m) : '기술 선택')}</span><span class="matchup-move-type-slot">${m ? renderToolTypePills([coverageMoveType(slot,m)]) : ''}</span>`,{'data-slot':slot,'data-move-index':moveIndex,'data-cb-type':'move','data-field':`matchup-move-${slot}-${moveIndex}`,value:m ? mvName(m) : '','aria-label':`${pkName(p)} ${moveIndex+1}번 기술`},'cb-input cb-trigger matchup-move-input')}<div class="combobox-options" role="listbox"></div></div><button type="button" class="ui-button icon-button matchup-move-clear" data-slot="${slot}" data-move-index="${moveIndex}" aria-label="${moveIndex+1}번 기술 비우기" ${m ? '' : 'disabled'}>${RotomUI.icon('close')}</button></div>`;
+      return `<div class="matchup-move-field"><span class="matchup-move-num">${moveIndex+1}</span><div class="combobox">${RotomUI.trigger(`<span class="picker-label">${escapeHTML(m ? mvName(m) : '기술 선택')}</span><span class="matchup-move-type-slot">${m ? renderToolTypePills([coverageMoveType(slot,m)]) : ''}</span>`,{'data-slot':slot,'data-move-index':moveIndex,'data-cb-type':'move','data-field':`matchup-move-${slot}-${moveIndex}`,value:m ? mvName(m) : '','aria-label':`${pkName(p)} ${moveIndex+1}번 기술`},'ui-field-trigger cb-input cb-trigger matchup-move-input')}<div class="combobox-options" role="listbox"></div></div><button type="button" class="ui-button icon-button ui-clear-button matchup-move-clear" data-slot="${slot}" data-move-index="${moveIndex}" aria-label="${moveIndex+1}번 기술 비우기" ${m ? '' : 'disabled'}>${RotomUI.icon('close')}</button></div>`;
     }).join('')}</div></section>`;
   }).join(''));
   wireMatchupCoverageInputs();

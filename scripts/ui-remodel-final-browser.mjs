@@ -449,6 +449,18 @@ async function main() {
       await client.evaluate(`activateMainPage('${page}',{updateHash:true})`,true);
       for(const theme of ['light','dark']) {
         await client.evaluate(`document.documentElement.dataset.theme='${theme}'`);
+        if(page==='revcalc') {
+          const common=await client.evaluate(`(()=>{
+            const style=el=>getComputedStyle(el);
+            const appearance=el=>{const s=style(el);return [s.backgroundColor,s.borderTopWidth,s.borderTopColor,s.borderRadius].join('|')};
+            const field=document.querySelector('#rc-my-body .rc-start-value input');
+            const actions=['#atk-body','#rc-my-body','#ft-my-body'].map(id=>document.querySelector(id+' [data-party-import-target]'));
+            const controls=['#atk-body .attribute','#ft-my-body .attribute','#rc-my-body .rc-start-status .ui-choice-trigger'];
+            return field && actions.every(e=>e && appearance(e)===appearance(field) && style(e).fontSize===style(actions[0]).fontSize)
+              && controls.every(s=>appearance(document.querySelector(s))===appearance(field));
+          })()`);
+          check(common,'participant load buttons and editable fields share their appearance across menus in '+theme);
+        }
         for(const width of [320,375,390,700,768,900,901,1000,1440]) {
           await setViewport(client,width,1000);
           const row=await audit();report.push(row);
