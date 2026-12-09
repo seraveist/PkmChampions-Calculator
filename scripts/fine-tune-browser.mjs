@@ -420,8 +420,14 @@ async function main() {
       check(layout.overflow<=1 && layout.viewport<=width+1 && Math.abs(layout.scale-1)<0.01, 'no horizontal page overflow or automatic shrink at '+width+'px',JSON.stringify(layout));
       check(layout.clipped.length===0, 'HP target cards fit at '+width+'px',JSON.stringify(layout.clipped));
       check(layout.goalCount>0, 'goal controls exist at '+width+'px');
-      const controls=await client.evaluate("[...document.querySelectorAll('.ft-speed-outcome')].map(e=>({label:e.textContent,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,font:getComputedStyle(e).fontSize,weight:getComputedStyle(e).fontWeight}))");
-      check(new Set(controls.map(e=>[e.w,e.h,e.font,e.weight].join(','))).size===1 && controls.some(e=>e.label==='적용') && controls.some(e=>e.label==='현재 달성') && controls.some(e=>e.label==='도달 불가'), 'speed action states share dimensions and typography at '+width+'px',JSON.stringify(controls));
+      const outcomes=await client.evaluate(`[...document.querySelectorAll('.ft-speed-outcome')].map(el=>({
+        label:el.textContent, action:el.matches('button[data-ft-target]'), status:el.matches('span.ui-state'), focusable:el.tabIndex>=0,
+        height:el.getBoundingClientRect().height, border:getComputedStyle(el).borderTopWidth,
+      }))`);
+      check(outcomes.some(e=>e.label==='적용' && e.action) && outcomes.some(e=>e.label==='현재 달성' && e.status)
+        && outcomes.some(e=>e.label==='도달 불가' && e.status)
+        && outcomes.every(e=>e.action ? e.focusable && e.height>=40 && e.border==='1px' : e.status && !e.focusable && e.border==='0px'),
+        'speed table distinguishes actionable targets from read-only results at '+width+'px',JSON.stringify(outcomes));
       check(await client.evaluate("!document.querySelector('.ft-speed-summary .muted') && getComputedStyle(document.querySelector('.ft-speed-summary>strong')).fontSize==='22px' && !/효과 상세|1회 소모|반복 횟수|내림 구간/.test(document.getElementById('ft-hp-body').textContent) && [...document.querySelectorAll('.ft-hp-toggle strong,.ft-hp-effort b')].every(e=>Number(getComputedStyle(e).fontWeight)>=650)"), 'HP typography and concise speed summary at '+width+'px');
       report.push({width,...layout});
       await client.evaluate("document.getElementById('ft-hp-panel').scrollIntoView({block:'start'})");
