@@ -1546,7 +1546,6 @@ var(--bg-input);
         <section class="ui-panel participant-panel defense ft-speed-panel"><div class="ui-panel-head"><h3 class="side-label">상대 / 스피드</h3></div><div class="ui-panel-body">
           <div id="ft-opp-body"></div>
           <section class="ft-speed-embedded"><div class="section-heading"><h3>스피드 비교</h3><label class="ft-margin-field">차이 <span class="ui-number-prefix"><span aria-hidden="true">+</span><input class="ui-control ui-number" type="number" inputmode="numeric" id="ftMargin" min="0" max="999" value="1" aria-label="추월 마진"></span></label></div>
-            <label class="form-field">상대 최종 속도 입력<input class="ui-control ui-number" type="number" id="ftTargetSpeed" min="1" max="10000" aria-describedby="ftSpeedError" placeholder="선택"><small id="ftSpeedError" role="status" hidden>1~10,000 사이의 정수를 입력하세요.</small></label>
             <div id="ft-speed-body"></div>
           </section>
         </div></section>
@@ -10508,12 +10507,6 @@ var(--bg-input);
   function renderFineTuneSpeed() {
     const container = document.getElementById("ft-speed-body");
     if (!container) return;
-    const input = document.getElementById("ftTargetSpeed");
-    const error = document.getElementById("ftSpeedError");
-    if (input?.validity && error) {
-      error.hidden = input.validity.valid;
-      input.setAttribute("aria-invalid", String(!input.validity.valid));
-    }
     const my = fineTuneState.my;
     if (!PokemonById[my.pokemonIdx]) {
       renderTrustedHTML(container, "");
@@ -10521,7 +10514,7 @@ var(--bg-input);
     }
     const rows = ftBuildSpeedTable(), margin = ftClampInt(fineTuneState.margin, 0, 999);
     renderTrustedHTML(container, `<div class="ft-speed-summary"><span>내 속도</span><strong>${ftMySpeed(my)}</strong></div>
-    ${rows.length ? `<div class="data-table-scroll" role="region" aria-label="스피드 비교 표" tabindex="0"><table class="ui-data-table data-table ft-speed-table"><thead><tr><th scope="col">상대 배치</th><th scope="col">속도</th><th scope="col">${margin === 0 ? "동속 이상" : "목표"}</th><th scope="col">필요 노력치</th><th scope="col">적용</th></tr></thead><tbody>${rows.map((row) => `<tr class="ft-speed-case ${row.need !== null && !row.shortfall ? "possible" : "impossible"}"><th scope="row"><span class="ft-speed-label ${row.kind || ""}" title="${escapeHTML(row.sub || row.label)}">${escapeHTML(row.label)}${row.ev != null ? ` (S${row.ev})` : ""}</span></th><td>${row.oppSpe}</td><td title="${margin === 0 ? "동속 이상" : "+" + margin + " 추월"}">${row.target}</td><td><strong>${row.need === null ? "—" : row.need}</strong></td><td>${ftSpeedTargetHtml(my, row)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty-state">상대 포켓몬 또는 목표 속도를 입력하세요.</div>'}`);
+    ${rows.length ? `<div class="data-table-scroll" role="region" aria-label="스피드 비교 표" tabindex="0"><table class="ui-data-table data-table ft-speed-table"><thead><tr><th scope="col">상대 배치</th><th scope="col">속도</th><th scope="col">${margin === 0 ? "동속 이상" : "목표"}</th><th scope="col">필요 노력치</th><th scope="col">적용</th></tr></thead><tbody>${rows.map((row) => `<tr class="ft-speed-case ${row.need !== null && !row.shortfall ? "possible" : "impossible"}"><th scope="row"><span class="ft-speed-label ${row.kind || ""}" title="${escapeHTML(row.sub || row.label)}">${escapeHTML(row.label)}${row.ev != null ? ` (S${row.ev})` : ""}</span></th><td>${row.oppSpe}</td><td title="${margin === 0 ? "동속 이상" : "+" + margin + " 추월"}">${row.target}</td><td><strong>${row.need === null ? "—" : row.need}</strong></td><td>${ftSpeedTargetHtml(my, row)}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty-state">상대 포켓몬을 선택하세요.</div>'}`);
   }
   function renderFineTuneAll() {
     const active = document.activeElement;
@@ -10530,8 +10523,6 @@ var(--bg-input);
     renderFineTuneMy();
     renderFineTuneHp();
     renderFineTuneOpp();
-    const targetInput = document.getElementById("ftTargetSpeed");
-    if (targetInput && targetInput !== active) targetInput.value = fineTuneState.targetSpeed;
     renderFineTuneSpeed();
     if (stat) {
       const input = document.querySelector(`[data-ft-ev="${stat}"]`);
@@ -10566,7 +10557,6 @@ var(--bg-input);
       if (!source.owner) source.base = state.field[key];
     }
     fineTuneState.autoFields = autoEntryEffects;
-    fineTuneState.targetSpeed = "";
     if (render) {
       document.querySelector('.nav-tab[data-page="finetune"]')?.click();
       renderFineTuneAll();
@@ -10588,11 +10578,6 @@ var(--bg-input);
       }
       if (t.id === "ftMargin") {
         fineTuneState.margin = t.value;
-        renderFineTuneSpeed();
-        return;
-      }
-      if (t.id === "ftTargetSpeed") {
-        fineTuneState.targetSpeed = t.value;
         renderFineTuneSpeed();
         return;
       }
@@ -10630,11 +10615,6 @@ var(--bg-input);
       }
       if (t.id === "ftMargin") {
         fineTuneState.margin = t.value;
-        renderFineTuneSpeed();
-        return;
-      }
-      if (t.id === "ftTargetSpeed") {
-        fineTuneState.targetSpeed = t.value;
         renderFineTuneSpeed();
         return;
       }
@@ -10777,17 +10757,13 @@ var(--bg-input);
     const my = fineTuneState.my;
     const opp = fineTuneState.opp;
     const margin = ftClampInt(fineTuneState.margin, 0, 999);
-    const cases = PokemonById[opp.pokemonIdx] ? [...ftSpeedCases(), { label: "입력 배치", sub: "상대 배분·성격 유지", ev: null }] : [];
-    const rows = cases.map((c) => {
-      const oppSpe2 = ftOppSpeedCase(opp, c.ev, c.nature);
-      const target = oppSpe2 + margin;
-      return { ...c, oppSpe: oppSpe2, target, ...ftSpeedRequirement(my, target) };
+    if (!PokemonById[opp.pokemonIdx]) return [];
+    const cases = [...ftSpeedCases(), { label: "입력 배치", sub: "상대 배분·성격 유지", ev: null }];
+    return cases.map((c) => {
+      const oppSpe = ftOppSpeedCase(opp, c.ev, c.nature);
+      const target = oppSpe + margin;
+      return { ...c, oppSpe, target, ...ftSpeedRequirement(my, target) };
     });
-    const oppSpe = Number(fineTuneState.targetSpeed);
-    if (Number.isInteger(oppSpe) && oppSpe >= 1 && oppSpe <= 1e4) {
-      rows.push({ label: "직접 입력", sub: "보정 후 상대 실수치", oppSpe, target: oppSpe + margin, ...ftSpeedRequirement(my, oppSpe + margin) });
-    }
-    return rows;
   }
   function ftSpeedRequirement(my, target) {
     const need = ftFindMinSpeedEv(my, target);
@@ -11140,8 +11116,7 @@ var(--bg-input);
         field: makeFieldState(),
         fieldSources: { weather: { owner: null, base: "none" }, terrain: { owner: null, base: "none" } },
         autoFields: true,
-        margin: 1,
-        targetSpeed: ""
+        margin: 1
       };
     }
   });

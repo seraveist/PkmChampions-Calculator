@@ -19,7 +19,6 @@ const fineTuneState = {
   fieldSources: { weather: { owner: null, base: 'none' }, terrain: { owner: null, base: 'none' } },
   autoFields: true,
   margin: 1,
-  targetSpeed: '',
 };
 
 // Fine-tune helpers: keep this tab aligned with the calculator engine.
@@ -132,17 +131,13 @@ function ftBuildSpeedTable() {
   const my = fineTuneState.my;
   const opp = fineTuneState.opp;
   const margin = ftClampInt(fineTuneState.margin, 0, 999);
-  const cases = PokemonById[opp.pokemonIdx] ? [...ftSpeedCases(), { label: '입력 배치', sub: '상대 배분·성격 유지', ev: null }] : [];
-  const rows = cases.map(c => {
+  if (!PokemonById[opp.pokemonIdx]) return [];
+  const cases = [...ftSpeedCases(), { label: '입력 배치', sub: '상대 배분·성격 유지', ev: null }];
+  return cases.map(c => {
     const oppSpe = ftOppSpeedCase(opp, c.ev, c.nature);
     const target = oppSpe + margin;
     return { ...c, oppSpe, target, ...ftSpeedRequirement(my, target) };
   });
-  const oppSpe = Number(fineTuneState.targetSpeed);
-  if (Number.isInteger(oppSpe) && oppSpe >= 1 && oppSpe <= 10000) {
-    rows.push({ label: '직접 입력', sub: '보정 후 상대 실수치', oppSpe, target: oppSpe + margin, ...ftSpeedRequirement(my, oppSpe + margin) });
-  }
-  return rows;
 }
 
 function ftSpeedRequirement(my, target) {

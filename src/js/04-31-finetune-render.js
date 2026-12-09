@@ -78,17 +78,11 @@ function renderFineTuneOpp() {
 function renderFineTuneSpeed() {
   const container = document.getElementById('ft-speed-body');
   if (!container) return;
-  const input = document.getElementById('ftTargetSpeed');
-  const error = document.getElementById('ftSpeedError');
-  if (input?.validity && error) {
-    error.hidden = input.validity.valid;
-    input.setAttribute('aria-invalid', String(!input.validity.valid));
-  }
   const my = fineTuneState.my;
   if (!PokemonById[my.pokemonIdx]) { renderTrustedHTML(container,''); return; }
   const rows = ftBuildSpeedTable(), margin = ftClampInt(fineTuneState.margin,0,999);
   renderTrustedHTML(container,`<div class="ft-speed-summary"><span>내 속도</span><strong>${ftMySpeed(my)}</strong></div>
-    ${rows.length ? `<div class="data-table-scroll" role="region" aria-label="스피드 비교 표" tabindex="0"><table class="ui-data-table data-table ft-speed-table"><thead><tr><th scope="col">상대 배치</th><th scope="col">속도</th><th scope="col">${margin === 0 ? '동속 이상' : '목표'}</th><th scope="col">필요 노력치</th><th scope="col">적용</th></tr></thead><tbody>${rows.map(row => `<tr class="ft-speed-case ${row.need !== null && !row.shortfall ? 'possible' : 'impossible'}"><th scope="row"><span class="ft-speed-label ${row.kind || ''}" title="${escapeHTML(row.sub || row.label)}">${escapeHTML(row.label)}${row.ev != null ? ` (S${row.ev})` : ''}</span></th><td>${row.oppSpe}</td><td title="${margin === 0 ? '동속 이상' : '+'+margin+' 추월'}">${row.target}</td><td><strong>${row.need === null ? '—' : row.need}</strong></td><td>${ftSpeedTargetHtml(my,row)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty-state">상대 포켓몬 또는 목표 속도를 입력하세요.</div>'}`);
+    ${rows.length ? `<div class="data-table-scroll" role="region" aria-label="스피드 비교 표" tabindex="0"><table class="ui-data-table data-table ft-speed-table"><thead><tr><th scope="col">상대 배치</th><th scope="col">속도</th><th scope="col">${margin === 0 ? '동속 이상' : '목표'}</th><th scope="col">필요 노력치</th><th scope="col">적용</th></tr></thead><tbody>${rows.map(row => `<tr class="ft-speed-case ${row.need !== null && !row.shortfall ? 'possible' : 'impossible'}"><th scope="row"><span class="ft-speed-label ${row.kind || ''}" title="${escapeHTML(row.sub || row.label)}">${escapeHTML(row.label)}${row.ev != null ? ` (S${row.ev})` : ''}</span></th><td>${row.oppSpe}</td><td title="${margin === 0 ? '동속 이상' : '+'+margin+' 추월'}">${row.target}</td><td><strong>${row.need === null ? '—' : row.need}</strong></td><td>${ftSpeedTargetHtml(my,row)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty-state">상대 포켓몬을 선택하세요.</div>'}`);
 }
 
 function renderFineTuneAll() {
@@ -98,8 +92,6 @@ function renderFineTuneAll() {
   renderFineTuneMy();
   renderFineTuneHp();
   renderFineTuneOpp();
-  const targetInput = document.getElementById('ftTargetSpeed');
-  if (targetInput && targetInput !== active) targetInput.value = fineTuneState.targetSpeed;
   renderFineTuneSpeed();
   if (stat) {
     const input = document.querySelector(`[data-ft-ev="${stat}"]`);
@@ -151,7 +143,6 @@ function loadSideToFineTune(sideKey, { render = true } = {}) {
     if (!source.owner) source.base = state.field[key];
   }
   fineTuneState.autoFields = autoEntryEffects;
-  fineTuneState.targetSpeed = '';
   if (render) {
     document.querySelector('.nav-tab[data-page="finetune"]')?.click();
     renderFineTuneAll();
@@ -168,7 +159,6 @@ function bind0431FinetuneRender() {
     if (t.dataset.ftRankSelect) { fineTuneState.my.ranks[t.dataset.ftRankSelect] = ftClampInt(t.value,-6,6); renderFineTuneAll(); return; }
     if (ftHandlePlannerChange(t)) { renderFineTuneAll(); return; }
     if (t.id === 'ftMargin') { fineTuneState.margin = t.value; renderFineTuneSpeed(); return; }
-    if (t.id === 'ftTargetSpeed') { fineTuneState.targetSpeed = t.value; renderFineTuneSpeed(); return; }
     if (t.id === 'ftOppPoints') { toolStatApplyPointValue(fineTuneState.opp, 'spe', t.value, { stats: ftStatKeys(), maxTotal: 66 }); renderFineTuneAll(); return; }
     if (t.id === 'ftOppRank') { fineTuneState.opp.ranks.spe = ftClampInt(t.value, -6, 6); renderFineTuneAll(); return; }
     const pointInputStat = t.dataset.toolStatPointInput || t.dataset.ftEv;
@@ -194,7 +184,6 @@ function bind0431FinetuneRender() {
       return;
     }
     if (t.id === 'ftMargin') { fineTuneState.margin = t.value; renderFineTuneSpeed(); return; }
-    if (t.id === 'ftTargetSpeed') { fineTuneState.targetSpeed = t.value; renderFineTuneSpeed(); return; }
   });
   document.getElementById('page-finetune')?.addEventListener('click', e => {
     const t = e.target;
