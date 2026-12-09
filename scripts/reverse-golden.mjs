@@ -300,7 +300,7 @@ const reverseWithSharedUiSource = `${reverseSource}\n${readCalcUiSource(ROOT)}`;
 assertNotIncludes(reverseSource, 'observedMyPct', 'Reverse source no longer uses percent name for my raw HP input');
 assertNotIncludes(reverseSource, 'RC_DEF_NATURES', 'Reverse source removed stale defensive-only nature list');
 assertNotIncludes(reverseSource, 'RC_ATK_NATURES', 'Reverse source removed stale offensive-only nature list');
-assertIncludes(reverseSource, 'myMoveSet', 'Reverse source stores four move slots for follow-up damage');
+assertIncludes(reverseSource, 'myMoveSet', 'Reverse source retains imported moves for follow-up damage');
 assertIncludes(reverseSource, 'rcAnalyzeMyFollowupMove', 'Reverse source calculates my follow-up move damage');
 assertIncludes(reverseSource, 'rcAnalyzeOpponentFollowupMove', 'Reverse source calculates selected opponent follow-up damage');
 assertIncludes(reverseSource, 'statusMove', 'Reverse source represents predicted status moves as no-damage cases');
@@ -310,7 +310,7 @@ assertIncludes(reverseWithSharedUiSource, 'aria-activedescendant', 'Reverse cust
 assertIncludes(reverseSource, 'rcFilterMovePool', 'Reverse move combobox filters options from the typed query');
 assertIncludes(reverseSource, 'rcBestMoveForTypedName', 'Reverse move combobox resolves typed move names before falling back to the first option');
 assertIncludes(reverseWithSharedUiSource, 'event.stopImmediatePropagation(); select(option)', 'Reverse option clicks use a single shared selection handler');
-assertIncludes(reverseSource, 'rcObservedMyMoveIds', 'Reverse source limits observed own move selection to the entered four-move set');
+assertNotIncludes(reverseSource, 'data-rc-move-slot=', 'Reverse has no numbered move-entry controls');
 assertIncludes(reverseSource, 'openResultIndexes', 'Reverse source tracks individually expanded result cards');
 assertIncludes(reverseSource, 'data-rc-toggle-result', 'Reverse result cards toggle open state on click');
 assertIncludes(reverseSource, 'rc-duel-grid', 'Reverse expanded cards group each participant state and moves in one frame');
@@ -335,7 +335,8 @@ for (const stale of ['undefined', 'NaN']) {
 configurePrimarinaArchaludon(api, 81);
 const configuredHtml = reverseRenderedHtml();
 assertIncludes(configuredHtml, 'data-rc-action="observedMyHp"', 'Reverse participant selection reveals raw HP observation input');
-assertIncludes(reverseRenderedHtml(), 'data-rc-move-picker="moveslot"', 'Reverse move slots render as searchable move comboboxes after Pokemon selection');
+assertNotIncludes(configuredHtml, '내 기술배치', 'Reverse participant card omits the moveset editor');
+assertIncludes(configuredHtml, 'data-rc-move-picker="myMove"', 'Reverse records my attack directly after Pokemon selection');
 
 const myMove = api.MoveById.moonblast;
 assertOk(
@@ -424,14 +425,14 @@ assertOk(
 );
 
 configureMegaKangaskhanAzumarill(api);
-const coldMoveMatches = api.rcFilterMovePool(api.rcMovePoolForPicker('moveslot'), '냉');
+const coldMoveMatches = api.rcFilterMovePool(api.rcMovePoolForPicker('myMove'), '냉');
 assertOk(
   coldMoveMatches.length > 0 && coldMoveMatches.every(m => (m.koName || m.name || '').startsWith('냉')),
   'Reverse move combobox prioritizes prefix matches for Korean typing',
   JSON.stringify(coldMoveMatches.slice(0, 5).map(m => m.koName || m.name || m.id)),
 );
 assertOk(
-  api.rcBestMoveForTypedName('냉동펀치', api.rcMovePoolForPicker('moveslot')) === 'icepunch',
+  api.rcBestMoveForTypedName('냉동펀치', api.rcMovePoolForPicker('myMove')) === 'icepunch',
   'Reverse move combobox resolves exact typed Korean move names instead of stale first option',
 );
 const hugePowerResult = api.rcAnalyze();

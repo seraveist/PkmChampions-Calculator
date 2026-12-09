@@ -6,8 +6,6 @@
 .rc-start-value { display:flex;align-items:center;gap:5px; }
 .rc-start-value>.ui-number { width:62px;text-align:center; }
 .rc-start-status { width:82px;flex:none; }
-.rc-moves-section { margin-top:16px;padding-top:14px;border-top:1px solid var(--line); }
-.rc-move-set-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
 .rc-move-combobox .cb-input,.rc-opp-item-combobox .cb-input { padding:8px 10px;font-size:var(--text-compact); }
 .rc-move-combobox .picker-label { white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .rc-input-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px; }

@@ -170,7 +170,7 @@ function rcRenderExchangeSummary(result) {
 
 function rcComputeExchangeForecast(result, { allCandidates = false } = {}) {
   const started = Date.now();
-  const ids = [...new Set(rcVisibleMoveSet())];
+  const ids = rcVisibleMoveSet();
   const opponentMove = revCalcState.predictedOppMove || revCalcState.oppMove;
   const key = rcForecastKey();
   if (result.forecast?.key === key && (!allCandidates || result.forecast.allCandidates)) return result.forecast;
