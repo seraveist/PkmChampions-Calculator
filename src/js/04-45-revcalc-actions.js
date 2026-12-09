@@ -144,7 +144,6 @@ function loadSideToRevCalc(sideKey, { render = true } = {}) {
   const direction = revCalcState.observedFields[sideKey === 'atk' ? 'dealt' : 'received'];
   direction.defReflect = !!calc.field.defReflect;
   direction.defLightScreen = !!calc.field.defLightScreen;
-  revCalcState.knownOppMoves = [...(other.moves || [])].slice(0, RC_MOVESET_SIZE);
   revCalcState.results = null;
   revCalcState.resultsStale = false;
   rcResetItemCandidatesForOpponent();
@@ -168,7 +167,7 @@ function rcNewObservation({ opponentId = '', keepField = false, render = true } 
     ability: build.ability, item: build.item, moves: [...(build.moves || [])] };
   Object.assign(revCalcState, {
     opp: { pokemonIdx: opponentId, ranks: ranks(), status: 'none' },
-    myMove: '', myMoveBp: '', oppMove: '', oppMoveBp: '', knownOppMoves: ['', '', '', ''],
+    myMove: '', myMoveBp: '', oppMove: '', oppMoveBp: '',
     observedTheirPct: '', observedMyHp: '', oppStartHpPct: 100, observationTiming: 'end', hpTolerance: 0,
     oppItemKnown: rcDefaultKnownOpponentItemForPokemon(PokemonById[opponentId]), oppAbilityKnown: 'unknown',
     predictedOppMove: '', nextMyMove: '', nextMyRanks: ranks(), nextOppRanks: ranks(), nextRankOpen: false,

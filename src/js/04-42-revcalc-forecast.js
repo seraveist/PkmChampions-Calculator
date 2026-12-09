@@ -1,9 +1,9 @@
 import { AbilityById, MoveById, PokemonById, calcMaxHp } from './01-core.js';
 import { calculateDamage, makePowerAttackModel, resolvePowerMoveUse } from './02-engine.js';
-import { rcAnalysisField, rcForecastKey, rcKnownOpponentItem, rcKnownOpponentMoves, rcNextMyRanks, rcNextOpponentRanks, rcRenderMoveCombobox, rcVisibleMoveSet, revCalcState } from './04-40-revcalc-state.js';
+import { rcAnalysisField, rcForecastKey, rcKnownOpponentItem, rcNextMyRanks, rcNextOpponentRanks, rcRenderMoveCombobox, rcVisibleMoveSet, revCalcState } from './04-40-revcalc-state.js';
 import { rcDamageBounds, rcMoveDefenseStat, rcMoveOffenseStat } from './04-41-revcalc-scoring.js';
 import { rcBuildOpponentState } from './04-42-revcalc-candidates.js';
-import { rcAdvanceAttack, rcBattleOrder, rcDamageCacheKey, rcEndOfExchange, rcHitOutcomes, rcHp, rcSetHp, rcObservedBoost, rcMoveForObservation } from './04-42-revcalc-exchange.js';
+import { rcAdvanceAttack, rcBattleOrder, rcDamageCacheKey, rcEndOfExchange, rcHitOutcomes, rcHp, rcMoveForObservation } from './04-42-revcalc-exchange.js';
 
 /* Forecasts retain exact members instead of crossing grouped EV ranges. */
 function rcHpPriority(c) {
@@ -52,27 +52,6 @@ function rcForecastStartState(path, role) {
   return rcNextObservedState(revCalcState.observationTiming === 'hit' ? rcEndOfExchange(side, other, path.field, true) : side, role);
 }
 
-function rcForecastSideVariants(path, role) {
-  const side = rcForecastStartState(path, role);
-  const source = role === 'my' ? 'opp' : 'my';
-  const raw = role === 'my' ? revCalcState.observedMyHp : revCalcState.observedTheirPct;
-  let sides = [side];
-  if (!revCalcState[source + 'Move'] && !revCalcState.observedMoveOptions?.[source]?.actionResult && raw !== '' && raw != null) {
-    const max = calcMaxHp(side), observed = Number(raw);
-    const low = role === 'my' || observed === 0 ? observed : observed === 1 ? 1 : Math.ceil(max * observed / 100);
-    const high = role === 'my' || observed === 0 ? observed : Math.min(max, Math.ceil(max * (observed + 1) / 100) - 1);
-    sides = [...new Set([low, Math.max(low, high)])].map(hp => rcSetHp(side, hp));
-  }
-  const known = role === 'my' ? revCalcState.myMoveSet : revCalcState.knownOppMoves;
-  if (revCalcState.observedMoveOptions?.[role]?.actionResult !== 'skipped' ||
-      !known?.some(id => id === 'meteorbeam' || id === 'electroshot')) return sides;
-  return sides.flatMap(original => {
-    const charged = { ...original, ranks:{...original.ranks}, stateEvents:[...(original.stateEvents || [])] };
-    rcObservedBoost(charged, 'spa', 1, '충전');
-    return original.ranks.spa === charged.ranks.spa ? [original] : [original, charged];
-  });
-}
-
 function rcForecastSpeedValues(member, path, opp, move, precedingMove, cache) {
   const min = member.speEvMin || 0;
   const max = Math.min(member.speEvMax || 0, 66 - Object.entries(opp.evs).filter(([s]) => s !== 'spe').reduce((n, [, v]) => n + v, 0));
@@ -108,8 +87,6 @@ function rcForecastDirect(c, moveId, role, speedActive, selectedMyMoveId = null)
   const move = MoveById[moveId];
   if (!move || move.cat === 'Status') return move ? { move, statusMove: true, badges: ['직접 피해 없음'] } : null;
   if (!c.paths && !c.members) return null;
-  if (['my','opp'].some(side => revCalcState.observedMoveOptions?.[side]?.actionResult === 'switched'))
-    return {move,unavailable:true,badges:['교체로 관측 대면 종료']};
   if (['firstimpression', 'fakeout'].includes(moveId)) return { move, unavailable: true, badges: ['이 대면의 첫 행동 이후 사용 불가'] };
   if (moveId === 'doubleshock' && (role === 'my' ? revCalcState.myMove : revCalcState.oppMove) === moveId) return { move, unavailable: true, badges: ['전기 타입 소실로 재사용 불가'] };
   if (move.fixedDamageKind === 'receivedDamage') return { move, unavailable: true, badges: ['다음 턴 피격에 따라 결정되는 기술'] };
@@ -122,7 +99,8 @@ function rcForecastDirect(c, moveId, role, speedActive, selectedMyMoveId = null)
   const orders = new Set(), moveTypes = new Set(), categories = new Set();
   const predicted = MoveById[revCalcState.predictedOppMove || revCalcState.oppMove];
   for (const member of rcMemberList(c)) {
-    for (const path of member.paths || []) for (const my of rcForecastSideVariants(path, 'my')) for (const opp of rcForecastSideVariants(path, 'opp')) {
+    for (const path of member.paths || []) {
+      const my = rcForecastStartState(path, 'my'), opp = rcForecastStartState(path, 'opp');
       const stat = role === 'my' ? rcMoveDefenseStat(move) : rcMoveOffenseStat(move);
       const known = stat && (stat === member.defStat || stat === member.atkStat || stat === 'hp');
       const used = Object.values(opp.evs).reduce((n, v) => n + v, 0);
@@ -173,12 +151,13 @@ function rcForecastDirect(c, moveId, role, speedActive, selectedMyMoveId = null)
   }
   if (!count) return { move, badges:['기술·차단 상태 확인 필요'], summary: { missingDamage:true, rawMin: 0, rawMax: 0, pctMin: 0, pctMax: 0, koClass: 'ko-roll', koState: '조건 확인 필요', survival: '조건 확인 필요', order: '선후공 확인 필요' } };
   const kinds = [formCertain, formPossible, formImpossible].filter(n => n > 0).length;
-  const state = incomplete ? '조건 확인 필요' : kinds > 1 ? '형태에 따라 다름' : formCertain ? 'KO 확정' : formPossible ? 'KO 난수' : 'KO 불가';
+  const receiverHpUnknown = !revCalcState[role + 'Move'];
+  const state = receiverHpUnknown ? '남은 HP 미관측' : incomplete ? '조건 확인 필요' : kinds > 1 ? '형태에 따라 다름' : formCertain ? 'KO 확정' : formPossible ? 'KO 난수' : 'KO 불가';
   const summary = { rawMin: bounds.rawMin, rawMax: bounds.rawMax, pctMin: bounds.pctMin, pctMax: bounds.pctMax,
     missingDamage:false, conditionReason:incomplete ? '일부 후보의 기술 조건 확인 필요' : '',
     koClass: state === 'KO 확정' ? 'ko-certain' : state === 'KO 불가' ? 'ko-none' : 'ko-roll', koState: state,
     survival: state === 'KO 확정' ? '확정으로 쓰러짐' : state === 'KO 불가' ? '확정 생존' : state === 'KO 난수' ? '난수로 쓰러짐' : state,
-    order: !predicted && role === 'my' ? '상대 기술 미확인' : orders.size > 1 ? (allTied ? '동속' : '후보에 따라 선후공 다름') : orders.has('my-first') ? '내 선공' : '상대 선공',
+    order: !predicted && role === 'my' ? '상대 기술 미확인' : role === 'opp' && !(selectedMyMoveId || revCalcState.nextMyMove || revCalcState.myMove) ? '내 기술 미확인' : orders.size > 1 ? (allTied ? '동속' : '후보에 따라 선후공 다름') : orders.has('my-first') ? '내 선공' : '상대 선공',
     formCertain, formPossible, formImpossible };
   return { move, summary, types: [...moveTypes], categories: [...categories], badges: ['다음 턴 시작 상태 · 적중 시', 'HP 우선 후보 기준'] };
 }
@@ -186,7 +165,7 @@ function rcForecastDirect(c, moveId, role, speedActive, selectedMyMoveId = null)
 function rcRenderExchangeSummary(result) {
   const forecast=result.forecast;
   if(!forecast) return result.pendingForecastKey ? '<div class="rc-exchange-summary" role="status">다음 턴 정보 갱신 중</div>' : result.forecastError ? '<p class="rc-mini-note" role="status">갱신 실패 · 다시 분석하세요.</p>' : '';
-  return `<section class="rc-exchange-summary"><h3>다음 턴 비교</h3><div class="rc-reference-moves"><div class="form-field"><span>내 기준 기술</span>${rcRenderMoveCombobox('nextMyMove',revCalcState.nextMyMove || revCalcState.myMove,{compact:true})}</div><div class="form-field"><span>상대 기준 기술</span>${rcRenderMoveCombobox('predictedOppMove',forecast.opponentMove,{compact:true})}</div></div></section>`;
+  return `<section class="rc-exchange-summary"><h3>다음 턴 비교</h3><div class="rc-reference-moves"><div class="form-field"><span>내 기준 기술</span>${rcRenderMoveCombobox('nextMyMove',revCalcState.nextMyMove || revCalcState.myMove,{compact:true})}</div><div class="form-field"><span>상대 기준 기술</span>${rcRenderMoveCombobox('predictedOppMove',revCalcState.predictedOppMove || revCalcState.oppMove,{compact:true})}</div></div></section>`;
 }
 
 function rcComputeExchangeForecast(result, { allCandidates = false } = {}) {
@@ -207,7 +186,7 @@ function rcComputeExchangeForecast(result, { allCandidates = false } = {}) {
     group.cardReport = {
       key,
       my: ids.map(id => rcForecastDirect(group, id, 'my', result.speedActive)).filter(Boolean),
-      opp: rcKnownOpponentMoves().map(id => rcForecastDirect(group, id, 'opp', result.speedActive)).filter(Boolean),
+      opp: opponentMove ? [rcForecastDirect(group, opponentMove, 'opp', result.speedActive)].filter(Boolean) : [],
       state: rcNextStateSummary(group),
     };
   }
@@ -223,8 +202,8 @@ function rcNextStateSummary(c) {
     let pathCount = 0;
     let unknownItem = false;
     let hpMin = Infinity, hpMax = 0, pctMin = Infinity, pctMax = 0;
-    for (const member of rcMemberList(c)) for (const path of member.paths || []) for (const side of rcForecastSideVariants(path, role)) {
-      const hp = rcHp(side), pct = hp / calcMaxHp(side) * 100;
+    for (const member of rcMemberList(c)) for (const path of member.paths || []) {
+      const side = rcForecastStartState(path, role), hp = rcHp(side), pct = hp / calcMaxHp(side) * 100;
       pathCount++;
       hpMin = Math.min(hpMin, hp); hpMax = Math.max(hpMax, hp); pctMin = Math.min(pctMin, pct); pctMax = Math.max(pctMax, pct);
       for (const s of Object.keys(ranks)) ranks[s].add(side.ranks[s] || 0);
@@ -232,7 +211,7 @@ function rcNextStateSummary(c) {
       items.add(side.item || '');
       if (role === 'opp' && !member.item && rcKnownOpponentItem() === null) unknownItem = true;
     }
-    summary[role] = { hpMin, hpMax, pctMin, pctMax, unknownItem, ranks: Object.fromEntries(Object.entries(ranks).map(([s,v]) => [s, [...v].sort((a,b) => a-b)])), events: [...events].map(([event,n]) => event + (n < pathCount ? ' (일부 후보)' : '')), items: [...items] };
+    summary[role] = { hpMin, hpMax, pctMin, pctMax, hpUnobserved: !revCalcState[role === 'my' ? 'oppMove' : 'myMove'], unknownItem, ranks: Object.fromEntries(Object.entries(ranks).map(([s,v]) => [s, [...v].sort((a,b) => a-b)])), events: [...events].map(([event,n]) => event + (n < pathCount ? ' (일부 후보)' : '')), items: [...items] };
   }
   return summary;
 }

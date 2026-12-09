@@ -314,7 +314,7 @@ assertIncludes(reverseSource, 'rcObservedMyMoveIds', 'Reverse source limits obse
 assertIncludes(reverseSource, 'openResultIndexes', 'Reverse source tracks individually expanded result cards');
 assertIncludes(reverseSource, 'data-rc-toggle-result', 'Reverse result cards toggle open state on click');
 assertIncludes(reverseSource, 'rc-duel-grid', 'Reverse expanded cards group each participant state and moves in one frame');
-assertIncludes(reverseSource, '상대 관측 기술', 'Reverse expanded cards label observed opponent moves');
+assertIncludes(reverseSource, '상대 기준 기술', 'Reverse expanded cards label the next-turn opponent move');
 assertIncludes(reverseSource, 'nextMyRanks', 'Reverse source stores next-action own rank controls');
 assertIncludes(reverseSource, 'nextOppRanks', 'Reverse source stores next-action opponent rank controls');
 assertIncludes(reverseSource, 'abilityIds', 'Reverse source groups all possible damage-relevant abilities for display');
@@ -392,7 +392,7 @@ assertIncludes(expandedHtml, 'rc-followup-damage', 'Reverse expanded rows color 
 assertIncludes(expandedHtml, 'data-rc-move-picker="predictedOppMove"', 'Reverse expanded row renders predicted move as a compact combobox');
 assertNotIncludes(expandedHtml, '랭크 변화 없음', 'Reverse expanded row omits unchanged ranks');
 assertIncludes(expandedHtml, 'rc-state-hp', 'Reverse expanded row highlights next-turn HP');
-assertIncludes(expandedHtml, '상대 관측 기술', 'Reverse expanded row labels observed opponent moves');
+assertIncludes(expandedHtml, '상대 기준 기술', 'Reverse expanded row labels the next-turn opponent move');
 assertNotIncludes(expandedHtml, 'data-rc-applyresult', 'Reverse candidates are read-only forecasts');
 assertIncludes(expandedHtml, 'rc-form-result open', 'Reverse can keep multiple result cards open');
 assertNotIncludes(rankedHtml, 'class="rc-results-summary"', 'Reverse rendered results omit the old mode summary panel');

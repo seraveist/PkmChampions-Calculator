@@ -23,7 +23,6 @@ const revCalcState = {
   observedTheirPct: '',
   oppMove: '',
   oppMoveBp: '',
-  knownOppMoves: ['', '', '', ''],
   oppItemKnown: 'unknown',
   predictedOppMove: '',
   nextMyMove: '',
@@ -98,19 +97,8 @@ function rcMoveSearchTokens(m) {
     .filter(Boolean);
 }
 
-const RC_OBSERVED_ACTIONS = [
-  { id: '@skipped', koName: '미행동' },
-  { id: '@switched', koName: '앞선 기술 뒤 교체로 대면 종료' },
-];
-
 function rcIsObservedPicker(target) {
   return target === 'myMove' || target === 'oppMove';
-}
-
-function rcObservedPickerValue(target) {
-  const role = target === 'myMove' ? 'my' : 'opp';
-  const action = revCalcState.observedMoveOptions?.[role]?.actionResult;
-  return RC_OBSERVED_ACTIONS.find(option => option.id === '@' + action)?.id || revCalcState[target] || '';
 }
 
 function rcMoveNoneOption() {
@@ -160,7 +148,7 @@ function rcBestMoveForTypedName(raw, pool) {
 }
 
 function rcMoveLabel(moveId) {
-  return MoveById[moveId] ? mvName(MoveById[moveId]) : RC_OBSERVED_ACTIONS.find(option => option.id === moveId)?.koName || '';
+  return MoveById[moveId] ? mvName(MoveById[moveId]) : '';
 }
 
 function rcMoveSet() {
@@ -186,12 +174,8 @@ function rcVisibleMoveSet() {
   return moves.slice(0, RC_MOVESET_SIZE);
 }
 
-function rcKnownOpponentMoves() {
-  return [...new Set([revCalcState.oppMove, ...(revCalcState.knownOppMoves || [])].filter(id => MoveById[id]))].slice(0, 4);
-}
-
 function rcForecastKey() {
-  return JSON.stringify([[...new Set(rcVisibleMoveSet())], rcKnownOpponentMoves(), revCalcState.predictedOppMove || revCalcState.oppMove, revCalcState.nextMyMove || revCalcState.myMove, rcNextMyRanks(), rcNextOpponentRanks()]);
+  return JSON.stringify([[...new Set(rcVisibleMoveSet())], revCalcState.predictedOppMove || revCalcState.oppMove, revCalcState.nextMyMove || revCalcState.myMove, rcNextMyRanks(), rcNextOpponentRanks()]);
 }
 
 function rcLearnableMovesForPokemon(p, includeStatus = false) {
@@ -216,38 +200,35 @@ function rcRenderSimpleMoveOption(option, currentId) {
 }
 
 function rcObservedMyMoveIds() {
-  const ids = rcMoveSet().filter(id => MoveById[id]);
+  const ids = [...rcMoveSet(), revCalcState.myMove].filter(id => MoveById[id]);
   return ids.filter((id, idx, arr) => arr.indexOf(id) === idx);
 }
 
 function rcNormalizeObservedMyMove() {
   const ids = rcObservedMyMoveIds();
   if (revCalcState.nextMyMove && !ids.includes(revCalcState.nextMyMove)) revCalcState.nextMyMove = '';
-  if (revCalcState.predictedOppMove && !rcKnownOpponentMoves().includes(revCalcState.predictedOppMove)) revCalcState.predictedOppMove = revCalcState.oppMove || '';
-  if (revCalcState.myMove && !ids.includes(revCalcState.myMove)) {
-    rcSetMovePickerValue('myMove', '');
-  }
 }
 
 function rcMovePoolForPicker(target) {
   const myP = PokemonById[revCalcState.my.pokemonIdx];
   const oppP = PokemonById[revCalcState.opp.pokemonIdx];
   if (target === 'moveslot') return rcLearnableMovesForPokemon(myP, true);
-  if (target === 'oppMove') return [...RC_OBSERVED_ACTIONS, ...rcLearnableMovesForPokemon(oppP, true)];
-  if (target === 'knownOppMove') return rcLearnableMovesForPokemon(oppP, true);
-  if (target === 'predictedOppMove') return rcKnownOpponentMoves().map(id => MoveById[id]);
-  if (target === 'nextMyMove') return rcObservedMyMoveIds().map(id => MoveById[id]);
-  if (target === 'myMove') return [...RC_OBSERVED_ACTIONS, ...rcObservedMyMoveIds().map(id => MoveById[id])];
+  if (target === 'oppMove' || target === 'predictedOppMove') return rcLearnableMovesForPokemon(oppP, true);
+  const known = rcObservedMyMoveIds().map(id => MoveById[id]);
+  if (target === 'nextMyMove') return known;
+  if (target === 'myMove') {
+    const ids = new Set(known.map(move => move.id));
+    return [...known, ...rcLearnableMovesForPokemon(myP, true).filter(move => !ids.has(move.id))];
+  }
   return MOVES;
 }
 
 function rcRenderMoveCombobox(target, value, options = {}) {
   const slotAttr = Number.isInteger(options.slot) ? ` data-rc-move-slot="${options.slot}"` : '';
   const compactClass = options.compact ? ' compact' : '';
-  if (rcIsObservedPicker(target)) value = rcObservedPickerValue(target);
   const placeholder = options.placeholder || (rcIsObservedPicker(target) ? '미관측' : '기술 선택');
-  const sideLabel = target === 'myMove' || target === 'moveslot' ? '내' : '상대';
-  const fieldLabel = Number.isInteger(options.slot) ? `${sideLabel} 기술 ${options.slot + 1}` : `${sideLabel} 공격 사용 기술`;
+  const sideLabel = ['myMove', 'moveslot', 'nextMyMove'].includes(target) ? '내' : '상대';
+  const fieldLabel = Number.isInteger(options.slot) ? `${sideLabel} 기술 ${options.slot + 1}` : rcIsObservedPicker(target) ? `${sideLabel} 공격 사용 기술` : `${sideLabel} 기준 기술`;
   return `
     <div class="combobox rc-move-combobox tool-move-combobox${compactClass}">
       <button type="button" class="ui-button ui-select-trigger ui-field-trigger cb-trigger cb-input rc-move-input tool-move-input" data-rc-move-picker="${target}"${slotAttr} value="${escapeHTML(rcMoveLabel(value))}" aria-label="${fieldLabel}: ${escapeHTML(rcMoveLabel(value) || placeholder)}"><span class="ui-select-content picker-label">${escapeHTML(rcMoveLabel(value) || placeholder)}</span>${RotomUI.icon('chevron')}</button>
@@ -258,14 +239,6 @@ function rcRenderMoveCombobox(target, value, options = {}) {
 
 function rcSetMovePickerValue(target, id, slot = null) {
   const moveId = id && MoveById[id] ? id : '';
-  if (target === 'knownOppMove') {
-    const index = Number(slot);
-    if (Number.isInteger(index) && index >= 0 && index < RC_MOVESET_SIZE) {
-      revCalcState.knownOppMoves ||= ['', '', '', ''];
-      revCalcState.knownOppMoves[index] = moveId;
-    }
-    return;
-  }
   if (target === 'moveslot') {
     const idx = parseInt(slot, 10);
     if (Number.isInteger(idx) && idx >= 0 && idx < RC_MOVESET_SIZE) {
@@ -275,16 +248,14 @@ function rcSetMovePickerValue(target, id, slot = null) {
     return;
   }
   if (rcIsObservedPicker(target)) {
-    const special = RC_OBSERVED_ACTIONS.find(option => option.id === id);
-    if (rcObservedPickerValue(target) === (special?.id || moveId)) return;
+    if (revCalcState[target] === moveId) return;
     const role = target === 'myMove' ? 'my' : 'opp';
     const options = revCalcState.observedMoveOptions[role];
-    if (options.actionResult === 'switched' || special?.id === '@switched') {
-      revCalcState.observedTheirPct = '';
-      revCalcState.observedMyHp = '';
+    for (const key of ['hitCount', 'fickleBeamMode', 'timesAttacked', 'stockpileCount']) delete options[key];
+    if (!moveId) {
+      revCalcState[role === 'my' ? 'observedTheirPct' : 'observedMyHp'] = '';
+      revCalcState.turnOrder = 'unknown';
     }
-    for (const key of ['actionResult', 'hitCount', 'fickleBeamMode', 'timesAttacked', 'stockpileCount', 'moveType']) delete options[key];
-    if (special) options.actionResult = special.id.slice(1);
     revCalcState[target] = moveId;
     revCalcState[role + 'MoveBp'] = '';
     revCalcState.observedFields[role === 'my' ? 'dealt' : 'received'].isCritical = false;
@@ -546,8 +517,7 @@ function rcSpeedCandidateInfo(oppP, nature, item, field = rcAnalysisField(), abi
   const rawOrder = revCalcState.turnOrder || 'unknown';
   const myPriority = revCalcState.myMove ? rcMovePriority(revCalcState.my, MoveById[revCalcState.myMove], field) : null;
   const oppPriority = revCalcState.oppMove ? rcMovePriority(rcBuildOpponentState(oppP, { ability, item }), MoveById[revCalcState.oppMove], field) : null;
-  const interrupted = ['my','opp'].some(role => ['skipped','switched'].includes(revCalcState.observedMoveOptions?.[role]?.actionResult));
-  const priorityUnknown = interrupted || myPriority == null || oppPriority == null || myPriority !== oppPriority;
+  const priorityUnknown = myPriority == null || oppPriority == null || myPriority !== oppPriority;
   const order = !priorityUnknown && (rawOrder === 'opp-first' || rawOrder === 'my-first') ? rawOrder : 'unknown';
   const mySpeed = effectiveSpeed(revCalcState.my, field, rcBuildOpponentState(oppP, { ability, item }));
   if (order === 'unknown') {
@@ -592,4 +562,4 @@ function rcSpeedCandidateInfo(oppP, nature, item, field = rcAnalysisField(), abi
   };
 }
 
-export { rcIsObservedPicker, rcObservedPickerValue, rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcMoveSet, rcEnsureMoveInSet, rcVisibleMoveSet, rcKnownOpponentMoves, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcObservedMyMoveIds, rcNormalizeObservedMyMove, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcSpeedCandidateInfo };
+export { rcIsObservedPicker, rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcMoveSet, rcEnsureMoveInSet, rcVisibleMoveSet, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcObservedMyMoveIds, rcNormalizeObservedMyMove, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcSpeedCandidateInfo };

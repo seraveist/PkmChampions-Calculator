@@ -140,12 +140,11 @@ check('Cards retain uncapped damage even if either attacker would faint first', 
  requireCheck(own.summary.koState==='KO 확정'&&opp.summary.koState==='KO 확정','landed move KO missing');
  requireCheck(rcRenderFollowupMoveChip(own).includes(own.summary.rawMin+'~'+own.summary.rawMax),'absolute damage missing');
 `);
-check('Known moves are a bounded comparison list, not extra observations', `
+check('A hypothetical opponent move is independent from this observation', `
  setupExchange('garchomp','snorlax','earthquake','bodyslam');const before=rcAnalysisCacheKey();
- rcSetMovePickerValue('knownOppMove','crunch',0);rcSetMovePickerValue('knownOppMove','bodyslam',1);
- requireCheck(rcKnownOpponentMoves().join(',')==='bodyslam,crunch','known moves did not deduplicate');
- requireCheck(rcAnalysisCacheKey()===before,'additional known move changed observed damage');
- requireCheck(rcMovePoolForPicker('predictedOppMove').length===2,'unobserved moves offered as observed');
+ rcSetMovePickerValue('predictedOppMove','crunch');
+ requireCheck(revCalcState.oppMove==='bodyslam' && rcAnalysisCacheKey()===before,'forecast move rewrote the observation');
+ requireCheck(rcMovePoolForPicker('predictedOppMove').some(m=>m.id==='crunch'),'matchup comparison missing a learnable move');
 `);
 check('Automatic unknown items include relevant offensive boosts', `
  setupExchange('garchomp','archaludon','earthquake','flashcannon','my-first','unknown');
@@ -176,11 +175,11 @@ check('HP approximation is explicit and does not change exact own HP', `
 `);
 check('New observation clears transient inputs and cancels stale work while keeping the build', `
  setupExchange('garchomp','snorlax','earthquake','bodyslam');revCalcState.my.evs.atk=32;revCalcState.my.nature='jolly';revCalcState.my.item='lifeorb';
- revCalcState.my.ranks.atk=2;revCalcState.my.tailwind=true;revCalcState.my.flashFireActive=true;revCalcState.observedMyHp='1';revCalcState.observedTheirPct='1';revCalcState.knownOppMoves=['crunch'];revCalcState.analyzing=true;revCalcState.results={total:1};
+ revCalcState.my.ranks.atk=2;revCalcState.my.tailwind=true;revCalcState.my.flashFireActive=true;revCalcState.observedMyHp='1';revCalcState.observedTheirPct='1';revCalcState.predictedOppMove='crunch';revCalcState.analyzing=true;revCalcState.results={total:1};
  const run=revCalcState.analysisRunId;rcNewObservation({render:false});
  requireCheck(revCalcState.my.evs.atk===32&&revCalcState.my.nature==='jolly'&&revCalcState.my.item==='lifeorb'&&revCalcState.myMoveSet[0]==='earthquake','build lost');
  requireCheck(!revCalcState.my.ranks.atk&&!revCalcState.my.tailwind&&!revCalcState.my.flashFireActive&&revCalcState.my.hpPct===1,'transient own state leaked');
- requireCheck(!revCalcState.results&&!revCalcState.analyzing&&revCalcState.analysisRunId>run&&revCalcState.observedMyHp===''&&revCalcState.opp.pokemonIdx===''&&rcKnownOpponentMoves().length===0,'old observation leaked');
+ requireCheck(!revCalcState.results&&!revCalcState.analyzing&&revCalcState.analysisRunId>run&&revCalcState.observedMyHp===''&&revCalcState.opp.pokemonIdx===''&&!revCalcState.predictedOppMove && !revCalcState.oppMove,'old observation leaked');
 `);
 check('Observed self setup and recovery moves reach the final state', `
  setupExchange('garchomp','snorlax','swordsdance','bodyslam');
@@ -289,12 +288,12 @@ check('Showdown observations retain the actual Jolly uninvested build', `
    ['garchomp','roughskin','bulldoze','milotic','competitive','dragonpulse',51,69,{}],
    ['jolteon','voltabsorb','thunderbolt','drampa','berserk','dragonpulse',53,45,{pct:65}],
    ['charizard','blaze','inferno','snorlax','immunity','amnesia',153,69,{}],
-   ['charizard','blaze','fly','snorlax','immunity','amnesia',153,100,{myAction:'charging'}],
+   ['charizard','blaze','','snorlax','immunity','amnesia',153,100,{}],
    ['snorlax','immunity','belch','garchomp','roughskin','swordsdance',235,100,{}],
    ['weavile','pressure','throatchop','snorlax','immunity','hypervoice',145,68,{}],
    ['persian','limber','fakeout','snorlax','immunity','bodypress',140,89,{}],
-   ['jolteon','voltabsorb','thunderbolt','golisopod','emergencyexit','waterfall',140,20,{oppAction:'switched'}],
-   ['jolteon','voltabsorb','thunderbolt','golisopod','emergencyexit','waterfall',58,20,{oppAction:'landed'}],
+   ['jolteon','voltabsorb','thunderbolt','golisopod','emergencyexit','',140,20,{}],
+   ['jolteon','voltabsorb','thunderbolt','golisopod','emergencyexit','waterfall',58,20,{}],
  ];
  for (const [a,ab,m,d,db,dm,myHp,pct,o] of cases) {
    setupExchange(a,d,m,dm,m==='belch'?'opp-first':'my-first');
@@ -302,7 +301,6 @@ check('Showdown observations retain the actual Jolly uninvested build', `
    state.my.ability=ab;state.oppAbilityKnown=db;state.oppItemKnown='';state.hpTolerance=0;
    if (o.bell) {state.my.item='shellbell';setSideCurrentHp(state.my,90);}
    state.oppStartHpPct=o.pct||100;
-   state.observedMoveOptions={my:{actionResult:o.myAction||'auto'},opp:{actionResult:o.oppAction||'auto'}};
    state.observedMyHp=String(myHp);state.observedTheirPct=String(pct);
    const result=rcAnalyzeExchange();
    requireCheck(result.candidates?.some(c=>c.nature==='jolly' && c.hpEv===0 && c.atkEv===0 && c.defEv===0 && c.speEvMin===0),a+'/'+m+'/'+d);
@@ -315,7 +313,7 @@ check('Priority attacks use the observed opposing action', `
  requireCheck(outcome('bodypress').every(p=>rcHp(p.d)<hp),'Sucker Punch failed against an attack');
  requireCheck(rcAdvanceAttack(a,d,{...MoveById.upperhand,observedTargetMove:'bodypress'},{...f,atkMovesFirst:true},new Map()).every(p=>rcHp(p.d)===hp),'Upper Hand hit an ordinary move');
 `);
-check('One-turn observations keep blank, skipped, release and switch distinct', `
+check('Observations distinguish executed and absorbed attacks from missing actions', `
  setupExchange('venusaur','jolteon','',''); const s=revCalcState, f=makeFieldState();
  rcSetMovePickerValue('moveslot','solarbeam',0);
  requireCheck(!s.myMove && !rcMoveForObservation('my'),'first slot became an observation');
@@ -328,24 +326,27 @@ check('One-turn observations keep blank, skipped, release and switch distinct', 
  s.observedTheirPct='50'; s.observedMyHp='1';
  s.observedFields.dealt.isCritical=true;
  Object.assign(s.observedMoveOptions.my,{hitCount:4,tailwind:true});
- rcSetMovePickerValue('myMove','@skipped');
- requireCheck(!s.myMove && !s.observedFields.dealt.isCritical && !s.observedMoveOptions.my.hitCount && s.observedMoveOptions.my.tailwind && s.observedTheirPct==='50','changing action lost side data or kept hit details');
- requireCheck(rcValidateExchangeInput(rcMoveForObservation('my'),null),'a skip alone supplied damage evidence');
+ rcSetMovePickerValue('myMove','');
+ requireCheck(!rcMoveForObservation('my') && !s.observedFields.dealt.isCritical && !s.observedMoveOptions.my.hitCount && s.observedMoveOptions.my.tailwind,'reset leaked move details or cleared field data');
+ requireCheck(s.observedTheirPct==='' && s.observedMyHp==='1' && rcValidateExchangeInput(null,null),'empty action retained receiver HP or accepted no evidence');
  const absorb=rcSetHp({...d,ability:'voltabsorb'},40), attack={...MoveById.thunderbolt,observedAction:'executed'};
  requireCheck(rcAdvanceAttack(a,absorb,attack,f,new Map()).every(p=>rcHp(p.d)>40),'absorbed hit lost healing');
- requireCheck(rcAdvanceAttack(a,absorb,rcMoveForObservation('my'),f,new Map()).every(p=>rcHp(p.d)===40),'skip triggered absorption');
- s.observedTheirPct=''; rcSetMovePickerValue('myMove','solarbeam');
- requireCheck(rcExchangePaths(a,d,rcMoveForObservation('my'),null,'my-first',new Map()).length>0,'unknown attack rejected independent HP');
- rcSetMovePickerValue('oppMove','@skipped');
- requireCheck(!rcExchangePaths(a,d,rcMoveForObservation('my'),rcMoveForObservation('opp'),'my-first',new Map()).length,'explicit skip accepted impossible HP');
- s.observedMyHp=''; rcSetMovePickerValue('oppMove','@switched');
- const paths=rcExchangePaths(a,d,rcMoveForObservation('my'),rcMoveForObservation('opp'),'my-first',new Map());
- requireCheck(paths.length && paths.every(p=>p.encounterEnded),'switch did not end this encounter');
 `);
-check('Possible charge on a skipped turn remains uncertain in the forecast', `
- setupExchange('archaludon','snorlax','','bodyslam');
- rcSetMovePickerValue('moveslot','electroshot',0); rcSetMovePickerValue('myMove','@skipped');
- const path={my:revCalcState.my,opp:makeSideState('snorlax'),field:makeFieldState()};
- requireCheck(rcNextStateSummary({paths:[path]}).my.ranks.spa.join(',')==='0,1','forecast asserted an unobserved rank');
+check('After a faster U-turn only the incoming matchup supplies damage and speed evidence', `
+ setupExchange('garchomp','snorlax','','','unknown',''); const s=revCalcState;
+ s.myMoveSet=['','','','']; s.oppAbilityKnown='immunity';
+ requireCheck(rcMovePoolForPicker('myMove').some(m=>m.id==='dragonclaw'),'direct observation requires loading a move slot');
+ rcSetMovePickerValue('myMove','dragonclaw'); rcNormalizeObservedMyMove();
+ requireCheck(s.myMove==='dragonclaw' && !s.myMoveSet.some(Boolean),'observation modified the build');
+ s.observedTheirPct='65'; const result=rcAnalyzeExchange();
+ requireCheck(result.total>0 && result.mode==='def-only' && !result.speedActive,'one-sided observation produced false speed or offense constraints');
+ s.observedMyHp='-1'; s.turnOrder='opp-first';
+ const repeated=rcAnalyzeExchange();
+ const signature=r=>r.candidates.map(c=>[c.nature,c.item,c.ability,c.hpEv,c.defEv,c.atkEv,c.speEvMin,c.speEvMax]);
+ requireCheck(JSON.stringify(signature(result))===JSON.stringify(signature(repeated)),'HP or speed of departing foe changed incoming build candidates');
+ const forecast=rcNextStateSummary(result.results[0]);
+ requireCheck(forecast.my.hpUnobserved && !forecast.opp.hpUnobserved,'missing outgoing damage became a measured HP value');
+ rcSetMovePickerValue('myMove',''); rcSetMovePickerValue('oppMove','bodyslam');
+ requireCheck(!s.myMove && s.oppMove==='bodyslam','receiver-only setup assigned an own action');
 `);
 console.log(passed+' exchange checks passed');

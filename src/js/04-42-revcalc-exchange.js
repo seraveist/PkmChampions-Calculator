@@ -13,10 +13,8 @@ function rcMoveForObservation(role) {
   const id = role === 'my' ? revCalcState.myMove : revCalcState.oppMove;
   const move = MoveById[id];
   const options = revCalcState.observedMoveOptions?.[role] || {};
-  const action = options.actionResult;
-  if (action === 'skipped' || action === 'switched') return { id:'@' + action, cat:'Status', observedAction:action };
   if (!move) return null;
-  const adjusted = { ...move, observedAction:action && action !== 'auto' ? action : 'executed',
+  const adjusted = { ...move, observedAction:'executed',
     observedTargetMove:role === 'my' ? revCalcState.oppMove : revCalcState.myMove };
   const hits = validMoveHitCount(move, options.hitCount);
   return hits ? { ...adjusted, hitCount: hits } : adjusted;
@@ -85,9 +83,9 @@ function rcAdvanceAttack(a, d, move, field, cache) {
   const instantCharge = effectiveBattleItem(a) === 'powerherb' || (move?.id === 'electroshot' && ['Rain','Heavy Rain'].includes(field.weather)) ||
     (['solarbeam','solarblade'].includes(move?.id) && ['Sun','Harsh Sunshine'].includes(field.weather));
   const preparing = move?.flags?.charge && !instantCharge || ['futuresight','doomdesire'].includes(move?.id);
-  const skipped = !move || !battleHp(a) || !battleHp(d) || ['skipped','switched'].includes(action) || a.flinched || (a.soundBlockTurns && move.flags?.sound)
+  const skipped = !move || !battleHp(a) || !battleHp(d) || a.flinched || (a.soundBlockTurns && move.flags?.sound)
     || rcFailsAgainstAction(a,d,move,field);
-  if (skipped || action === 'charging' || (preparing && action !== 'executed' && action !== 'landed')) {
+  if (skipped || (preparing && action !== 'executed' && action !== 'landed')) {
     const next = {...a,ranks:{...a.ranks}};
     if (!skipped && ['meteorbeam','electroshot'].includes(move.id)) applyHitRank(next,'spa',1,'충전');
     return [{a:next,d,field,chance:1,damage:0,landed:false}];
@@ -121,7 +119,7 @@ function rcObservedHpMatches(side, role, sourceObserved = true) {
 }
 
 function rcActionChangesOwnHp(move, side, target, projectLifeOrb = false) {
-  return move?.observedAction === 'switched' || side.item === 'shellbell' || ['aftermath','innardsout','spicyspray','pickpocket','mummy','wanderingspirit'].includes(target.ability) ||
+  return side.item === 'shellbell' || ['aftermath','innardsout','spicyspray','pickpocket','mummy','wanderingspirit'].includes(target.ability) ||
       ['supercellslam','highjumpkick','jumpkick','axekick'].includes(move?.id) || ['steelbeam','chloroblast','finalgambit'].includes(move?.id) || move?.recoil || move?.drain || move?.statusHeal || move?.selfdestruct || (!projectLifeOrb && side.item === 'lifeorb') ||
     (move?.flags?.contact && (['roughskin', 'ironbarbs'].includes(target.ability) || target.item === 'rockyhelmet'));
 }
@@ -152,15 +150,8 @@ function rcExchangePaths(my, opp, myMove, oppMove, order, cache, prune = true) {
   const firstMove = myFirst ? myMove : oppMove, secondMove = myFirst ? oppMove : myMove;
   const firstField = { ...rcObservedField(myFirst ? 'dealt' : 'received'), atkMovesFirst: true, atkMovesSecond: false };
   const paths = [];
-  if (firstMove?.observedAction === 'switched') return paths;
   for (const first of rcAdvanceAttack(myFirst ? my : opp, myFirst ? opp : my, firstMove, firstField, cache)) {
     // Safe pruning only when the second action cannot change its user's own HP/item.
-    if (secondMove?.observedAction === 'switched') {
-      const myEnd = myFirst ? first.a : first.d, oppEnd = myFirst ? first.d : first.a;
-      if (!prune || (rcObservedHpMatches(myEnd, 'my', !!oppMove) && rcObservedHpMatches(oppEnd, 'opp', !!myMove)))
-        paths.push({my:{...myEnd,observationEnded:true},opp:{...oppEnd,observationEnded:true},field:first.field,chance:first.chance,order,encounterEnded:true});
-      continue;
-    }
     const targetRole = myFirst ? 'opp' : 'my';
     const selfChanges = rcActionChangesOwnHp(secondMove, first.d, first.a, true) || ['sandspit', 'seedsower'].includes(first.a.ability);
     if (prune && firstMove && !selfChanges && !rcProjectedEndHpMatches(first.d, first.a, first.field, secondMove, targetRole)) continue;
@@ -207,7 +198,8 @@ function rcCachedExchangePaths(my, opp, myMove, oppMove, order, damageCache, pat
 function rcValidateExchangeInput(myMove, oppMove) {
   if (!PokemonById[revCalcState.my.pokemonIdx] || !PokemonById[revCalcState.opp.pokemonIdx]) return '내 포켓몬과 상대 포켓몬을 선택해 주세요.';
   if (rcHp(revCalcState.my) <= 0) return '내 시작 HP는 1 이상이어야 합니다.';
-  for (const [raw, max, label] of [[revCalcState.observedTheirPct, 100, '상대 남은 HP %'], [revCalcState.observedMyHp, calcMaxHp(revCalcState.my), '내 남은 HP']]) {
+  for (const [move, raw, max, label] of [[myMove, revCalcState.observedTheirPct, 100, '상대 남은 HP %'], [oppMove, revCalcState.observedMyHp, calcMaxHp(revCalcState.my), '내 남은 HP']]) {
+    if (!move) continue;
     if (raw !== '' && raw != null && (!Number.isInteger(Number(raw)) || Number(raw) < 0 || Number(raw) > max)) return `${label}를 0~${max}의 정수로 입력해 주세요.`;
   }
   if (!Number.isFinite(Number(revCalcState.oppStartHpPct)) || Number(revCalcState.oppStartHpPct) < 0.01 || Number(revCalcState.oppStartHpPct) > 100) return '상대 시작 HP %를 0.01~100으로 입력해 주세요.';
@@ -217,6 +209,18 @@ function rcValidateExchangeInput(myMove, oppMove) {
     if (move?.variableBpKind === 'stockpile' && !Number(revCalcState.observedMoveOptions?.[role]?.stockpileCount)) return `${role === 'my' ? '내' : '상대'} 토해내기의 비축 횟수를 입력해 주세요.`;
   }
   return '';
+}
+
+function rcObservationOrders(myMove, oppMove, my, oppP) {
+  if (revCalcState.turnOrder !== 'unknown') return [revCalcState.turnOrder];
+  if (myMove && oppMove) return ['my-first', 'opp-first'];
+  const move = myMove || oppMove;
+  const abilities = myMove ? [my.ability] : rcPokemonAbilityIds(oppP);
+  // With only one observed attack, speed is not evidence. Try both positions
+  // when the position itself can change this attack's damage or success.
+  if (['userMovesFirstDouble','userMovesSecondDouble'].includes(move.variableBpKind) ||
+      ['suckerpunch','thunderclap','upperhand'].includes(move.id) || abilities.includes('analytic')) return ['my-first', 'opp-first'];
+  return [myMove ? 'my-first' : 'opp-first'];
 }
 
 function rcAnalyzeExchange() {
@@ -235,7 +239,7 @@ function rcAnalyzeExchange() {
   // H32 first; defensive investment below H32 is outside the displayed HP-first assumption.
   const hpPairs = rcHpFirstSpreads(defStat, hasDef);
   const speedCoupled = [myMove, oppMove].some(m => ['gyroBall', 'electroBall'].includes(m?.variableBpKind));
-  const orders = oppMove?.observedAction === 'switched' ? ['my-first'] : myMove?.observedAction === 'switched' ? ['opp-first'] : !oppMove ? ['my-first'] : !myMove ? ['opp-first'] : revCalcState.turnOrder === 'unknown' ? ['my-first', 'opp-first'] : [revCalcState.turnOrder];
+  const orders = rcObservationOrders(myMove, oppMove, my, oppP);
   for (const nature of RC_NATURE_IDS) for (const ability of abilities) for (const item of rcActiveItemCandidates()) {
     const sk = `${nature}|${ability}|${item}`;
     if (!speedCache.has(sk)) speedCache.set(sk, rcSpeedCandidateInfo(oppP, nature, item, field, ability));
@@ -261,7 +265,7 @@ function rcAnalyzeExchange() {
           const opp = rcObservationSide(rcBuildOpponentState(oppP, { evs: { ...evs, spe }, nature, ability, item }), 'opp');
           Object.assign(opp, rcSetHp(opp, battleHp({ ...opp, hpPct: Number(revCalcState.oppStartHpPct ?? 100) / 100 })));
           let candidateOrders = pairOrders;
-          if (myMove && oppMove && ![myMove,oppMove].some(m => ['switched','skipped'].includes(m.observedAction))) {
+          if (myMove && oppMove) {
             const possibleOrders = new Set(rcBattleOrder(my, opp, myMove, oppMove, field));
             if (!speedCoupled && speMax > spe) for (const order of rcBattleOrder(my, { ...opp, evs: { ...opp.evs, spe: speMax } }, myMove, oppMove, field)) possibleOrders.add(order);
             candidateOrders = candidateOrders.filter(order => possibleOrders.has(order));
