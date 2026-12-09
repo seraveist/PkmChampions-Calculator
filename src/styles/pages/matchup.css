@@ -9,16 +9,19 @@
 .matchup-mode-btn[aria-selected=true] { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
 .matchup-slots { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
 .matchup-slot { padding:12px;min-width:0; }
-.matchup-slot-head { display:flex;align-items:center;gap:8px;min-height:32px; }
-.matchup-slot-head .eyebrow { color:var(--muted);font-size:var(--text-badge);letter-spacing:1px;margin-right:auto; }
-.matchup-slot-head .type-list { margin-top:0; }
-.matchup-slot-clear,.matchup-move-clear { border:1px solid var(--color-control-edge); }
+.matchup-slot-head { display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px; }
+.matchup-slot:not(.filled) .matchup-slot-head { grid-template-columns:auto minmax(0,1fr); }
+.matchup-slot-head .eyebrow { color:var(--muted);font-size:var(--text-badge);font-variant-numeric:tabular-nums; }
+.matchup-move-clear { border:1px solid var(--color-control-edge); }
 .matchup-move-clear:disabled { visibility:hidden; }
-.matchup-slot-clear { --button-height:36px;--ui-icon-size:16px; }
-.matchup-cb-input { padding:2px 4px;font-size:var(--text-section);font-weight:800;line-height:1.35; }
+.matchup-slot-clear { --button-height:44px;--ui-icon-size:16px;--button-color:var(--muted);--button-hover:color-mix(in srgb,var(--color-side-attack-strong) 9%,var(--panel)); }
+.matchup-cb-input { padding:3px;min-height:54px;font-size:var(--text-section);font-weight:750;line-height:1.35; }
 .matchup-cb-input .ui-select-content { display:flex;align-items:center;gap:8px; }
+.matchup-identity { display:grid;gap:3px;min-width:0; }
+.matchup-identity .type-list { margin:0;gap:4px; }
+.matchup-identity .type-pill { padding:0 5px;font-size:var(--text-badge);line-height:18px; }
 .matchup-cb-input .picker-label { min-width:0;overflow-wrap:anywhere;font-weight:inherit; }
-.matchup-cb-input .pokemon-sprite-slot { width:40px;height:44px;flex-basis:40px; }
+.matchup-cb-input .pokemon-sprite-slot { width:44px;height:44px;flex-basis:44px; }
 .matchup-slot-config { display:flex;gap:8px;margin-top:10px; }
 .matchup-slot-config>.form-field { flex:1;min-width:0;--field-font:var(--text-meta);--field-gap:4px;--ui-control-height:36px;--control-font:var(--text-compact);--control-padding:6px; }
 .matchup-coverage-inputs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px; }
@@ -75,7 +78,7 @@
 .matchup-legend { display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:var(--text-meta);margin-top:12px; }
 @media(max-width:900px) { .matchup-slots { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) {
-  .matchup-slot-clear,.matchup-move-clear { --button-height:44px; }
+  .matchup-move-clear { --button-height:44px; }
   .matchup-move-field { grid-template-columns:14px minmax(0,1fr) 44px; }
   .matchup-coverage-inputs { grid-template-columns:minmax(0,1fr); }
   .matchup-coverage-card { padding:12px; }

@@ -199,8 +199,17 @@ function renderMatchupSlots() {
   if(!container) return;
   renderTrustedHTML(container,matchupSlots.map((id,slot)=>{
     const p=PokemonById[id], forms=matchupFormOptions(p), abilities=matchupAbilityIds(p).map(id=>AbilityById[id]).filter(Boolean);
-    return `<section class="matchup-slot ui-surface ${p ? 'filled' : ''}" data-slot="${slot}"><div class="matchup-slot-head"><span class="eyebrow">${String(slot+1).padStart(2,'0')}</span><div class="type-list">${p ? renderToolTypePills(p.types) : ''}</div>${p ? `<button type="button" class="ui-button icon-button matchup-slot-clear" data-slot="${slot}" aria-label="${slot+1}번 포켓몬 비우기">${RotomUI.icon('close')}</button>` : ''}</div>
-      <div class="combobox">${RotomUI.trigger(`${pokemonSpriteSlot(p,{size:'md'})}<strong class="picker-label">${escapeHTML(p ? pkName(p) : '포켓몬 선택')}</strong>`,{'data-slot':slot,'data-cb-type':'pokemon','data-field':`matchup-pokemon-${slot}`,value:p ? pkName(p) : '','aria-label':`${slot+1}번 포켓몬 선택`},'cb-input cb-trigger matchup-cb-input')}<div class="combobox-options" role="listbox"></div></div>
+    const identity = `<span class="matchup-identity"><strong class="picker-label">${escapeHTML(p ? pkName(p) : '포켓몬 선택')}</strong>${p ? `<span class="type-list">${renderToolTypePills(p.types)}</span>` : ''}</span>`;
+    const trigger = RotomUI.trigger(`${p ? pokemonSpriteSlot(p,{size:'md'}) : ''}${identity}`,{
+      'data-slot':slot,'data-cb-type':'pokemon','data-field':`matchup-pokemon-${slot}`,value:p ? pkName(p) : '',
+      'aria-label':`${slot+1}번 포켓몬 선택${p ? ': ' + pkName(p) : ''}`
+    },'cb-input cb-trigger matchup-cb-input');
+    return `<section class="matchup-slot ui-surface ${p ? 'filled' : ''}" data-slot="${slot}">
+      <div class="matchup-slot-head">
+        <span class="eyebrow">${String(slot+1).padStart(2,'0')}</span>
+        <div class="combobox">${trigger}<div class="combobox-options" role="listbox"></div></div>
+        ${p ? `<button type="button" class="ui-button icon-button matchup-slot-clear" data-slot="${slot}" aria-label="${slot+1}번 포켓몬 비우기">${RotomUI.icon('close')}</button>` : ''}
+      </div>
       ${p ? `<div class="matchup-slot-config">${forms.length>1 ? RotomUI.field('폼',RotomUI.select(forms.map(form=>[form.id,pkName(form)]),p.id,{class:'matchup-form-select','data-slot':slot,'aria-label':`${slot+1}번 폼`})) : ''}${RotomUI.field('특성',RotomUI.select(abilities.map(a=>[a.id,abName(a)]),matchupSelectedAbilityId(slot,p),{class:'matchup-ability-select','data-slot':slot,'aria-label':`${slot+1}번 특성`}))}</div>` : ''}</section>`;
   }).join(''));
   wireMatchupSlots();
@@ -259,6 +268,7 @@ function wireMatchupSlots() {
       renderMatchupSlots();
       renderMatchupCoverageInputs();
       renderMatchupTable();
+      container.querySelector(`.matchup-cb-input[data-slot="${slot}"]`)?.focus({preventScroll:true});
     });
   });
 }

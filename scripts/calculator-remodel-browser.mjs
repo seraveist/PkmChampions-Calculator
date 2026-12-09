@@ -379,6 +379,16 @@ async function main() {
     await runSlotCacheBrowserChecks(client,check);
     await client.evaluate("var point=document.querySelector('[data-calc-ev=hp]');point.focus();point.value='20';point.dispatchEvent(new Event('input',{bubbles:true}));");
     check(await client.evaluate("state.atk.evs.hp===20 && document.activeElement.dataset.calcEv==='hp'"),'live effort input preserves focus');
+    check(await client.evaluate(`(() => {
+      const card = document.getElementById('atk-body');
+      const actions = [...card.querySelectorAll('.participant-actions button')];
+      const select = getComputedStyle(document.querySelector('#calc-field-controls select'));
+      return !!card.querySelector('.side-top [data-calc-side-settings]') && actions.length === 4 &&
+        actions.every(button => !button.querySelector('svg') &&
+          getComputedStyle(button).backgroundColor === select.backgroundColor &&
+          getComputedStyle(button).borderTopColor === select.borderTopColor &&
+          getComputedStyle(button).borderRadius === select.borderRadius);
+    })()`), 'card actions share the dropdown surface and settings sits beside the budget');
     await client.evaluate("document.querySelector('[data-calc-side-settings=atk]').click()");
     check(await client.evaluate("document.getElementById('calc-side-settings').open && document.querySelectorAll('[data-calc-preset]').length===7"),'additional settings and effort presets are available');
     await client.evaluate("document.getElementById('calc-side-settings').close()");

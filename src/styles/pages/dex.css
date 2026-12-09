@@ -8,8 +8,11 @@
 .dex-type-filter,.dex-learnset-filter-row { display:flex;gap:var(--dex-filter-gap,6px);flex-wrap:wrap;align-items:center; }
 .dex-filter-limit { font-size:var(--text-meta);color:var(--muted);padding-inline:6px; }
 .dex-type-filter { --dex-filter-gap:4px; }
-.dex-type-filter .type-filter-btn { --button-height:32px;--button-radius:6px;padding:3px 8px;border:1px solid transparent; }
-.dex-type-filter .type-filter-btn[aria-pressed=true] { --button-bg:color-mix(in srgb,var(--accent) 12%,var(--panel));--button-color:color-mix(in srgb,var(--accent) 76%,var(--ink));--button-hover:var(--button-bg);border-color:var(--color-control-selected);box-shadow:inset 0 -2px var(--color-control-selected); }
+.dex-type-filter .type-filter-btn { --button-height:34px;--button-radius:6px;--focus-offset:1px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 8px;border:1px solid transparent;font-weight:650;white-space:nowrap; }
+.dex-type-filter .type-filter-btn::before { content:"";flex:none;width:9px;height:5px;border:solid transparent;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
+.dex-type-filter .type-filter-btn[aria-pressed=false]>span { transform:translateX(-6.5px); }
+.dex-type-filter .type-filter-btn[aria-pressed=true] { --button-hover:color-mix(in srgb,var(--ink) 12%,var(--color-control-selected)); }
+.dex-type-filter .type-filter-btn[aria-pressed=true]::before { border-color:currentColor; }
 .dex-result-count { color:var(--muted);font-size:var(--text-label);margin:0 1px 6px; }
 .dex-content { display:none;min-width:0; }
 .dex-content.active { display:block; }
@@ -118,7 +121,7 @@
   .dex-nav { gap:0;margin-bottom:9px; }
   .dex-tab { flex:1;padding-inline:3px; }
   .dex-control-panel { padding:9px; }
-  .dex-type-filter:is([data-category=pokemon],[data-category=moves]) { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px; }
+  .dex-type-filter:is([data-category=pokemon],[data-category=moves]) { display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:4px; }
   .dex-type-filter .type-filter-btn { --button-height:32px;padding-inline:2px; }
   .dex-filter-limit { padding:0;text-align:center; }
   .dex-table th,.dex-table td { padding-inline:5px; }
