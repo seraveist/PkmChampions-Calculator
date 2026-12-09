@@ -63,9 +63,9 @@ function ftSpeedSideFor(side) {
   return out;
 }
 
-function ftMySpeed(my) {
+function ftMySpeed(my, modifiers) {
   if (!PokemonById[my?.pokemonIdx]) return 0;
-  return effectiveSpeed(ftSpeedSideFor(my), ftDefaultField(), ftSpeedSideFor(fineTuneState.opp));
+  return effectiveSpeed(ftSpeedSideFor(my), ftDefaultField(), ftSpeedSideFor(fineTuneState.opp), modifiers);
 }
 
 function ftOpponentBaseSpeed(opp = fineTuneState.opp) {

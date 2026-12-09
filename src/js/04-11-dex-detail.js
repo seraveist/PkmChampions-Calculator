@@ -2,7 +2,7 @@ import { RotomUI } from './01-10-rotom-ui.js';
 import { abilityStatStageText, AbilityById, BATTLE_TYPES, ItemById, MoveById, POKEMON, PokemonById, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
 import { syncUiPanels, uiButton } from './01-20-html-structure.js';
 import { applyPokemonToCalcSide } from './03-10-calc-state.js';
-import { applyMoveToCalcSlot, renderSide } from './03-30-calc-side-render.js';
+import { renderSide } from './03-30-calc-side-render.js';
 import { triggerCalc } from './03-50-calc-results.js';
 import { MOVE_CATEGORY_LABEL, currentDex, dexEntryIsCurrent, dexDescriptionBlock, dexEmptyText, dexMoveCategoryBadge, dexPokemonByLooseName, dexTypePill, itemCategoryOf, moveAccuracyLabel, moveCategoryLabel, movePowerLabel, movePowerNote, pokemonFormLabel, pokemonListName, restoreDexScroll, saveDexViewState, setDexFullPageMode } from './04-10-dex.js';
 
@@ -440,11 +440,10 @@ function applyPokemonToSide(pokemonId, sideKey) {
 }
 
 function applyDexAction(action, ctx) {
-  const { type, id, parent } = ctx || {};
+  const { type, id } = ctx || {};
   if (type !== 'pokemon' || (action !== 'pokemon-atk' && action !== 'pokemon-def')) return;
   const side = action === 'pokemon-atk' ? 'atk' : 'def';
   if (!applyPokemonToSide(id, side)) return;
-  if (side === 'atk' && parent?.type === 'move') applyMoveToCalcSlot(side, 0, parent.id);
   renderSide(side);
   triggerCalc();
   closeDexDetail();

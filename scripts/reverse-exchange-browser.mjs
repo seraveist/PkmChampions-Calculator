@@ -361,9 +361,9 @@ async function main() {
     check(await client.evaluate(`['my','opp'].every(side => {
       const flag = document.querySelector('[data-rc-move-option=tailwind][data-rc-role="'+side+'"]');
       const group = flag?.closest('.field-checks');
-      return group?.querySelectorAll('[data-rc-observed-field="'+(side==='my'?'dealt':'received')+'"]').length===3
+      return group?.querySelectorAll('[data-rc-observed-field="'+(side==='my'?'dealt':'received')+'"]').length===2
         && !group.querySelector('select, input[type=number]');
-    })`), 'each attack has a shared wrapping row for Tailwind, both screens and critical hits');
+    })`), 'each attack has a shared wrapping row for Tailwind and both screens');
     check(await client.evaluate(`['myMove','oppMove'].every((target,index) =>
       document.querySelector('#rc-input-body [data-rc-move-picker="'+target+'"]').getAttribute('aria-label').startsWith(index?'상대 공격 사용 기술':'내 공격 사용 기술'))
       && document.querySelector('[data-rc-opp-item=known]').getAttribute('aria-label').startsWith('관측 도구')`), 'observation pickers announce side, field and value');

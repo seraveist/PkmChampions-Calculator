@@ -75,6 +75,12 @@ function powerUiRenderMoveResults(body, calc) {
       if (!previous || previous.koMarkup!==view.koMarkup) renderTrustedHTML(row.querySelector('.ko'),view.koMarkup);
       if (!previous || previous.notes!==view.notes) renderTrustedHTML(row.querySelector('.move-notes'),view.notes);
     }
+    const breakdown = row.querySelector('[data-calc-move-details]');
+    if (!previous || previous.details !== view.details) {
+      renderTrustedHTML(breakdown.querySelector('p'),view.details);
+      breakdown.hidden = !view.details;
+    }
+    if (!view.details || previous?.moveName !== view.moveName) breakdown.open = false;
     picker.value=view.moveName;
     picker.title=view.moveName || '기술 선택';
     picker.setAttribute('aria-label',`기술 ${slot+1}: ${view.moveName || '선택'}`);
@@ -131,6 +137,12 @@ function powerUiRefresh() {
   renderTrustedHTML(document.getElementById('entry-effects'),calc.entryMeta.logs.map(log=>`<span class="ui-tag">${escapeHTML(log)}</span>`).join(''));
   const f=calc.field,labels=[f.gameType==='Singles' ? '싱글' : '더블'];
   for(const key of ['weather','terrain']) if(f[key]!=='none') labels.push(calcFieldOptionLabel(key,f[key]));
+  if(f.gameType === 'Doubles' && f.spreadTargets === 'single') labels.push('광역기 한 대상');
+  for (const checkbox of document.querySelectorAll('#calc-field-panel input[type="checkbox"]:checked')) {
+    if (checkbox.id === 'autoEntry') continue;
+    const label = checkbox.labels?.[0]?.textContent.trim();
+    if (label) labels.push(label);
+  }
   if(autoEntryEffects) labels.push('등장 특성');
   const summary=document.getElementById('calc-field-summary');
   if(summary) summary.textContent=labels.join(' · ');

@@ -1,7 +1,7 @@
 import { moveSearchTerms, AbilityById, BATTLE_TYPES, ItemById, MOD, MoveById, POKEMON, PokemonById, TYPE_KO, abName, abilityData, escapeHTML, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
 import { RotomUI } from './01-10-rotom-ui.js';
 import { bindUiTabKeyboard, syncUiTabs } from './01-20-html-structure.js';
-import { calcFormGroupForPokemon, calcMatches, calcMoveCategoryLabel, calcSearchText, defaultPokemonAbilityId, sortMovesForCalcSelect, sortPokemonForCalcSelect } from './03-10-calc-state.js';
+import { calcFieldOptionLabel, calcFormGroupForPokemon, calcMatches, calcMoveCategoryLabel, calcSearchText, defaultPokemonAbilityId, sortMovesForCalcSelect, sortPokemonForCalcSelect } from './03-10-calc-state.js';
 import { renderToolTypePills } from './03-11-calc-shared-render.js';
 import { wirePokemonSelectCombobox, wireSharedComboboxKeyboard } from './03-20-calc-combobox.js';
 import { calcRenderMoveOption, calcRenderSimpleMoveOption, calcRenderSimplePokemonOption } from './03-21-calc-combobox-options.js';
@@ -153,7 +153,7 @@ function coverageSlotHasType(slot, type) {
   return coverageSlotMoves(slot).some(move => coverageMoveType(slot, move) === type);
 }
 
-function coverageMoveType(slot, move) {
+function coverageMoveType(slot, move, changes = null) {
   const pokemon = PokemonById[matchupSlots[slot]];
   if (!pokemon || !move || move.cat === 'Status') return '';
   const ability = abilityData(matchupSelectedAbilityId(slot, pokemon));
@@ -161,13 +161,25 @@ function coverageMoveType(slot, move) {
   // Apply the field before ability conversion, in the same order as the calculator.
   const weather = ability.suppressesWeather ? 'none' : matchupCoverageField.weather;
   if (move.typeChangeKind === 'weatherBall') {
-    type = ({ Sun: 'Fire', 'Harsh Sunshine': 'Fire', Rain: 'Water', 'Heavy Rain': 'Water', Sand: 'Rock', Snow: 'Ice' })[weather] || type;
+    const weatherType = ({ Sun:'Fire', 'Harsh Sunshine':'Fire', Rain:'Water', 'Heavy Rain':'Water', Sand:'Rock', Snow:'Ice' })[weather];
+    if (weatherType && type !== weatherType) {
+      type = weatherType;
+      changes?.push(calcFieldOptionLabel('weather',weather) + ' → ' + TYPE_KO[type]);
+    }
   }
   if (move.typeChangeKind === 'terrainPulse' && !pokemon.types.includes('Flying') && ability.grounded !== false) {
-    type = ({ Electric: 'Electric', Grassy: 'Grass', Misty: 'Fairy', Psychic: 'Psychic' })[matchupCoverageField.terrain] || type;
+    const terrain = matchupCoverageField.terrain;
+    const terrainType = ({ Electric:'Electric', Grassy:'Grass', Misty:'Fairy', Psychic:'Psychic' })[terrain];
+    if (terrainType && type !== terrainType) {
+      type = terrainType;
+      changes?.push(calcFieldOptionLabel('terrain',terrain) + ' → ' + TYPE_KO[type]);
+    }
   }
   const change = ability.typeChange;
-  if (change && (!change.from || change.from === type) && (!change.flag || move.flags?.[change.flag])) type = change.type;
+  if (change && type !== change.type && (!change.from || change.from === type) && (!change.flag || move.flags?.[change.flag])) {
+    type = change.type;
+    changes?.push(abName(ability) + ' → ' + TYPE_KO[type]);
+  }
   return type;
 }
 
@@ -406,10 +418,11 @@ function matchupDefenseCell(type, entry, effect, tabStop) {
   const {eff, typeEffect, ability} = effect;
   const cls = eff === 0 ? 'eff-0' : eff >= 4 ? 'eff-4' : eff > 1 ? 'eff-2' : eff === 1 ? 'eff-1' : eff <= 0.25 ? 'eff-025' : 'eff-05';
   const name = pkName(entry.pokemon);
-  const info = escapeHTML([TYPE_KO[type], name, eff + '×', ability && abName(ability)].filter(Boolean).join(' · '));
   const rounded = Number(eff.toFixed(3));
   const value = (rounded === eff ? '' : '≈') + rounded + '×';
-  return `<td class="${cls}" data-value="${eff}"><button type="button" class="matchup-cell${value.length > 5 ? ' long-value' : ''}" data-matchup-info="${info}" aria-label="${info}" title="${info} (타입 ${typeEffect}배)" tabindex="${tabStop ? 0 : -1}">${value}</button></td>`;
+  const basis = ability ? `타입 ${typeEffect}× → ${abName(ability)} ${value}` : value;
+  const info = escapeHTML([TYPE_KO[type], name, basis].join(' · '));
+  return `<td class="${cls}" data-value="${eff}"><button type="button" class="matchup-cell${value.length > 5 ? ' long-value' : ''}" data-matchup-info="${info}" aria-label="${info}" title="${info}" tabindex="${tabStop ? 0 : -1}">${value}</button></td>`;
 }
 
 function renderDefenseMatchupTable(entries = selectedMatchupEntries()) {
@@ -441,13 +454,21 @@ function renderDefenseMatchupTable(entries = selectedMatchupEntries()) {
 function coverageHolders(type, entries) {
   return entries.flatMap(({slot,pokemon}) => {
     const moves = [...new Set(coverageSlotMoves(slot).filter(move => coverageMoveType(slot,move) === type))];
-    return moves.length ? [{pokemon,moves}] : [];
+    return moves.length ? [{slot,pokemon,moves}] : [];
   });
 }
 
 function renderMatchupAttackDetail(holders) {
   const target = document.getElementById('matchupAttackDetail');
-  const rows = holders.map(({pokemon,moves}) => `<tr><th scope="row">${escapeHTML(pkName(pokemon))}</th><td>${moves.map(m => escapeHTML(mvName(m))).join(' · ')}</td></tr>`);
+  const rows = holders.map(({slot,pokemon,moves}) => {
+    const labels = moves.map(move => {
+      const changes = [];
+      coverageMoveType(slot,move,changes);
+      const reason = changes.length ? ` <small class="muted">(${escapeHTML(changes.join(' · '))})</small>` : '';
+      return escapeHTML(mvName(move)) + reason;
+    });
+    return `<tr><th scope="row">${escapeHTML(pkName(pokemon))}</th><td>${labels.join(' · ')}</td></tr>`;
+  });
   const type = TYPE_KO[matchupAttackType];
   const result = rows.length
     ? `<table aria-label="${type} 기술 보유 포켓몬" class="ui-data-table data-table"><tbody>${rows.join('')}</tbody></table>`

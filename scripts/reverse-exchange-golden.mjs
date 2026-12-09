@@ -84,6 +84,16 @@ check('A known resist berry and ability constrain inference and the next KO',`
 check('End-turn HP includes sand, weather suppression, terrain and Leftovers once',`
  setupExchange('snorlax','altaria','tackle','');let a=revCalcState.my,d=rcBuildOpponentState(PokemonById.altaria,{ability:'naturalcure'});const max=calcStats(a).hp,half=Math.floor(max/2);a=rcSetHp({...a,item:'leftovers'},half);requireCheck(rcHp(rcEndOfExchange(a,d,{weather:'Sand',terrain:'none'}))===half,'sand and Leftovers did not offset');requireCheck(rcHp(rcEndOfExchange(a,{...d,ability:'cloudnine'},{weather:'Sand',terrain:'none'}))===half+Math.floor(max/16),'weather suppression ignored');requireCheck(rcHp(rcEndOfExchange(a,d,{weather:'none',terrain:'Grassy'}))===half+2*Math.floor(max/16),'terrain/Leftovers double-count');requireCheck(rcHp(rcEndOfExchange(rcSetHp(a,1),d,{weather:'Sand',terrain:'Grassy'}))===0,'residual damage faint revived');
 `);
+check('Next-turn damage identifies the missing condition and names the HP denominator once per side',`
+ setupExchange('garchomp','snorlax','earthquake','crunch');
+ const empty=rcForecastDirect({paths:[]},'earthquake','my',false);
+ requireCheck(rcRenderFollowupMoveChip(empty).includes('기술·차단 상태 확인 필요'),'missing damage reason');
+ const available={move:MoveById.crunch,summary:{rawMin:1,rawMax:2,pctMin:1,pctMax:2,koState:'KO 불가'}};
+ for(const [side,basis] of [['my','상대 최대 HP 기준'],['opp','내 최대 HP 기준']]){
+   const html=rcRenderForecastSide({[side]:[available,available]},side);
+   requireCheck(html.split(basis).length===2 && html.includes('피해율 · '+basis+'</p>'),'visible damage denominator for '+side);
+ }
+`);
 check('The preceding attack uses its own side of the screens',`
  setupExchange('garchomp','snorlax','counter','crunch');const a=revCalcState.my,d=rcBuildOpponentState(PokemonById.snorlax),base=makeFieldState();const screened=rcForecastHit(a,d,MoveById.counter,MoveById.crunch,base,false,new Map(),{...base,defReflect:true});const plain=rcForecastHit(a,d,MoveById.counter,MoveById.crunch,base,false,new Map(),base);requireCheck(screened.length>0&&plain.length>0,'Counter follow-up missing');requireCheck(Math.max(...screened.map(x=>x.damage))<Math.max(...plain.map(x=>x.damage)),'preceding screen ignored');
 `);
