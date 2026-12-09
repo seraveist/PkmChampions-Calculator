@@ -3,7 +3,7 @@ import { calculateDamage, makePowerAttackModel, resolvePowerMoveUse } from './02
 import { rcAnalysisField, rcForecastKey, rcKnownOpponentItem, rcKnownOpponentMoves, rcNextMyRanks, rcNextOpponentRanks, rcRenderMoveCombobox, rcVisibleMoveSet, revCalcState } from './04-40-revcalc-state.js';
 import { rcDamageBounds, rcMoveDefenseStat, rcMoveOffenseStat } from './04-41-revcalc-scoring.js';
 import { rcBuildOpponentState } from './04-42-revcalc-candidates.js';
-import { rcAdvanceAttack, rcBattleOrder, rcDamageCacheKey, rcEndOfExchange, rcHitOutcomes, rcHp, rcMoveForObservation } from './04-42-revcalc-exchange.js';
+import { rcAdvanceAttack, rcBattleOrder, rcDamageCacheKey, rcEndOfExchange, rcHitOutcomes, rcHp, rcSetHp, rcObservedBoost, rcMoveForObservation } from './04-42-revcalc-exchange.js';
 
 /* Forecasts retain exact members instead of crossing grouped EV ranges. */
 function rcHpPriority(c) {
@@ -50,6 +50,27 @@ function rcCardHitOutcomes(a, d, move, field, cache) {
 function rcForecastStartState(path, role) {
   const side = path[role], other = path[role === 'my' ? 'opp' : 'my'];
   return rcNextObservedState(revCalcState.observationTiming === 'hit' ? rcEndOfExchange(side, other, path.field, true) : side, role);
+}
+
+function rcForecastSideVariants(path, role) {
+  const side = rcForecastStartState(path, role);
+  const source = role === 'my' ? 'opp' : 'my';
+  const raw = role === 'my' ? revCalcState.observedMyHp : revCalcState.observedTheirPct;
+  let sides = [side];
+  if (!revCalcState[source + 'Move'] && !revCalcState.observedMoveOptions?.[source]?.actionResult && raw !== '' && raw != null) {
+    const max = calcMaxHp(side), observed = Number(raw);
+    const low = role === 'my' || observed === 0 ? observed : observed === 1 ? 1 : Math.ceil(max * observed / 100);
+    const high = role === 'my' || observed === 0 ? observed : Math.min(max, Math.ceil(max * (observed + 1) / 100) - 1);
+    sides = [...new Set([low, Math.max(low, high)])].map(hp => rcSetHp(side, hp));
+  }
+  const known = role === 'my' ? revCalcState.myMoveSet : revCalcState.knownOppMoves;
+  if (revCalcState.observedMoveOptions?.[role]?.actionResult !== 'skipped' ||
+      !known?.some(id => id === 'meteorbeam' || id === 'electroshot')) return sides;
+  return sides.flatMap(original => {
+    const charged = { ...original, ranks:{...original.ranks}, stateEvents:[...(original.stateEvents || [])] };
+    rcObservedBoost(charged, 'spa', 1, '충전');
+    return original.ranks.spa === charged.ranks.spa ? [original] : [original, charged];
+  });
 }
 
 function rcForecastSpeedValues(member, path, opp, move, precedingMove, cache) {
@@ -101,8 +122,7 @@ function rcForecastDirect(c, moveId, role, speedActive, selectedMyMoveId = null)
   const orders = new Set(), moveTypes = new Set(), categories = new Set();
   const predicted = MoveById[revCalcState.predictedOppMove || revCalcState.oppMove];
   for (const member of rcMemberList(c)) {
-    for (const path of member.paths || []) {
-      const my = rcForecastStartState(path, 'my'), opp = rcForecastStartState(path, 'opp');
+    for (const path of member.paths || []) for (const my of rcForecastSideVariants(path, 'my')) for (const opp of rcForecastSideVariants(path, 'opp')) {
       const stat = role === 'my' ? rcMoveDefenseStat(move) : rcMoveOffenseStat(move);
       const known = stat && (stat === member.defStat || stat === member.atkStat || stat === 'hp');
       const used = Object.values(opp.evs).reduce((n, v) => n + v, 0);
@@ -203,8 +223,8 @@ function rcNextStateSummary(c) {
     let pathCount = 0;
     let unknownItem = false;
     let hpMin = Infinity, hpMax = 0, pctMin = Infinity, pctMax = 0;
-    for (const member of rcMemberList(c)) for (const path of member.paths || []) {
-      const side = rcForecastStartState(path, role), hp = rcHp(side), pct = hp / calcMaxHp(side) * 100;
+    for (const member of rcMemberList(c)) for (const path of member.paths || []) for (const side of rcForecastSideVariants(path, role)) {
+      const hp = rcHp(side), pct = hp / calcMaxHp(side) * 100;
       pathCount++;
       hpMin = Math.min(hpMin, hp); hpMax = Math.max(hpMax, hp); pctMin = Math.min(pctMin, pct); pctMax = Math.max(pctMax, pct);
       for (const s of Object.keys(ranks)) ranks[s].add(side.ranks[s] || 0);

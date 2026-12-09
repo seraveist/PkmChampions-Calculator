@@ -10,8 +10,6 @@ function applyPartyMember(member) {
   rcApplyMyPokemonSelection(member.pokemon);
   partyPresetApplyMemberToSideState(revCalcState.my, member);
   revCalcState.myMoveSet = partyPresetMemberMoves(member);
-  if (!revCalcState.myMoveSet.includes(revCalcState.myMove)) revCalcState.myMove = '';
-  revCalcState.myMoveBp = '';
   renderRevCalcAll();
   return true;
 }

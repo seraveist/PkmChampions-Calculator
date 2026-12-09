@@ -368,15 +368,18 @@ async function main() {
       document.querySelector('#rc-input-body [data-rc-move-picker="'+target+'"]').getAttribute('aria-label').startsWith(index?'상대 공격 사용 기술':'내 공격 사용 기술'))
       && document.querySelector('[data-rc-opp-item=known]').getAttribute('aria-label').startsWith('관측 도구')`), 'observation pickers announce side, field and value');
     check(await client.evaluate("document.querySelectorAll('#rc-opp-body [data-rc-move-picker=knownOppMove]').length===4 && !document.querySelector('#rc-input-body [data-rc-move-picker=knownOppMove]')"),'all four opponent move slots belong to the opponent build');
+    await client.evaluate(`document.querySelector('[data-rc-move-picker=oppMove]').click(); document.querySelector('.picker-dialog [data-id="@skipped"]').click(); rcSyncInputsFromDom(); renderRevCalcAll()`);
+    check(await client.evaluate("rcObservedPickerValue('oppMove')==='@skipped' && !revCalcState.oppMove && document.querySelector('[data-rc-move-picker=oppMove]').textContent.includes('미행동')"),'a skipped action survives redraw without becoming a known move');
+    await client.evaluate("rcSetMovePickerValue('oppMove','');renderRevCalcAll()");
     const opponentMoveIds=await client.evaluate("rcLearnableMovesForPokemon(PokemonById.typhlosion).slice(0,4).map(m=>m.id)");
     for (const [index,slot] of [3,0,2,1].entries()) {
       const id=opponentMoveIds[index];
       await client.evaluate(`document.querySelector('#rc-opp-body [data-rc-move-slot="${slot}"]').click();var search=document.querySelector('.picker-dialog input');search.value=rcMoveLabel(${JSON.stringify(id)});search.dispatchEvent(new Event('input',{bubbles:true}));`);
       await client.send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
       await client.send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-      check(await client.evaluate(`revCalcState.knownOppMoves[${slot}]===${JSON.stringify(id)} && revCalcState.oppMove===${JSON.stringify(id)} && document.querySelector('#rc-input-body [data-rc-move-picker=oppMove]').value===rcMoveLabel(${JSON.stringify(id)})`),'last selected opponent move updates observed attack from slot '+(slot+1));
+      check(await client.evaluate(`revCalcState.knownOppMoves[${slot}]===${JSON.stringify(id)} && !revCalcState.oppMove && document.querySelector('#rc-input-body [data-rc-move-picker=oppMove]').textContent.includes('미관측')`),'observed attack stays blank when editing slot '+(slot+1));
       await client.evaluate('rcSyncInputsFromDom();renderRevCalcAll()');
-      check(await client.evaluate(`revCalcState.oppMove===${JSON.stringify(id)} && revCalcState.predictedOppMove===${JSON.stringify(id)}`),'input sync preserves selection order after slot '+(slot+1));
+      check(await client.evaluate(`!revCalcState.oppMove && !revCalcState.predictedOppMove`),'input sync preserves selection order after slot '+(slot+1));
     }
     check(await client.evaluate("revCalcState.knownOppMoves.length===4 && rcKnownOpponentMoves().length===4"),'the full opponent moveset remains available for follow-up comparisons');
     await client.evaluate("revCalcState.knownOppMoves=['','','',''];revCalcState.oppMove='';revCalcState.predictedOppMove='';renderRevCalcAll()");
@@ -450,7 +453,7 @@ async function main() {
       document.activeElement === document.querySelector('#rc-opp-body [data-rc-move-picker="knownOppMove"][data-rc-move-slot="0"]')
     `), 3000);
     check(focusReturned, 'keyboard focus returns to the original opponent move slot');
-    check(await client.evaluate("revCalcState.oppMove==='flamethrower' && !revCalcState.results && revCalcState.resultsStale"),'automatically updated observed attack invalidates the previous analysis');
+    check(await client.evaluate("revCalcState.oppMove==='eruption' && !!revCalcState.results && !revCalcState.resultsStale"),'editing a known move preserves the observed attack and matching candidates');
     await client.evaluate('renderRevCalcOpp();rcSyncInputsFromDom()');
     check(await client.evaluate("revCalcState.knownOppMoves[0]==='flamethrower' && document.querySelector('#rc-opp-body [data-rc-move-picker=knownOppMove]').innerText.includes('화염방사')"),'opponent move selection survives redraw and input sync');
     await client.evaluate("rcSetMovePickerValue('oppMove','eruption');renderRevCalcInputs();document.getElementById('rcAnalyze').click()");

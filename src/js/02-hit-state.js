@@ -164,7 +164,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
     if (move?.id === 'charge') attacker.electricCharged = true;
     else if (hit.moveType === 'Electric') attacker.electricCharged = false;
     if (a.pokemonIdx === 'aegislash' && a.ability === 'stancechange' && move?.cat !== 'Status') attacker.pokemonIdx = 'aegislashblade';
-    if (['meteorbeam','electroshot'].includes(move?.id)) applyHitRank(attacker,'spa',1,mvName(move));
+    if (move?.observedAction !== 'executed' && ['meteorbeam','electroshot'].includes(move?.id)) applyHitRank(attacker,'spa',1,mvName(move));
     const nextField = { ...field };
     if (hit.effectiveness > 0 && breaksDamageScreens(move)) { nextField.defReflect = false; nextField.defLightScreen = false; }
     if (move?.id === 'steelbeam' || move?.id === 'chloroblast') attacker = withBattleHp(attacker, battleHp(attacker) - Math.ceil(calcMaxHp(attacker) / 2));
@@ -247,7 +247,7 @@ function advanceDamageMove(a, d, move, field, resolveHits = actualHitOutcomes) {
     if (hit.damage > 0 && move?.id === 'ironroller') nextField.terrain = 'none';
     if (attacker.item === 'metronome') attacker.metronomeUses = hit.damage > 0 ? Math.min(5,(a.metronomeUses || 0) + 1) : 0;
     if (hit.damage > 0 && move?.id === 'icespinner') nextField.terrain = 'none';
-    if (move?.flags?.charge && a.item === 'powerherb') attacker.item = '';
+    if (!['executed','weather-charge'].includes(move?.observedAction) && move?.flags?.charge && a.item === 'powerherb') attacker.item = '';
     if (move?.cat === 'Status') {
       for (const [stat, amount] of Object.entries(move.statusBoosts || {})) applyHitRank(attacker, stat, amount, mvName(move));
       if (move.statusHeal && !attacker.healBlock && battleHp(attacker) > 0) {

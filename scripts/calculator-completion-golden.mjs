@@ -375,7 +375,7 @@ test('Loading a party build starts healthy and preserves the side’s Tailwind',
   assert.equal(side.timesAttacked,0);assert.equal(side.targetAttacking,false);
 `);
 
-test('Observed exchange handoff preserves initial HP, shields, calibrated move and directional screens', `
+test('Observed exchange handoff preserves initial HP, shields, known moves and directional screens without inventing an observed attack', `
   state.atk=makeSideState('gyarados');state.atk.ability='intimidate';
   state.def=makeSideState('mimikyu');state.def.ability='disguise';state.def.disguiseBroken=true;
   setSideCurrentHp(state.def,1);state.def.moves=['shadowclaw'];state.def.moveCriticalOverrides[0]=true;
@@ -385,8 +385,11 @@ test('Observed exchange handoff preserves initial HP, shields, calibrated move a
   assert.equal(revCalcState.my.ranks.atk,-1);assert.equal(revCalcState.my.pokemonIdx,'mimikyu');
   assert.equal(battleHp(revCalcState.my),1);assert.equal(revCalcState.observedMoveOptions.my.disguiseBroken,true);
   assert.equal(rcObservedField('dealt').defReflect,false);assert.equal(rcObservedField('received').defReflect,true);
-  assert.equal(rcObservedField('dealt').isCritical,true);assert.equal(rcMoveForObservation('my').type,'Fire');
-  assert.equal(rcMoveForObservation('my').bp,72);assert.equal(revCalcState.field.isGravity,true);
+  assert.equal(rcObservedField('dealt').isCritical,false);assert.equal(rcMoveForObservation('my'),null);
+  assert.equal(revCalcState.myMoveSet[0],'shadowclaw');assert.equal(rcMoveForObservation('opp'),null);
+  revCalcState.myMove='shadowclaw';
+  assert.equal(rcMoveForObservation('my').type,MoveById.shadowclaw.type);
+  assert.equal(rcMoveForObservation('my').bp,MoveById.shadowclaw.bp);assert.equal(revCalcState.field.isGravity,true);
   assert.equal(revCalcState.oppAbilityKnown,'unknown');assert.equal(revCalcState.oppItemKnown,'unknown');
   loadSideToRevCalc('atk');
   assert.equal(revCalcState.oppStartHpPct,.77);assert.equal(revCalcState.observedMoveOptions.opp.disguiseBroken,true);

@@ -1,6 +1,6 @@
 import { RotomUI, uiStatTable } from './01-10-rotom-ui.js';
-import { moveHitCountRange, BATTLE_TYPES, TYPE_KO, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, abName, calcStats, escapeHTML, itName, mvName, pkName, renderTrustedHTML } from './01-core.js';
-import { canEditMovePower, CALC_TERRAIN_OPTIONS, CALC_WEATHER_OPTIONS, calcMoveCategoryLabel } from './03-10-calc-state.js';
+import { moveHitCountRange, AbilityById, ItemById, MoveById, NATURE_BY_ID, PokemonById, abName, calcStats, escapeHTML, itName, mvName, pkName, renderTrustedHTML } from './01-core.js';
+import { CALC_TERRAIN_OPTIONS, CALC_WEATHER_OPTIONS, calcMoveCategoryLabel } from './03-10-calc-state.js';
 import { renderToolFormCombobox, renderToolPokemonSelectSubframe, renderToolTypePills } from './03-11-calc-shared-render.js';
 import { RC_MOVESET_SIZE, rcForecastKey, rcKnownOpponentItem, rcMoveSet, rcNormalizeObservedMyMove, rcPokemonAbilityIds, rcRenderMoveCombobox, revCalcState } from './04-40-revcalc-state.js';
 import { rcCandidateAbilityIds, rcCandidateEvParts, rcRoleCompletionInfo } from './04-41-revcalc-scoring.js';
@@ -71,54 +71,25 @@ function rcSideObservationFields(role) {
   return controls.join('');
 }
 
-function rcRenderObservationMoveOptions(role, expanded = false) {
+function rcRenderObservationMoveOptions(role) {
   const move = MoveById[role === 'my' ? revCalcState.myMove : revCalcState.oppMove];
   if (!move) return '';
   const options = revCalcState.observedMoveOptions?.[role] || {};
   const select = (...args) => rcObservationSelect(role,...args);
-  const controls = [], overrides = [];
-  const charge = move.flags?.charge || ['futuresight','doomdesire'].includes(move.id);
-  const actions = [['auto','기술 조건 적용'],['landed','기술 실행·적중'],['skipped','실패·풀죽음 등 미행동'],['switched','앞선 기술 뒤 교체로 대면 종료']];
-  if (charge) {
-    actions[0][1] = '첫 사용 조건 적용';
-    actions.push(['charging','준비·예약 턴']);
-  }
-  (charge ? controls : overrides).push(select('actionResult','관측한 행동',actions,options.actionResult || 'auto'));
-  if (move.cat !== 'Status') {
-    overrides.push(select('moveType', '기술 타입', [['','자동'], ...BATTLE_TYPES.map(t => [t, TYPE_KO[t]])], options.moveType || ''));
-    if (canEditMovePower(move)) {
-      const key = role === 'my' ? 'myMoveBp' : 'oppMoveBp';
-      overrides.push(RotomUI.field('기술 위력', RotomUI.number({'data-rc-action':key, min:0, max:999, value:revCalcState[key], placeholder:String(move.bp || '자동')})));
-    }
-  }
+  const controls = [];
   if (move.id === 'ragefist') controls.push(select('timesAttacked','등장 후 맞은 횟수',Array.from({length:7},(_,i)=>[i,i===6?'6회 이상':i+'회']),options.timesAttacked || 0));
   if (move.mh) {
     const [min, max] = moveHitCountRange(move);
-    controls.push(select('hitCount', '관측 적중 횟수', [['', '미확인'], ...Array.from({ length: max - min + 1 }, (_, i) => [min + i, `${min + i}회`])], options.hitCount));
+    if (min < max) controls.push(select('hitCount', '관측 적중 횟수', [['', '미확인'], ...Array.from({ length: max - min + 1 }, (_, i) => [min + i, `${min + i}회`])], options.hitCount));
   }
   if (move.variableBpKind === 'fickleBeam') controls.push(select('fickleBeamMode', '변덕레이저 강화', [['auto','미확인'],['normal','일반'],['boosted','강화 관측']], options.fickleBeamMode || 'auto'));
   if (move.variableBpKind === 'stockpile') controls.push(select('stockpileCount', '비축 횟수', [['','선택'],[1,'1회'],[2,'2회'],[3,'3회']], options.stockpileCount));
   if (move.fixedDamageKind === 'receivedDamage') controls.push('<p class="rc-mini-note">먼저 받은 공격의 마지막 적중 피해로 반격을 계산합니다.</p>');
   const attack = role === 'my' ? 'dealt' : 'received';
-  if (move.cat !== 'Status') overrides.push(RotomUI.check('급소',{
+  if (move.cat !== 'Status' && !move.fixedDamageKind && !move.ohko && !move.willCrit) controls.push(RotomUI.check('급소',{
     'data-rc-observed-field':attack, 'data-rc-field-key':'isCritical', checked:revCalcState.observedFields[attack].isCritical,
   }));
-  const primary = controls.length ? `<div class="rc-option-fields">${controls.join('')}</div>` : '';
-  return primary + (overrides.length ? `<details class="rc-move-overrides" data-rc-options="${role}" data-move-id="${escapeHTML(move.id)}" ${expanded ? 'open' : ''}>
-    <summary class="ui-disclosure"><span data-rc-options-label>기술 조건</span>${RotomUI.icon('chevron')}</summary>
-    <div class="rc-option-fields">${overrides.join('')}</div></details>` : '');
-}
-
-function rcUpdateMoveOverrideSummary(details) {
-  const labels = [];
-  for (const field of details.querySelectorAll('select,input')) {
-    if (field.type === 'checkbox') {
-      if (field.checked) labels.push(field.labels[0].textContent.trim());
-    } else if (field.value && field.value !== 'auto') {
-      labels.push(field.tagName === 'SELECT' ? field.selectedOptions[0].text : '위력 ' + field.value);
-    }
-  }
-  details.querySelector('[data-rc-options-label]').textContent = ['기술 조건', ...labels].join(' · ');
+  return controls.length ? `<div class="rc-action-options">${controls.join('')}</div>` : '';
 }
 
 function rcRenderObservationConditions(role, title) {
@@ -151,13 +122,12 @@ function renderRevCalcInputs() {
   rcSetStagePanelState('rc-input-panel',ready ? 'ready' : 'locked');
   if (!ready) { renderTrustedHTML(container,'<div class="empty-state">양쪽 포켓몬을 선택하세요.</div>'); return; }
   rcNormalizeObservedMyMove();
-  const openSections = new Map([...container.querySelectorAll('[data-rc-options][open]')].map(el => [el.dataset.rcOptions, el.dataset.moveId]));
   const fieldOpen = container.querySelector('.rc-extra-observation')?.open;
   renderTrustedHTML(container,`
-    <div class="section-heading"><h3>회복 후 남은 HP</h3></div>
+    <div class="section-heading"><h3>${['my','opp'].some(role => revCalcState.observedMoveOptions[role].actionResult === 'switched') ? '교체 직전 남은 HP' : '회복 후 남은 HP'}</h3></div>
     <div class="rc-input-grid">
-      <section class="rc-action-block"><h3>내 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('myMove',revCalcState.myMove)}</div>${RotomUI.field('상대 남은 HP (%)',RotomUI.number({'data-rc-action':'observedTheirPct',value:revCalcState.observedTheirPct,min:0,max:100,placeholder:'0~100'}))}</div>${rcRenderObservationMoveOptions('my',openSections.get('my') === revCalcState.myMove)}</section>
-      <section class="rc-action-block"><h3>상대 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('oppMove',revCalcState.oppMove)}</div>${RotomUI.field('내 남은 HP',RotomUI.number({'data-rc-action':'observedMyHp',value:revCalcState.observedMyHp,min:0,max:calcStats(my).hp,placeholder:'실수치'}))}</div>${rcRenderObservationMoveOptions('opp',openSections.get('opp') === revCalcState.oppMove)}</section>
+      <section class="rc-action-block"><h3>내 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('myMove',revCalcState.myMove)}</div>${RotomUI.field(revCalcState.observedMoveOptions.opp.actionResult === 'switched' ? '교체 직전 상대 HP (%)' : '상대 남은 HP (%)',RotomUI.number({'data-rc-action':'observedTheirPct',value:revCalcState.observedTheirPct,min:0,max:100,placeholder:'0~100'}))}</div>${rcRenderObservationMoveOptions('my')}</section>
+      <section class="rc-action-block"><h3>상대 공격</h3><div class="rc-observed-row"><div class="form-field"><span>사용 기술</span>${rcRenderMoveCombobox('oppMove',revCalcState.oppMove)}</div>${RotomUI.field(revCalcState.observedMoveOptions.my.actionResult === 'switched' ? '교체 직전 내 HP' : '내 남은 HP',RotomUI.number({'data-rc-action':'observedMyHp',value:revCalcState.observedMyHp,min:0,max:calcStats(my).hp,placeholder:'실수치'}))}</div>${rcRenderObservationMoveOptions('opp')}</section>
     </div>
     <div class="rc-facts-grid">${RotomUI.field('행동 순서',RotomUI.select(rcTurnOrderOptions().map(s=>[s.id,s.label]),revCalcState.turnOrder,{'data-rc-action':'turnOrder'}))}<div class="form-field"><span>관측 도구</span>${rcRenderOppItemCombobox(revCalcState.oppItemKnown)}</div>${RotomUI.field('관측 특성',RotomUI.select([['unknown','미관측'],...rcPokemonAbilityIds(oppP).map(id=>[id,abName(AbilityById[id] || {name:id})])],revCalcState.oppAbilityKnown,{'data-rc-action':'oppAbilityKnown'}))}</div>
     <details class="field-panel ui-surface rc-extra-observation" ${fieldOpen ? 'open' : ''}><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon('settings')}필드 · 포켓몬 조건</span>${RotomUI.icon('chevron')}</summary><div class="rc-extra-body">
@@ -165,7 +135,6 @@ function renderRevCalcInputs() {
       <div class="field-checks">${RotomUI.check('트릭룸',{'data-rc-field':'trickRoom',checked:!!revCalcState.field.trickRoom})}${RotomUI.check('중력',{'data-rc-field':'isGravity',checked:!!revCalcState.field.isGravity})}</div>
       <div class="rc-input-grid">${rcRenderObservationConditions('dealt','내 공격 조건')}${rcRenderObservationConditions('received','상대 공격 조건')}</div>
     </div></details>`);
-  container.querySelectorAll('[data-rc-options]').forEach(rcUpdateMoveOverrideSummary);
   rcWireMoveComboboxes(container);
   rcWireOppItemComboboxes(container);
 }
@@ -340,4 +309,4 @@ function renderRevCalcAll() {
 
 // === 콤보박스 / 이벤트 ===
 
-export { rcRenderStartConditions, rcSetStagePanelState, renderRevCalcMy, renderRevCalcOpp, rcRenderObservationMoveOptions, rcUpdateMoveOverrideSummary, renderRevCalcInputs, rcResultRange, rcRenderFollowupMoveChip, rcRenderNextStateSummary, rcRenderCandidateHeader, renderRevCalcResults, renderRevCalcAll };
+export { rcRenderStartConditions, rcSetStagePanelState, renderRevCalcMy, renderRevCalcOpp, rcRenderObservationMoveOptions, renderRevCalcInputs, rcResultRange, rcRenderFollowupMoveChip, rcRenderNextStateSummary, rcRenderCandidateHeader, renderRevCalcResults, renderRevCalcAll };

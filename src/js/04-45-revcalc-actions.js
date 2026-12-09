@@ -1,13 +1,13 @@
 import { confirmUiReplacement } from './01-18-confirm.js';
 import { toolStatApplyPointValue, toolStatApplyRankDelta, toolStatNormalizePointInputValue, toolStatShouldCommitPointInput } from './01-20-html-structure.js';
-import { validMoveHitCount, AbilityById, ItemById, MoveById, NATURE_BY_ID, calcMaxHp, PokemonById, abName, itName } from './01-core.js';
+import { AbilityById, ItemById, NATURE_BY_ID, calcMaxHp, PokemonById, abName, itName } from './01-core.js';
 import { makeCalcState } from './03-40-calc-entry-effects.js';
 import { battleHp } from './02-hit-state.js';
 import { calcNatureLabel, cloneCalcValue, makeSideState, setSideCurrentHp } from './03-10-calc-state.js';
 import { calcAbilityOptionDataForPokemon, calcItemOptionData, calcNatureOptionData } from './03-20-calc-combobox.js';
-import { RC_MOVESET_SIZE, rcDefaultField, rcEnsureMoveInSet, rcForecastKey, rcItemCandidateCountLabel, rcMoveSet, rcNextMyRanks, rcNextOpponentRanks, rcSetMovePickerValue, rcResetItemCandidatesForOpponent, revCalcState } from './04-40-revcalc-state.js';
+import { RC_MOVESET_SIZE, rcDefaultField, rcForecastKey, rcItemCandidateCountLabel, rcNextMyRanks, rcNextOpponentRanks, rcResetItemCandidatesForOpponent, revCalcState } from './04-40-revcalc-state.js';
 import { rcAnalysisCache, rcAnalysisCacheKey, rcAnalyzeCachedAsync, rcCancelAnalysis } from './04-42-revcalc-candidates.js';
-import { rcUpdateMoveOverrideSummary, renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcOpp, renderRevCalcResults } from './04-43-revcalc-render.js';
+import { renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcOpp, renderRevCalcResults } from './04-43-revcalc-render.js';
 import { rcDefaultKnownOpponentItemForPokemon, rcFieldInputValue, rcSyncInputsFromDom } from './04-44-revcalc-events.js';
 
 /* Reverse calculator input actions, analysis trigger, and calculator handoff. */
@@ -112,11 +112,10 @@ function rcComboSearchMatches(query, option) {
 function rcSideConditions(side) {
   return {
     disguiseBroken: !!side.disguiseBroken, forcedGrounded: !!side.forcedGrounded, tailwind: !!side.tailwind,
-    flashFireActive: !!side.flashFireActive, timesAttacked: Number(side.timesAttacked) || 0, stockpileCount: Number(side.stockpileCount) || 0,
+    flashFireActive: !!side.flashFireActive,
     bondTriggered: !!side.bondTriggered, noReserve: !!side.noReserve,
     proteanUsed: !!side.proteanUsed, electricCharged: !!side.electricCharged,
     ...(side.types?.length ? { types: [...side.types] } : {}),
-    fickleBeamMode: side.fickleBeamMode || 'auto',
   };
 }
 
@@ -126,12 +125,10 @@ function loadSideToRevCalc(sideKey, { render = true } = {}) {
   const src = calc[sideKey];
   rcNewObservation({ render: false });
   revCalcState.my = cloneCalcValue(src);
+  for (const key of ['timesAttacked', 'stockpileCount', 'fickleBeamMode']) delete revCalcState.my[key];
   revCalcState.nextMyRanks = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, ...(src.ranks || {}) };
   revCalcState.myMoveSet = [...(src.moves || [])].slice(0, RC_MOVESET_SIZE);
   while (revCalcState.myMoveSet.length < RC_MOVESET_SIZE) revCalcState.myMoveSet.push('');
-  revCalcState.myMove = revCalcState.myMoveSet.find(id => MoveById[id]?.cat !== 'Status') || '';
-  const slot = src.moves.indexOf(revCalcState.myMove);
-  revCalcState.myMoveBp = src.moveBpOverrides[slot] ?? '';
   const otherKey = sideKey === 'atk' ? 'def' : 'atk';
   const other = calc[otherKey];
   revCalcState.opp.pokemonIdx = other.pokemonIdx;
@@ -141,17 +138,13 @@ function loadSideToRevCalc(sideKey, { render = true } = {}) {
   revCalcState.oppItemKnown = 'unknown';
   revCalcState.oppAbilityKnown = 'unknown';
   revCalcState.observedMoveOptions = { my: rcSideConditions(src), opp: rcSideConditions(other) };
-  const move = MoveById[revCalcState.myMove];
-  revCalcState.observedMoveOptions.my.moveType = src.moveTypeOverrides[slot] || '';
-  const hits = validMoveHitCount(move, src.moveHitCounts[slot]);
-  if (hits) revCalcState.observedMoveOptions.my.hitCount = hits;
   if (PokemonById[other.pokemonIdx]) {
     revCalcState.oppStartHpPct = Math.ceil(battleHp(other) * 10000 / calcMaxHp(other)) / 100;
   }
   const direction = revCalcState.observedFields[sideKey === 'atk' ? 'dealt' : 'received'];
   direction.defReflect = !!calc.field.defReflect;
   direction.defLightScreen = !!calc.field.defLightScreen;
-  revCalcState.observedFields.dealt.isCritical = !!src.moveCriticalOverrides[slot];
+  revCalcState.knownOppMoves = [...(other.moves || [])].slice(0, RC_MOVESET_SIZE);
   revCalcState.results = null;
   revCalcState.resultsStale = false;
   rcResetItemCandidatesForOpponent();
@@ -193,11 +186,7 @@ function bind0445RevcalcActions() {
   if (bind0445RevcalcActionsBound) return;
   bind0445RevcalcActionsBound = true;
   for (const type of ['input', 'change', 'click']) document.getElementById('page-revcalc')?.addEventListener(type, e => {
-    if (type !== 'click') {
-      rcReadExtraObservationInput(e.target);
-      const overrides = e.target.closest('[data-rc-options]');
-      if (overrides) rcUpdateMoveOverrideSummary(overrides);
-    }
+    if (type !== 'click') rcReadExtraObservationInput(e.target);
     clearTimeout(rcInputRefreshTimer);
     rcInputRefreshTimer = setTimeout(() => { if (rcInvalidateChangedObservation()) renderRevCalcResults(); }, 0);
   });
@@ -233,35 +222,11 @@ function bind0445RevcalcActions() {
       return;
     }
     if (t.dataset.rcAction === 'oppStatus') { revCalcState.opp.status = t.value; return; }
-    if (t.dataset.rcAction === 'myMove') {
-      rcSetMovePickerValue('myMove', t.value);
-      rcEnsureMoveInSet(t.value);
-      renderRevCalcInputs();
-      renderRevCalcResults();
-      return;
-    }
-    if (t.dataset.rcAction === 'oppMove') {
-      rcSetMovePickerValue('oppMove', t.value);
-      renderRevCalcInputs();
-      return;
-    }
     if (t.dataset.rcAction === 'predictedOppMove') {
       revCalcState.predictedOppMove = t.value;
       renderRevCalcResults();
       return;
     }
-    if (t.dataset.rcMoveslot !== undefined) {
-      const idx = parseInt(t.dataset.rcMoveslot, 10);
-      if (Number.isInteger(idx) && idx >= 0 && idx < RC_MOVESET_SIZE) {
-        rcMoveSet()[idx] = t.value;
-        if (!revCalcState.myMove && t.value) revCalcState.myMove = t.value;
-        renderRevCalcInputs();
-        renderRevCalcResults();
-      }
-      return;
-    }
-    if (t.dataset.rcAction === 'myMoveBp') { revCalcState.myMoveBp = t.value; return; }
-    if (t.dataset.rcAction === 'oppMoveBp') { revCalcState.oppMoveBp = t.value; return; }
     if (t.dataset.rcAction === 'observedTheirPct') { revCalcState.observedTheirPct = t.value; return; }
     if (t.dataset.rcAction === 'observedMyHp') { revCalcState.observedMyHp = t.value; return; }
     if (t.dataset.rcAction === 'turnOrder') { revCalcState.turnOrder = t.value; renderRevCalcInputs(); return; }
