@@ -176,41 +176,26 @@ function toggleTypeFilter(t) {
 function renderTypeFilter() {
   const el = document.getElementById('dexTypeFilter');
   if (!el) return;
-  el.dataset.category = currentDex;
-  if (currentDex === 'pokemon' || currentDex === 'moves') {
-    el.hidden = false;
-    const isAll = dexTypeFilter.length === 0;
-    const all = uiButton('전체', {
-      class: `ui-button ui-button--filter type-filter-btn ${isAll ? 'active' : ''}`,
-      'data-filter-type': '', 'aria-pressed': String(isAll),
-    });
-    const buttons = BATTLE_TYPES.map(t => {
-      const active = dexTypeFilter.includes(t);
-      return uiButton(TYPE_KO[t], {
-        class: `ui-button ui-button--filter type-filter-btn type-pill-mini ${active ? 'active' : ''}`,
-        'data-filter-type': t, 'aria-pressed': String(active),
-        title: TYPE_KO[t],
-      });
-    }).join('');
+  el.hidden = currentDex === 'abilities';
+  if (el.hidden) return;
+  const items = currentDex === 'items';
+  if (el.dataset.category !== currentDex || !el.childElementCount) {
+    el.dataset.category = currentDex;
+    const keys = items ? ITEM_CATEGORY_ORDER : BATTLE_TYPES;
+    const labels = items ? ITEM_CATEGORY_LABEL : TYPE_KO;
+    const attr = items ? 'data-filter-itemcat' : 'data-filter-type';
+    const buttons = ['', ...keys].map(key => uiButton(`<span>${key ? escapeHTML(labels[key]) : '전체'}</span>`, {
+      class:'ui-button ui-button--filter type-filter-btn',
+      [attr]:key,
+    })).join('');
     const limit = currentDex === 'pokemon' ? '<span class="dex-filter-limit">최대 2개</span>' : '';
-    renderTrustedHTML(el, `${all}${buttons}${limit}`);
-  } else if (currentDex === 'items') {
-    el.hidden = false;
-    const isAll = dexItemCategory === null;
-    const all = uiButton('전체', {
-      class: `ui-button ui-button--filter type-filter-btn ${isAll ? 'active' : ''}`,
-      'data-filter-itemcat': '', 'aria-pressed': String(isAll),
-    });
-    const buttons = ITEM_CATEGORY_ORDER.map(cat => {
-      const active = dexItemCategory === cat;
-      return uiButton(ITEM_CATEGORY_LABEL[cat], {
-        class: `ui-button ui-button--filter type-filter-btn ${active ? 'active' : ''}`,
-        'data-filter-itemcat': cat, 'aria-pressed': String(active),
-      });
-    }).join('');
-    renderTrustedHTML(el, `${all}${buttons}`);
-  } else {
-    el.hidden = true;
+    renderTrustedHTML(el,buttons + limit);
+  }
+  for (const button of el.querySelectorAll('.type-filter-btn')) {
+    const key = items ? button.dataset.filterItemcat : button.dataset.filterType;
+    const selected = items ? key === (dexItemCategory || '') : (key ? dexTypeFilter.includes(key) : !dexTypeFilter.length);
+    button.setAttribute('aria-pressed',String(selected));
+    button.classList.toggle('active',selected);
   }
 }
 
@@ -457,7 +442,6 @@ function bind0410Dex() {
       resetDexListPosition();
       renderTypeFilter();
       renderDexContent(dexSearchEl?.value || '');
-      document.querySelector(`#dexTypeFilter [data-filter-type="${t}"]`)?.focus({ preventScroll: true });
       return;
     }
     const catBtn = e.target.closest('[data-filter-itemcat]');
@@ -469,7 +453,6 @@ function bind0410Dex() {
       resetDexListPosition();
       renderTypeFilter();
       renderDexContent(dexSearchEl?.value || '');
-      document.querySelector(`#dexTypeFilter [data-filter-itemcat="${c}"]`)?.focus({ preventScroll: true });
       return;
     }
   });

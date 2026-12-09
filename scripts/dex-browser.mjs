@@ -359,6 +359,17 @@ async function main() {
 
     const report = [];
     await client.evaluate("activateMainPage('dex', { updateHash: true })", true);
+    check(await client.evaluate(`(() => {
+      const button = document.querySelector('#dexTypeFilter [data-filter-type="Normal"]');
+      const width = button.getBoundingClientRect().width;
+      button.focus();
+      button.click();
+      const selected = button.isConnected && document.activeElement === button &&
+        button.getAttribute('aria-pressed') === 'true' && getComputedStyle(button).boxShadow === 'none' &&
+        button.getBoundingClientRect().width === width;
+      button.click();
+      return selected && button.getAttribute('aria-pressed') === 'false' && document.activeElement === button;
+    })()`), 'toggling a type keeps its width and its original focused button');
     await client.evaluate("openDexDetailPage('pokemon','charizard')");
     for (const category of ['Physical', 'Special', 'Status', '']) {
       await client.evaluate(`document.querySelector('#dexFullPageDetail [data-learnset-category="${category}"]').click()`);

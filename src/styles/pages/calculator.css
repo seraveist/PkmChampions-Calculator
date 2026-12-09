@@ -1,7 +1,11 @@
 /* Calculator layout. Participant and picker appearance is shared with every menu. */
 .battle-grid { --participant-gap:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--participant-gap);position:relative; }
 .battle-grid .ui-panel-body { padding:18px 22px 14px; }
-.battle-grid .participant-actions { margin-top:8px; }
+.battle-grid .participant-actions { margin-top:8px;--action-bg:var(--input);--action-edge:var(--line); }
+.battle-grid .participant-actions .ui-label-action { border-radius:var(--ui-radius);font-size:var(--text-label); }
+.battle-grid .budget { margin-left:auto; }
+.battle-grid .side-top .icon-button { --button-height:36px;--ui-icon-size:16px;color:var(--muted); }
+@media(hover:hover) { .battle-grid .participant-actions .ui-label-action:hover { background:var(--color-surface-muted); } }
 .swap-button { --button-height:40px;--button-radius:50%;--button-bg:var(--panel);position:absolute;left:50%;top:112px;transform:translateX(-50%);border:1px solid var(--color-control-edge);box-shadow:0 0 0 5px var(--canvas);width:40px;z-index:1; }
 .swap-button:active { --button-bg:var(--color-control-tint);border-color:var(--color-control-selected); }
 .calc-field-checks { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:0 14px 14px; }
@@ -70,6 +74,7 @@
   .calc-field-checks { grid-template-columns:minmax(0,1fr); }
   .calc-condition-options { --check-height:44px; }
   .battle-grid .ui-panel-body { padding:14px; }
+  .battle-grid .side-top .icon-button { --button-height:44px; }
   .move-rows { --result-padding:14px;grid-template-columns:minmax(0,1fr) max-content 36px;column-gap:10px; }
   .move-row { row-gap:8px;padding-block:13px; }
   .move-settings-button { min-width:36px; }

@@ -361,6 +361,14 @@ async function main() {
     check(await client.evaluate("!document.getElementById('matchupMeta') && !document.getElementById('data-meta-threats') && typeof META_THREATS==='undefined'"),'fixed-opponent evaluation is absent');
     await client.evaluate("matchupSetSlotPokemon(0,'charizard');renderMatchupSlots();renderMatchupTable()");
     check(await client.evaluate("document.querySelectorAll('#matchupBody tr').length===18 && document.querySelectorAll('#matchupHead th').length===3"),'one Pokemon shows all 18 defense rows');
+    check(await client.evaluate(`(() => {
+      const slot = document.querySelector('.matchup-slot.filled');
+      const picker = slot.querySelector('.matchup-cb-input');
+      const clear = slot.querySelector('.matchup-slot-clear');
+      const rect = clear.getBoundingClientRect();
+      return picker.querySelector('.matchup-identity .type-list').childElementCount === 2 &&
+        !picker.contains(clear) && rect.width >= 44 && rect.height >= 44;
+    })()`), 'types belong to the selected Pokemon and clear is a separate full-size target');
     await client.evaluate("document.querySelector('[data-matchup-mode=coverage]').click()");
     check(await client.evaluate("document.getElementById('matchupAttackTypes').innerText.includes('공격 기술을 입력') && !document.querySelector('.coverage-miss') && document.querySelectorAll('.matchup-coverage-card').length===1"),'empty moves display an input prompt and only selected Pokemon get move cards');
     await client.evaluate("(() => {document.querySelector('.matchup-move-input').click();const input=document.querySelector('.picker-dialog input');input.value='웨더볼';input.dispatchEvent(new Event('input',{bubbles:true}));})()");
