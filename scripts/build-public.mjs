@@ -71,7 +71,7 @@ writeStaticFile('404.html', `<!DOCTYPE html>
     <section class="ui-panel" aria-labelledby="notFoundTitle">
       <h1 id="notFoundTitle" class="ui-panel-title">페이지를 찾을 수 없습니다</h1>
       <p>주소를 다시 확인하거나 계산기 첫 화면으로 돌아가 주세요.</p>
-      <p><a class="btn primary" href="/">계산기로 돌아가기</a></p>
+      <p><a class="ui-label-action" href="/">계산기로 돌아가기</a></p>
     </section>
   </main>
 </body>

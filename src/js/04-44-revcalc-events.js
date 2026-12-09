@@ -508,7 +508,7 @@ function rcOppItemLabel(itemId) {
 function rcRenderOppItemCombobox(itemId) {
   return `
     <div class="combobox rc-opp-item-combobox">
-      <button type="button" class="ui-button ui-select-trigger cb-trigger cb-input rc-opp-item-input" data-rc-opp-item="known" value="${escapeHTML(rcOppItemLabel(itemId))}"><span class="ui-select-content picker-label">${escapeHTML(rcOppItemLabel(itemId))}</span>${RotomUI.icon('chevron')}</button>
+      <button type="button" class="ui-button ui-select-trigger ui-field-trigger cb-trigger cb-input rc-opp-item-input" aria-label="관측 도구: ${escapeHTML(rcOppItemLabel(itemId))}" data-rc-opp-item="known" value="${escapeHTML(rcOppItemLabel(itemId))}"><span class="ui-select-content picker-label">${escapeHTML(rcOppItemLabel(itemId))}</span>${RotomUI.icon('chevron')}</button>
       <div class="combobox-options"></div>
     </div>
   `;

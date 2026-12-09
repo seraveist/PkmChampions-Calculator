@@ -59,9 +59,7 @@ function rcRenderObservationMoveOptions(role) {
   const side = role === 'my' ? revCalcState.my : revCalcState.opp;
   const options = revCalcState.observedMoveOptions?.[role] || {};
   const select = (key,label,choices,current) => RotomUI.field(label,RotomUI.select(choices,current,{'data-rc-move-option':key,'data-rc-role':role}));
-  const controls = [RotomUI.check('순풍',{'data-rc-move-option':'tailwind','data-rc-role':role,checked:!!(options.tailwind ?? side.tailwind)})];
-  if (rcPokemonAbilityIds(PokemonById[side.pokemonIdx]).includes('flashfire'))
-    controls.push(RotomUI.check('타오르는불꽃 발동',{'data-rc-move-option':'flashFireActive','data-rc-role':role,checked:!!(options.flashFireActive ?? side.flashFireActive)}));
+  const controls = [];
   if (['mimikyu','eiscue'].includes(side.pokemonIdx)) controls.push(select('disguiseBroken',side.pokemonIdx === 'eiscue' ? '아이스페이스 상태' : '탈 상태',[['','온전함'],['broken','이미 깨짐']], options.disguiseBroken ? 'broken' : ''));
   if (side.types?.includes('Flying') || PokemonById[side.pokemonIdx]?.types?.includes('Flying') ||
       rcPokemonAbilityIds(PokemonById[side.pokemonIdx]).some(id => AbilityById[id]?.grounded === false) ||
@@ -89,7 +87,29 @@ function rcRenderObservationMoveOptions(role) {
   if (move.variableBpKind === 'fickleBeam') controls.push(select('fickleBeamMode', '변덕레이저 강화', [['auto','미확인'],['normal','일반'],['boosted','강화 관측']], options.fickleBeamMode || 'auto'));
   if (move.variableBpKind === 'stockpile') controls.push(select('stockpileCount', '비축 횟수', [['','선택'],[1,'1회'],[2,'2회'],[3,'3회']], options.stockpileCount));
   if (move.fixedDamageKind === 'receivedDamage') controls.push('<p class="rc-mini-note">먼저 받은 공격의 마지막 적중 피해로 반격을 계산합니다.</p>');
-  return controls.length ? `<div class="rc-toggle-grid ui-control-grid">${controls.join('')}</div>` : '';
+  return controls.join('');
+}
+
+function rcRenderObservationConditions(role, title) {
+  const sideKey = role === 'dealt' ? 'my' : 'opp';
+  const side = revCalcState[sideKey];
+  const options = revCalcState.observedMoveOptions?.[sideKey] || {};
+  const flag = (key, label) => RotomUI.check(label, {
+    'data-rc-move-option':key, 'data-rc-role':sideKey, checked:!!(options[key] ?? side[key]),
+  });
+  const checks = [flag('tailwind', '순풍')];
+  for (const [key, label] of [['defReflect','리플렉터'], ['defLightScreen','빛의장막'], ['isCritical','급소']]) {
+    checks.push(RotomUI.check(label, {
+      'data-rc-observed-field':role, 'data-rc-field-key':key, checked:revCalcState.observedFields[role][key],
+    }));
+  }
+  if (rcPokemonAbilityIds(PokemonById[side.pokemonIdx]).includes('flashfire')) {
+    checks.push(flag('flashFireActive', '타오르는불꽃 발동'));
+  }
+  const fields = rcRenderObservationMoveOptions(sideKey);
+  return `<section class="rc-observation-conditions" aria-labelledby="rc-conditions-${role}"><h4 id="rc-conditions-${role}">${title}</h4>
+    <div class="field-checks">${checks.join('')}</div>
+    ${fields ? `<div class="rc-option-fields">${fields}</div>` : ''}</section>`;
 }
 
 function renderRevCalcInputs() {
@@ -100,7 +120,6 @@ function renderRevCalcInputs() {
   rcSetStagePanelState('rc-input-panel',ready ? 'ready' : 'locked');
   if (!ready) { renderTrustedHTML(container,'<div class="empty-state">양쪽 포켓몬을 선택하세요.</div>'); return; }
   rcNormalizeObservedMyMove();
-  const conditions=(role,title)=>`<div class="rc-observation-conditions"><h4>${title}</h4>${rcRenderObservationMoveOptions(role === 'dealt' ? 'my' : 'opp')}<div class="field-checks">${[['defReflect','리플렉터'],['defLightScreen','빛의장막'],['isCritical','급소']].map(([key,label])=>RotomUI.check(label,{'data-rc-observed-field':role,'data-rc-field-key':key,checked:revCalcState.observedFields[role][key]})).join('')}</div></div>`;
   renderTrustedHTML(container,`
     <div class="section-heading"><h3>회복 후 남은 HP</h3></div>
     <div class="rc-input-grid">
@@ -111,7 +130,7 @@ function renderRevCalcInputs() {
     <details class="field-panel ui-surface rc-extra-observation"><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon('settings')}필드 · 추가 관측</span>${RotomUI.icon('chevron')}</summary><div class="rc-extra-body">
       <div class="form-grid">${RotomUI.field('날씨',RotomUI.select(CALC_WEATHER_OPTIONS.map(s=>[s.id,s.label]),revCalcState.field.weather,{'data-rc-field':'weather'}))}${RotomUI.field('필드',RotomUI.select(CALC_TERRAIN_OPTIONS.map(s=>[s.id,s.label]),revCalcState.field.terrain,{'data-rc-field':'terrain'}))}</div>
       <div class="field-checks">${RotomUI.check('트릭룸',{'data-rc-field':'trickRoom',checked:!!revCalcState.field.trickRoom})}${RotomUI.check('중력',{'data-rc-field':'isGravity',checked:!!revCalcState.field.isGravity})}</div>
-      <div class="rc-input-grid">${conditions('dealt','내 공격 조건')}${conditions('received','상대 공격 조건')}</div>
+      <div class="rc-input-grid">${rcRenderObservationConditions('dealt','내 공격 조건')}${rcRenderObservationConditions('received','상대 공격 조건')}</div>
     </div></details>`);
   rcWireMoveComboboxes(container);
   rcWireOppItemComboboxes(container);

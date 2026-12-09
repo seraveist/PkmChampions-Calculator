@@ -185,7 +185,7 @@ function renderTypeFilter() {
     const labels = items ? ITEM_CATEGORY_LABEL : TYPE_KO;
     const attr = items ? 'data-filter-itemcat' : 'data-filter-type';
     const buttons = ['', ...keys].map(key => uiButton(`<span>${key ? escapeHTML(labels[key]) : '전체'}</span>`, {
-      class:'ui-button ui-button--filter type-filter-btn',
+      class:'ui-button ui-button--filter ui-check-filter type-filter-btn',
       [attr]:key,
     })).join('');
     const limit = currentDex === 'pokemon' ? '<span class="dex-filter-limit">최대 2개</span>' : '';

@@ -175,9 +175,9 @@
 
     <section id="page-matchup" class="page page-frame tool-page" role="tabpanel" aria-labelledby="nav-matchup" aria-hidden="true" hidden>
       <div class="page-heading"><h2>상성표</h2><button type="button" class="ui-label-action" data-party-import-target="matchup">파티 불러오기</button></div>
-      <div class="matchup-mode-tabs" id="matchupModeTabs" aria-label="상성표 모드" role="tablist">
-        <button type="button" class="ui-button ui-button--filter matchup-mode-btn active" data-matchup-mode="defense" role="tab" aria-selected="true" tabindex="0">방어 일관성</button>
-        <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 타점</button>
+      <div class="matchup-mode-tabs ui-page-tabs" id="matchupModeTabs" aria-label="상성표 모드" role="tablist">
+        <button type="button" class="ui-button ui-page-tab matchup-mode-btn active" id="matchup-tab-defense" aria-controls="matchupDefense" data-matchup-mode="defense" role="tab" aria-selected="true" tabindex="0">방어 일관성</button>
+        <button type="button" class="ui-button ui-page-tab matchup-mode-btn" id="matchup-tab-coverage" aria-controls="matchupAttack" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 타점</button>
       </div>
       <details class="field-panel ui-surface matchup-editor" id="matchupEditor" open>
         <summary class="ui-disclosure"><strong id="matchupEditorLabel">파티 편집</strong><span class="muted" id="matchupEditorCount"></span><span data-ui-icon="chevron"></span></summary>
@@ -192,10 +192,10 @@
       </details>
       <section class="matchup-results-panel">
         <div class="section-heading"><h3 id="matchupTableTitle">방어 일관성</h3><span class="matchup-cell-detail muted" id="matchupCellDetail" role="status"></span></div>
-        <div class="matchup-table-wrap" id="matchupDefense" role="region" aria-labelledby="matchupTableTitle" tabindex="0">
+        <div class="matchup-table-wrap" id="matchupDefense" role="tabpanel" aria-labelledby="matchup-tab-defense" tabindex="0">
           <table class="ui-data-table matchup-table" id="matchupTable"><colgroup><col class="matchup-type-col"><col class="matchup-count-col"><col id="matchupPartyCols"></colgroup><thead id="matchupHead"></thead><tbody id="matchupBody"></tbody></table>
         </div>
-        <div id="matchupAttack" hidden>
+        <div id="matchupAttack" role="tabpanel" aria-labelledby="matchup-tab-coverage" hidden>
           <div id="matchupAttackTypes" class="matchup-attack-types ui-surface" role="group" aria-labelledby="matchupTableTitle"></div>
           <div id="matchupAttackDetail" aria-live="polite"></div>
         </div>
@@ -205,11 +205,11 @@
 
     <section id="page-dex" class="page page-frame dex-surface" role="tabpanel" aria-labelledby="nav-dex" aria-hidden="true" hidden>
       <div class="page-heading"><h2>도감</h2></div>
-      <div class="dex-nav" aria-label="도감 분류" role="tablist">
-        <button type="button" id="dex-tab-pokemon" class="ui-button dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
-        <button type="button" id="dex-tab-moves" class="ui-button dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
-        <button type="button" id="dex-tab-abilities" class="ui-button dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
-        <button type="button" id="dex-tab-items" class="ui-button dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
+      <div class="dex-nav ui-page-tabs" aria-label="도감 분류" role="tablist">
+        <button type="button" id="dex-tab-pokemon" class="ui-button ui-page-tab dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
+        <button type="button" id="dex-tab-moves" class="ui-button ui-page-tab dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
+        <button type="button" id="dex-tab-abilities" class="ui-button ui-page-tab dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
+        <button type="button" id="dex-tab-items" class="ui-button ui-page-tab dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
       </div>
       <div class="dex-control-body dex-control-panel ui-panel">
         <div class="dex-filter-frame">

@@ -394,10 +394,15 @@ async function main() {
     check(await client.evaluate("dexFullPageCtx.learnsetFilter.type===null && dexFullPageCtx.learnsetFilter.category===null"), 'a newly opened Pokemon starts with all moves');
     await client.evaluate("openDexDetailPage('move','knockoff')");
     check(await client.evaluate("document.getElementById('dexFullPageBody').innerText.includes('메가스톤 제외') && document.getElementById('dexFullPageBody').innerText.includes('PP') && !document.getElementById('dexFullPageBody').innerText.includes('플래그')"), 'move detail shows PP, corrected conditions and readable traits');
-    await client.evaluate("state.atk=makeSideState('garchomp');state.def=makeSideState('charizard');state.field=makeFieldState();state.atk.moves=['flamethrower','rockslide'];state.atk.moveBpOverrides=[200,150,null,null];state.atk.moveTypeOverrides=['Fire','Ice',null,null];state.atk.moveCriticalOverrides=[true,true,false,false];state.atk.moveHitCounts=[5,3,null,null];openDexDetailPage('move','earthquake');document.querySelector('#dexFullPageDetail [data-dex-apply=move-0]').click()");
-    await waitFor(()=>client.evaluate("document.getElementById('page-calc').classList.contains('active')")).catch(error=>{ throw new Error(error.message+' | '+browserErrors.join(' | ')); });
-    check(await client.evaluate("state.atk.moves[0]==='earthquake' && state.atk.moveBpOverrides[0]===null && state.atk.moveTypeOverrides[0]===null && !state.atk.moveCriticalOverrides[0] && state.atk.moveHitCounts[0]===null && state.atk.moveBpOverrides[1]===150 && calcMoveWithConditions(MoveById.earthquake,state.atk,0).type==='Ground'"), 'real Dex apply resets previous move overrides and keeps the other slot');
-    await client.evaluate("activateMainPage('dex',{updateHash:true})",true);
+    for (const [type, id] of [['move','earthquake'], ['move','protect'], ['item','leftovers']]) {
+      await client.evaluate(`openDexDetailPage('${type}','${id}')`);
+      check(await client.evaluate("!document.querySelector('#dexFullPageDetail [data-dex-apply], #dexFullPageActions')"), type + ' page has no calculator shortcuts or action footer');
+      await client.evaluate(`openDexDetail('${type}','${id}')`);
+      check(await client.evaluate("document.getElementById('dexDetailActions').hidden && !document.querySelector('#dexDetailActions button')"), type + ' dialog has no calculator shortcuts or empty action bar');
+      await client.evaluate("closeDexDetail()");
+    }
+    await client.evaluate("openDexDetailPage('pokemon','garchomp')");
+    check(await client.evaluate("document.querySelectorAll('#dexFullPageDetail [data-dex-apply]').length===2"), 'Pokemon detail retains both calculator destinations');
     await client.evaluate("closeDexFullPage();document.querySelector('[data-dex=moves]').click();document.getElementById('dexSearch').value='baddybad';renderDexContent('baddybad')");
     check(await client.evaluate("document.querySelectorAll('#dexBodyMoves tr[data-dex-id]').length===0"), 'default move scope excludes unconnected reference moves');
     check(await client.evaluate("!document.querySelector('[data-dex-scope]') && !buildDexContent('move','baddybad')"), 'reference moves have no browsing or detail route');

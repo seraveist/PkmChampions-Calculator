@@ -23,14 +23,14 @@ const RotomUI = (() => {
     const choice = variant.split(' ').includes('ui-select--choice');
     const label = values.find(([value])=>String(value)===String(selected))?.[1] ?? values[0]?.[1] ?? '';
     const choiceAttrs = {'aria-label':`${attrs['aria-label'] || '선택'}: ${label}`,'aria-haspopup':'listbox','aria-expanded':'false',disabled:attrs.disabled};
-    return `<span class="ui-select ${variant}"><select${attributes({...attrs,hidden:choice,class:`ui-control ${attrs.class || ''}`})}>${options(values,selected)}</select>${choice ? trigger(escape(label),choiceAttrs,'ui-choice-trigger') : icon('chevron')}</span>`;
+    return `<span class="ui-select ${variant}"><select${attributes({...attrs,hidden:choice,class:`ui-control ${attrs.class || ''}`})}>${options(values,selected)}</select>${choice ? trigger(escape(label),choiceAttrs,'ui-choice-trigger ui-field-trigger') : icon('chevron')}</span>`;
   };
   const number = attrs => `<input${attributes({type:'number',step:1,inputmode:'numeric',...attrs,class:`ui-control ui-number ${attrs.class || ''}`})}>`;
   const field = (label,control,variant='') => control.includes('ui-select--choice')
     ? `<div class="form-field${variant ? ' '+variant : ''}"><span>${escape(label)}</span>${control}</div>`
     : `<label class="form-field${variant ? ' '+variant : ''}"><span>${escape(label)}</span>${control}</label>`;
   const check = (label,attrs) => `<label class="ui-check check"><input${attributes({...attrs,type:'checkbox',class:'ui-checkbox'})}>${escape(label)}</label>`;
-  const picker = (label,value,attrs={},variant='') => `<div class="combobox ui-picker ${variant}">${trigger(`<span class="ui-select-label">${escape(label)}</span><strong class="ui-select-value">${escape(value || '선택')}</strong>`,{...attrs,value,'aria-label':label,'aria-expanded':'false'},`cb-input cb-trigger ui-select-trigger--compact attribute ${attrs.class || ''}`)}<div class="combobox-options" role="listbox"></div></div>`;
+  const picker = (label,value,attrs={},variant='') => `<div class="combobox ui-picker ${variant}">${trigger(`<span class="ui-select-label">${escape(label)}</span><strong class="ui-select-value">${escape(value || '선택')}</strong>`,{...attrs,value,'aria-label':label,'aria-expanded':'false'},`ui-field-trigger cb-input cb-trigger ui-select-trigger--compact attribute ${attrs.class || ''}`)}<div class="combobox-options" role="listbox"></div></div>`;
   return {icon,trigger,select,number,field,check,picker};
 })();
 

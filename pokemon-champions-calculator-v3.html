@@ -213,12 +213,21 @@ h2 { font-size:var(--text-section);letter-spacing:-.4px; }
 .ui-button--primary:not(:disabled):active { filter:brightness(.9); }
 .ui-button--filter { --button-bg:var(--input);--button-height:40px;padding:6px 12px;font-size:var(--text-label); }
 .ui-button--filter[aria-pressed="true"] { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
+.ui-check-filter { display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:650;white-space:nowrap; }
+.ui-check-filter::before { content:"";flex:none;width:9px;height:5px;border:solid transparent;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
+.ui-check-filter[aria-pressed=false]>span { transform:translateX(-6.5px); }
+.ui-check-filter[aria-pressed=true]::before { border-color:currentColor; }
+.ui-check-filter[aria-pressed=true] { --button-hover:color-mix(in srgb,var(--ink) 12%,var(--color-control-selected)); }
+.ui-page-tabs { display:flex;gap:12px;margin-bottom:14px;border-bottom:1px solid var(--line); }
+.ui-page-tab { --button-radius:0;--button-height:44px;--focus-offset:-3px;margin-bottom:-1px;padding:0 12px;border-bottom:3px solid transparent;color:var(--muted);font-size:var(--text-subheading);font-weight:600; }
+.ui-page-tab[aria-selected=true] { color:color-mix(in srgb,var(--accent) 76%,var(--ink));border-bottom-color:var(--accent);font-weight:750; }
 .ui-button--option { --focus-offset:-2px;text-align:left;width:100%; }
 .ui-button--option[aria-current="true"] { --button-bg:var(--input); }
 .ui-button--option[aria-current="true"] strong { color:var(--color-side-defense-strong); }
 .ui-icon { display:block;flex:none;width:var(--ui-icon-size);height:var(--ui-icon-size);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none; }
 .ui-chevron { width:var(--ui-chevron-size);height:var(--ui-chevron-size);color:var(--ui-chevron-color);stroke-width:var(--ui-chevron-stroke); }
 .icon-button { display:grid;place-items:center;min-width:var(--button-height,var(--ui-control-height));padding:0; }
+.ui-clear-button { --button-height:44px;--ui-icon-size:16px;--button-color:var(--muted);--button-hover:color-mix(in srgb,var(--color-side-attack-strong) 9%,var(--panel)); }
 .ui-select-trigger { --focus-offset:0;display:flex;align-items:center;gap:8px;text-align:left;font-weight:var(--weight-control); }
 .ui-select-content { display:block;flex:1;min-width:0; }
 .ui-select-trigger--compact { --ui-chevron-size:var(--ui-chevron-compact);display:grid;grid-template-columns:minmax(0,1fr) var(--ui-chevron-size);column-gap:4px;row-gap:2px;align-content:center; }
@@ -237,6 +246,7 @@ h2 { font-size:var(--text-section);letter-spacing:-.4px; }
 details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .ui-control { min-width:0;width:100%;min-height:var(--ui-control-height);border:1px solid var(--control-border,var(--line));background:var(--input);color:var(--ink);font-size:var(--control-font,var(--text-value));font-weight:var(--control-weight,var(--weight-control));border-radius:var(--control-radius,var(--ui-radius));padding:var(--control-padding,8px);text-align:var(--control-align,left); }
 .ui-control:hover { border-color:var(--line); }
+.ui-field-trigger { --button-bg:var(--input);border:1px solid var(--line);border-radius:var(--ui-radius); }
 .ui-number { appearance:textfield; }
 .ui-number::-webkit-inner-spin-button { -webkit-appearance:none; }
 .form-field { display:flex;flex-direction:column;min-width:0;gap:var(--field-gap,6px);font-size:var(--field-font,var(--text-label));color:var(--muted); }
@@ -258,7 +268,7 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .ui-search:focus-within { border-color:var(--ui-focus-color);box-shadow:0 0 0 var(--ui-focus-width) var(--ui-focus-color); }
 .ui-search>.ui-icon { --ui-icon-size:18px;color:var(--muted); }
 .ui-search>.ui-control { border:0;background:none;box-shadow:none;padding:8px 0; }
-.ui-choice-trigger { --button-bg:var(--input);position:relative;width:100%;padding:8px 24px;font-size:var(--control-font,var(--text-value));color:var(--ink);text-align:center; }
+.ui-choice-trigger { position:relative;width:100%;padding:8px 24px;font-size:var(--control-font,var(--text-value));color:var(--ink);text-align:center; }
 .ui-choice-trigger>.ui-chevron { position:absolute;right:6px;top:50%;transform:translateY(-50%); }
 .ui-choice-menu { position:fixed;inset:auto;margin:0;padding:4px;border:1px solid var(--line);border-radius:var(--ui-radius);background:var(--panel);color:var(--ink);box-shadow:var(--shadow-surface);overflow:auto;overscroll-behavior:contain; }
 .ui-choice-menu:popover-open { display:grid; }
@@ -275,6 +285,8 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .ui-meter-fill { display:block;height:100%;background:var(--meter-color,var(--color-side-attack));border-radius:inherit; }
 @media (max-width:900px) { :root { --text-pokemon:21px; } }
 @media (max-width:700px) {
+.ui-page-tabs { gap:0;margin-bottom:9px; }
+.ui-page-tab { flex:1;padding-inline:3px; }
 :root { --text-page:24px;--text-result:25px;--text-section:17px;--text-move:15px;--text-value:14px; }
 .ui-dialog { --dialog-width:calc(100% - 20px);--surface-radius:16px; }
 }
@@ -296,10 +308,10 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .pokemon-name { display:block;font-size:var(--text-pokemon);font-weight:800;letter-spacing:-.8px;line-height:1.35;overflow-wrap:anywhere; }
 .type-list { display:flex;gap:5px;margin-top:5px; }
 .attributes { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px; }
-.attribute { width:100%;--button-bg:var(--input);--button-height:52px;padding:7px 10px; }
+.attribute { width:100%;--button-height:52px;padding:7px 10px; }
 .attribute small,.attribute .ui-select-label { display:block;font-size:var(--text-meta);color:var(--muted);font-weight:400; }
 .attribute strong,.attribute .ui-select-value { display:block;font-size:var(--text-value);font-weight:var(--weight-control);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.stat-table { --ui-control-height:38px;--control-border:transparent;--control-radius:7px;--control-padding:3px 0;--control-align:center;table-layout:fixed;border-collapse:separate;border-spacing:4px 3px;margin:0 -4px;width:calc(100% + 8px);font-variant-numeric:tabular-nums; }
+.stat-table { --ui-control-height:38px;--control-radius:7px;--control-padding:3px 0;--control-align:center;table-layout:fixed;border-collapse:separate;border-spacing:4px 3px;margin:0 -4px;width:calc(100% + 8px);font-variant-numeric:tabular-nums; }
 .stat-table col:first-child { width:40px; }
 .stat-table th { font-size:var(--text-meta);color:var(--muted);font-weight:500; }
 .stat-table thead th { font-weight:650;padding-bottom:2px; }
@@ -308,7 +320,7 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .stat-table td[data-stat-value] { height:25px;font-size:var(--text-compact);font-weight:650; }
 .stat-table .up { color:var(--color-side-attack-strong); }
 .stat-table .down { color:var(--color-side-defense-strong); }
-.hp-row { --ui-control-height:38px;--control-border:transparent;--control-radius:7px;--control-font:var(--text-label);--control-padding:4px 2px;--control-align:center;display:flex;gap:7px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:var(--text-label); }
+.hp-row { --ui-control-height:38px;--control-font:var(--text-label);--control-padding:4px 2px;--control-align:center;display:flex;gap:7px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:var(--text-label); }
 .hp-row input { width:48px;flex:none; }
 .hp-track { --meter-color:var(--side);flex:1;margin:0 5px; }
 .hp-value { color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap; }
@@ -323,7 +335,7 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .field-checks .check { white-space:nowrap; }
 .participant-picker { min-width:0; }
 .participant-actions,.participant-meta { display:flex;align-items:center;gap:6px;flex-wrap:wrap; }
-.participant-actions .ui-label-action { min-height:40px;padding:4px 8px;font-size:var(--text-meta); }
+.participant-actions .ui-label-action { min-height:40px;padding:4px 8px; }
 .participant-actions .icon-button { --button-height:32px;--ui-icon-size:16px; }
 .participant-actions:empty,.participant-meta:empty { display:none; }
 .participant-actions-end { margin-left:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:100%; }
@@ -380,8 +392,7 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .party-preset-party-head { display:flex;align-items:center;justify-content:space-between;gap:6px 16px;padding:8px 12px;flex-wrap:wrap; }
 .party-preset-party-title { display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:6px;width:min(100%,300px);min-width:0; }
 .party-preset-party-title>.icon-button { --button-height:36px; }
-.party-preset-name-input { --control-border:transparent;background:transparent;--control-weight:700;width:100%;min-width:0; }
-.party-preset-name-input:is(:hover,:focus-visible) { background:var(--input); }
+.party-preset-name-input { --control-weight:700;width:100%;min-width:0; }
 .party-preset-party-count { font-size:var(--text-label);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums; }
 .party-preset-party-actions { display:flex;gap:6px;flex-wrap:wrap; }
 .party-preset-party-action { min-height:34px; }
@@ -401,12 +412,12 @@ details[open]>.ui-disclosure>.ui-chevron { transform:rotate(180deg); }
 .party-preset-empty-list { display:grid;gap:6px; }
 .party-preset-empty-list .party-preset-party.collapsed { border-color:transparent; }
 .party-preset-empty-list .party-preset-party-head { padding-block:4px; }
-.party-preset-slot-head { display:grid;grid-template-columns:18px 36px 40px minmax(0,1fr) 36px;align-items:center;gap:4px;padding:8px; }
+.party-preset-slot-head { display:grid;grid-template-columns:18px 36px 40px minmax(0,1fr) 44px;align-items:center;gap:4px;padding:8px; }
 .party-preset-slot-label { font-size:var(--text-label);text-align:center;color:var(--muted); }
 .party-preset-slot-head>.pokemon-sprite-slot { width:40px;height:40px; }
 .party-preset-slot-head .party-preset-input { width:100%;padding:6px;font-size:16px;font-weight:750; }
 .party-preset-slot-head .picker-label { overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.party-preset-slot-head .icon-button { --button-height:36px;--ui-icon-size:18px; }
+.party-preset-slot-toggle { --button-height:36px;--ui-icon-size:18px; }
 .party-preset-slot-toggle[aria-expanded="true"] { --button-bg:var(--input);--button-color:var(--color-side-defense-strong); }
 [data-party-toggle][aria-expanded="true"]>.ui-chevron { transform:rotate(180deg); }
 .party-preset-detail { border-top:1px solid var(--line);padding:10px 12px 12px; }
@@ -457,9 +468,9 @@ body.party-preset-open { overflow:hidden; }
 .party-preset-party-head { padding:8px; }
 .party-preset-slot-grid { padding:8px;gap:6px; }
 .party-preset-party-action { padding-inline:8px;font-size:var(--text-meta); }
-.party-preset-slot-head { grid-template-columns:14px 28px 30px minmax(0,1fr) 28px;padding:6px;gap:2px; }
+.party-preset-slot-head { grid-template-columns:14px 28px 30px minmax(0,1fr) 44px;padding:6px;gap:2px; }
 .party-preset-slot-head>.pokemon-sprite-slot { width:30px;height:30px; }
-.party-preset-slot-head .icon-button { min-width:28px; }
+.party-preset-slot-toggle { min-width:28px; }
 .party-preset-slot-head .party-preset-input { font-size:15px;padding-inline:3px; }
 .party-preset-detail { padding:8px; }
 .party-preset-picker-member-grid,.party-preset-picker-party-grid { grid-template-columns:1fr; }
@@ -538,7 +549,7 @@ body.party-preset-open { overflow:hidden; }
 .ui-state--negative { --state-ink:var(--color-side-attack-strong); }
 .ui-state--warning { --state-ink:var(--color-status-warning); }
 .ui-state--action { --state-ink:var(--accent); }
-.ui-label-action.ui-action--apply { --action-color:var(--color-control-selected);--action-edge:var(--color-control-selected); }
+.ui-label-action.ui-action--apply { --action-color:var(--color-control-selected); }
 .ui-panel-head { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 0; }
 .ui-panel-body { min-width:0;padding:14px 20px 18px; }
 .ui-panel-head :where(h2,h3) { font-size:var(--text-section);font-weight:750;letter-spacing:-.4px; }
@@ -547,13 +558,13 @@ body.party-preset-open { overflow:hidden; }
 .section-heading { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px; }
 .section-heading h3 { font-size:var(--text-value);font-weight:750;letter-spacing:-.4px; }
 .action-row,.ui-action-row,.ui-field-actions { display:flex;align-items:center;gap:6px;flex-wrap:wrap; }
-.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--action-edge,var(--color-control-edge));border-radius:8px;background:var(--action-bg,var(--panel));padding:6px 12px;font:inherit;font-size:var(--text-label);font-weight:650;color:var(--action-color,var(--ink));cursor:pointer;white-space:nowrap; }
-.ui-btn-primary,.btn-calculate { --action-bg:var(--color-control-selected);--action-color:var(--color-on-selected);--action-edge:var(--action-bg); }
+.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate { display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--action-edge,var(--line));border-radius:var(--ui-radius);background:var(--action-bg,var(--input));padding:6px 12px;font:inherit;font-size:var(--text-label);font-weight:650;color:var(--action-color,var(--ink));cursor:pointer;white-space:nowrap; }
+.ui-btn-primary,.btn-calculate { --action-bg:var(--color-control-selected);--action-color:var(--color-on-selected);--action-edge:var(--action-bg);--action-hover:color-mix(in srgb,var(--ink) 10%,var(--action-bg)); }
 :where(button):disabled { cursor:default;opacity:.45; }
-@media(hover:hover) { :is(.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate):not(:disabled):hover { background:color-mix(in srgb,var(--action-color,var(--ink)) 8%,var(--action-bg,var(--panel))); } }
+@media(hover:hover) { :is(.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate):not(:disabled):hover { background:var(--action-hover,var(--color-surface-muted)); } }
 :is(.ui-label-action,.ui-btn,.btn-secondary,.btn-calculate):not(:disabled):active { box-shadow:inset 0 0 0 1px currentColor; }
-.ui-action--attack { --action-color:var(--color-side-attack-strong);--action-edge:var(--action-color); }
-.ui-action--defense { --action-color:var(--color-side-defense-strong);--action-edge:var(--action-color); }
+.ui-action--attack { --action-color:var(--color-side-attack-strong); }
+.ui-action--defense { --action-color:var(--color-side-defense-strong); }
 .ui-label-action.is-static { pointer-events:none; }
 .form-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
 .form-grid--three { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -627,9 +638,10 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .site-footer { max-width:1152px;margin:0 auto;padding:16px 24px 24px;border-top:1px solid var(--line);color:var(--muted);font-size:var(--text-meta);line-height:1.7;text-align:center; }
 .site-footer p { margin:0; }
 .site-footer-links { display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:4px; }
-.site-footer-links a { display:inline-flex;align-items:center;min-height:32px;color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere; }
+.site-footer-links a { display:inline-flex;align-items:center;min-height:32px;color:var(--ink);overflow-wrap:anywhere; }
 .calculation-guide { display:none;max-width:68ch;margin:0 auto;padding:16px 24px 24px;line-height:1.7; }
 .calculation-guide:target { display:block; }
+.site-footer-links a,.calculation-guide a { text-decoration:underline;text-underline-offset:3px; }
 .calculation-guide p { margin-block:8px; }
 @media(max-width:1200px) { .site-shell { grid-template-columns:minmax(0,1152px); }.ad-rail { display:none; } }
 @media(max-width:900px) { .main-nav { padding-inline:20px; } }
@@ -648,11 +660,9 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 @layer pages {
 .battle-grid { --participant-gap:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--participant-gap);position:relative; }
 .battle-grid .ui-panel-body { padding:18px 22px 14px; }
-.battle-grid .participant-actions { margin-top:8px;--action-bg:var(--input);--action-edge:var(--line); }
-.battle-grid .participant-actions .ui-label-action { border-radius:var(--ui-radius);font-size:var(--text-label); }
+.battle-grid .participant-actions { margin-top:8px; }
 .battle-grid .budget { margin-left:auto; }
 .battle-grid .side-top .icon-button { --button-height:36px;--ui-icon-size:16px;color:var(--muted); }
-@media(hover:hover) { .battle-grid .participant-actions .ui-label-action:hover { background:var(--color-surface-muted); } }
 .swap-button { --button-height:40px;--button-radius:50%;--button-bg:var(--panel);position:absolute;left:50%;top:112px;transform:translateX(-50%);border:1px solid var(--color-control-edge);box-shadow:0 0 0 5px var(--canvas);width:40px;z-index:1; }
 .swap-button:active { --button-bg:var(--color-control-tint);border-color:var(--color-control-selected); }
 .calc-field-checks { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:0 14px 14px; }
@@ -732,20 +742,13 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 @media (min-width: 1001px) { .move-row .ko { grid-column:3; } .move-row .move-settings-button { grid-column:4; } }
 }
 @layer pages {
-.dex-nav { display:flex;gap:12px;margin-bottom:14px;border-bottom:1px solid var(--color-border-default); }
-.dex-tab { --button-radius:0;--button-height:44px;margin-bottom:-1px;padding:0 12px;border-bottom:3px solid transparent;color:var(--muted);font-size:var(--text-subheading);font-weight:600; }
-.dex-tab[aria-selected=true] { color:color-mix(in srgb,var(--accent) 76%,var(--ink));border-bottom-color:var(--accent);font-weight:750; }
 .dex-control-panel { margin-bottom:12px;padding:12px 15px; }
 .dex-search { display:flex;align-items:center;gap:10px;margin-bottom:12px; }
 .dex-search>.ui-search { flex:1;min-width:0; }
 .dex-type-filter,.dex-learnset-filter-row { display:flex;gap:var(--dex-filter-gap,6px);flex-wrap:wrap;align-items:center; }
 .dex-filter-limit { font-size:var(--text-meta);color:var(--muted);padding-inline:6px; }
 .dex-type-filter { --dex-filter-gap:4px; }
-.dex-type-filter .type-filter-btn { --button-height:34px;--button-radius:6px;--focus-offset:1px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 8px;border:1px solid transparent;font-weight:650;white-space:nowrap; }
-.dex-type-filter .type-filter-btn::before { content:"";flex:none;width:9px;height:5px;border:solid transparent;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
-.dex-type-filter .type-filter-btn[aria-pressed=false]>span { transform:translateX(-6.5px); }
-.dex-type-filter .type-filter-btn[aria-pressed=true] { --button-hover:color-mix(in srgb,var(--ink) 12%,var(--color-control-selected)); }
-.dex-type-filter .type-filter-btn[aria-pressed=true]::before { border-color:currentColor; }
+.dex-type-filter .type-filter-btn { --button-height:34px;--button-radius:6px;--focus-offset:1px;padding:3px 8px;border:1px solid transparent; }
 .dex-result-count { color:var(--muted);font-size:var(--text-label);margin:0 1px 6px; }
 .dex-content { display:none;min-width:0; }
 .dex-content.active { display:block; }
@@ -838,21 +841,17 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .dex-learnset-type-header { display:flex;align-items:center;gap:8px;margin-top:16px;margin-bottom:6px; }
 .dex-learnset-type-header .count { font-size:var(--text-meta);color:var(--muted); }
 .dex-learnset-list { display:grid; }
-.dex-fullpage-actions,.dex-modal-actions { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line); }
-.dex-action-label { font-size:var(--text-label);color:var(--muted); }
-.dex-link-list .dex-link { --action-edge:transparent;--action-color:var(--color-side-defense-strong);text-decoration:underline;text-underline-offset:3px;padding-inline:6px; }
+.dex-modal-actions { display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);flex-shrink:0; }
+.dex-link { --action-edge:transparent;--action-bg:transparent;--action-color:var(--color-side-defense-strong);text-decoration:underline;text-underline-offset:3px;padding-inline:6px; }
 .dex-modal { --dialog-width:min(760px,calc(100% - 32px)); }
 .dex-modal[open] { display:flex;flex-direction:column;overflow:clip; }
 .dex-modal-head { flex:none; }
 .dex-modal-title-en { font-size:var(--text-meta);color:var(--muted); }
 .dex-modal-body { overflow:auto;min-height:0;display:grid;gap:20px;padding:12px 20px 20px;overscroll-behavior:contain; }
-.dex-modal-actions { flex-shrink:0; }
 .dex-cat-badge { font-size:var(--text-meta);font-weight:500;white-space:nowrap; }
 @media(hover:hover) { .dex-table tbody tr[data-dex-id]:hover td { background:var(--input); } }
 @media(max-width:700px) {
 .dex-table-wrap { max-height:70dvh; }
-.dex-nav { gap:0;margin-bottom:9px; }
-.dex-tab { flex:1;padding-inline:3px; }
 .dex-control-panel { padding:9px; }
 .dex-type-filter:is([data-category=pokemon],[data-category=moves]) { display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:4px; }
 .dex-type-filter .type-filter-btn { --button-height:32px;padding-inline:2px; }
@@ -903,8 +902,8 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .ft-speed-table { min-width:400px; }
 .ft-speed-table th:first-child { width:29%; }
 .ft-speed-table td:last-child { width:120px; }
-.ft-speed-actions { display:grid;justify-content:center;gap:6px; }
-.ft-speed-outcome { width:90px;min-height:40px;padding:6px 8px;border-radius:10px;font-size:var(--text-label);font-weight:650;line-height:1.5; }
+.ft-speed-actions { display:grid;justify-content:center;justify-items:center;gap:6px; }
+.ft-speed-actions>.ui-label-action { min-width:90px; }
 .ft-speed-chip { display:flex;align-items:baseline;gap:5px;padding:5px 9px;background:var(--input);border-radius:7px; }
 .ft-speed-chip em { font-style:normal; }
 .ft-speed-chip.fastest,.ft-speed-chip.fastest b,.ft-speed-label.fastest { color:var(--color-side-attack-strong); }
@@ -959,22 +958,12 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 }
 }
 @layer pages {
-.matchup-mode-tabs { display:inline-flex;max-width:100%;margin-bottom:16px;border:1px solid var(--color-control-edge);border-radius:8px;background:var(--panel); }
-.matchup-mode-btn { --button-bg:transparent;--button-radius:0;--focus-offset:-3px;display:inline-flex;align-items:center;justify-content:center;gap:6px; }
-.matchup-mode-btn:first-child { border-radius:7px 0 0 7px; }
-.matchup-mode-btn:last-child { border-radius:0 7px 7px 0; }
-.matchup-mode-btn::before { content:"";width:10px;height:6px;box-sizing:border-box;border:solid transparent;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg); }
-.matchup-mode-btn[aria-selected=true]::before { border-color:currentColor; }
-.matchup-mode-btn[aria-selected=true]:focus-visible { outline-color:var(--color-on-selected); }
-.matchup-mode-btn[aria-selected=true] { --button-bg:var(--color-control-selected);--button-hover:var(--color-control-selected);--button-color:var(--color-on-selected);font-weight:700; }
 .matchup-slots { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
 .matchup-slot { padding:12px;min-width:0; }
 .matchup-slot-head { display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:5px; }
 .matchup-slot:not(.filled) .matchup-slot-head { grid-template-columns:auto minmax(0,1fr); }
 .matchup-slot-head .eyebrow { color:var(--muted);font-size:var(--text-badge);font-variant-numeric:tabular-nums; }
-.matchup-move-clear { border:1px solid var(--color-control-edge); }
 .matchup-move-clear:disabled { visibility:hidden; }
-.matchup-slot-clear { --button-height:44px;--ui-icon-size:16px;--button-color:var(--muted);--button-hover:color-mix(in srgb,var(--color-side-attack-strong) 9%,var(--panel)); }
 .matchup-cb-input { padding:3px;min-height:54px;font-size:var(--text-section);font-weight:750;line-height:1.35; }
 .matchup-cb-input .ui-select-content { display:flex;align-items:center;gap:8px; }
 .matchup-identity { display:grid;gap:3px;min-width:0; }
@@ -989,12 +978,11 @@ header { background:var(--panel);border-bottom:1px solid var(--line); }
 .matchup-coverage-card { padding:16px;min-width:0; }
 .matchup-coverage-head { display:flex;align-items:center;gap:6px; }
 .matchup-move-grid { display:grid;gap:6px; }
-.matchup-move-field { display:grid;grid-template-columns:14px minmax(0,1fr) 36px;gap:6px;align-items:center; }
+.matchup-move-field { display:grid;grid-template-columns:14px minmax(0,1fr) 44px;gap:6px;align-items:center; }
 .matchup-move-num { font-size:var(--text-badge);color:var(--muted); }
-.matchup-move-input { padding:6px 8px;background:var(--input);font-size:var(--text-value);font-weight:650; }
+.matchup-move-input { padding:6px 8px;font-size:var(--text-value);font-weight:650; }
 .matchup-move-input .ui-select-content { display:flex;align-items:center;justify-content:space-between;gap:6px; }
 .matchup-move-input .picker-label { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-.matchup-move-clear { --ui-icon-size:16px;min-width:36px; }
 .matchup-results-panel { margin-top:24px; }
 .matchup-results-panel h3 { font-size:var(--text-section); }
 .matchup-editor>summary { flex-wrap:wrap;font-size:var(--text-label); }
@@ -1038,8 +1026,6 @@ width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .matchup-legend { display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--muted);font-size:var(--text-meta);margin-top:12px; }
 @media(max-width:900px) { .matchup-slots { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) {
-.matchup-move-clear { --button-height:44px; }
-.matchup-move-field { grid-template-columns:14px minmax(0,1fr) 44px; }
 .matchup-coverage-inputs { grid-template-columns:minmax(0,1fr); }
 .matchup-coverage-card { padding:12px; }
 .matchup-results-panel { margin-top:20px; }
@@ -1069,7 +1055,7 @@ width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .rc-start-status { width:82px;flex:none; }
 .rc-moves-section { margin-top:16px;padding-top:14px;border-top:1px solid var(--line); }
 .rc-move-set-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
-.rc-move-combobox .cb-input,.rc-opp-item-combobox .cb-input { background:var(--input);padding:8px 10px;font-size:var(--text-compact); }
+.rc-move-combobox .cb-input,.rc-opp-item-combobox .cb-input { padding:8px 10px;font-size:var(--text-compact); }
 .rc-move-combobox .picker-label { white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
 .rc-input-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px; }
 .rc-action-block h3 { font-size:var(--text-value);margin-bottom:12px; }
@@ -1081,7 +1067,8 @@ width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;
 .rc-extra-observation { margin-bottom:0; }
 .rc-extra-body { padding:0 16px 14px;display:grid;gap:16px; }
 .rc-extra-body h4 { font-size:var(--text-label);font-weight:650;margin-bottom:6px; }
-.rc-toggle-grid { display:flex;gap:8px;flex-wrap:wrap; }
+.rc-option-fields { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:8px; }
+.rc-option-fields>.rc-mini-note { grid-column:1/-1; }
 .rc-analyze-btn.is-analyzing { --action-bg:var(--panel);--action-color:var(--ink);--action-edge:var(--color-control-edge); }
 .rc-analysis-progress { display:flex;align-items:center;gap:10px;padding:24px;justify-content:center; }
 .rc-analysis-copy { display:grid;gap:4px;font-size:var(--text-compact); }
@@ -1564,9 +1551,9 @@ var(--bg-input);
 
     <section id="page-matchup" class="page page-frame tool-page" role="tabpanel" aria-labelledby="nav-matchup" aria-hidden="true" hidden>
       <div class="page-heading"><h2>상성표</h2><button type="button" class="ui-label-action" data-party-import-target="matchup">파티 불러오기</button></div>
-      <div class="matchup-mode-tabs" id="matchupModeTabs" aria-label="상성표 모드" role="tablist">
-        <button type="button" class="ui-button ui-button--filter matchup-mode-btn active" data-matchup-mode="defense" role="tab" aria-selected="true" tabindex="0">방어 일관성</button>
-        <button type="button" class="ui-button ui-button--filter matchup-mode-btn" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 타점</button>
+      <div class="matchup-mode-tabs ui-page-tabs" id="matchupModeTabs" aria-label="상성표 모드" role="tablist">
+        <button type="button" class="ui-button ui-page-tab matchup-mode-btn active" id="matchup-tab-defense" aria-controls="matchupDefense" data-matchup-mode="defense" role="tab" aria-selected="true" tabindex="0">방어 일관성</button>
+        <button type="button" class="ui-button ui-page-tab matchup-mode-btn" id="matchup-tab-coverage" aria-controls="matchupAttack" data-matchup-mode="coverage" role="tab" aria-selected="false" tabindex="-1">공격 타점</button>
       </div>
       <details class="field-panel ui-surface matchup-editor" id="matchupEditor" open>
         <summary class="ui-disclosure"><strong id="matchupEditorLabel">파티 편집</strong><span class="muted" id="matchupEditorCount"></span><span data-ui-icon="chevron"></span></summary>
@@ -1581,10 +1568,10 @@ var(--bg-input);
       </details>
       <section class="matchup-results-panel">
         <div class="section-heading"><h3 id="matchupTableTitle">방어 일관성</h3><span class="matchup-cell-detail muted" id="matchupCellDetail" role="status"></span></div>
-        <div class="matchup-table-wrap" id="matchupDefense" role="region" aria-labelledby="matchupTableTitle" tabindex="0">
+        <div class="matchup-table-wrap" id="matchupDefense" role="tabpanel" aria-labelledby="matchup-tab-defense" tabindex="0">
           <table class="ui-data-table matchup-table" id="matchupTable"><colgroup><col class="matchup-type-col"><col class="matchup-count-col"><col id="matchupPartyCols"></colgroup><thead id="matchupHead"></thead><tbody id="matchupBody"></tbody></table>
         </div>
-        <div id="matchupAttack" hidden>
+        <div id="matchupAttack" role="tabpanel" aria-labelledby="matchup-tab-coverage" hidden>
           <div id="matchupAttackTypes" class="matchup-attack-types ui-surface" role="group" aria-labelledby="matchupTableTitle"></div>
           <div id="matchupAttackDetail" aria-live="polite"></div>
         </div>
@@ -1594,11 +1581,11 @@ var(--bg-input);
 
     <section id="page-dex" class="page page-frame dex-surface" role="tabpanel" aria-labelledby="nav-dex" aria-hidden="true" hidden>
       <div class="page-heading"><h2>도감</h2></div>
-      <div class="dex-nav" aria-label="도감 분류" role="tablist">
-        <button type="button" id="dex-tab-pokemon" class="ui-button dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
-        <button type="button" id="dex-tab-moves" class="ui-button dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
-        <button type="button" id="dex-tab-abilities" class="ui-button dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
-        <button type="button" id="dex-tab-items" class="ui-button dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
+      <div class="dex-nav ui-page-tabs" aria-label="도감 분류" role="tablist">
+        <button type="button" id="dex-tab-pokemon" class="ui-button ui-page-tab dex-tab active" data-dex="pokemon" role="tab" aria-controls="dex-pokemon" aria-selected="true" tabindex="0">포켓몬</button>
+        <button type="button" id="dex-tab-moves" class="ui-button ui-page-tab dex-tab" data-dex="moves" role="tab" aria-controls="dex-moves" aria-selected="false" tabindex="-1">기술</button>
+        <button type="button" id="dex-tab-abilities" class="ui-button ui-page-tab dex-tab" data-dex="abilities" role="tab" aria-controls="dex-abilities" aria-selected="false" tabindex="-1">특성</button>
+        <button type="button" id="dex-tab-items" class="ui-button ui-page-tab dex-tab" data-dex="items" role="tab" aria-controls="dex-items" aria-selected="false" tabindex="-1">도구</button>
       </div>
       <div class="dex-control-body dex-control-panel ui-panel">
         <div class="dex-filter-frame">
@@ -2356,12 +2343,12 @@ var(--bg-input);
           const choice = variant.split(" ").includes("ui-select--choice");
           const label = values.find(([value]) => String(value) === String(selected))?.[1] ?? values[0]?.[1] ?? "";
           const choiceAttrs = { "aria-label": `${attrs["aria-label"] || "선택"}: ${label}`, "aria-haspopup": "listbox", "aria-expanded": "false", disabled: attrs.disabled };
-          return `<span class="ui-select ${variant}"><select${attributes({ ...attrs, hidden: choice, class: `ui-control ${attrs.class || ""}` })}>${options(values, selected)}</select>${choice ? trigger(escape(label), choiceAttrs, "ui-choice-trigger") : icon("chevron")}</span>`;
+          return `<span class="ui-select ${variant}"><select${attributes({ ...attrs, hidden: choice, class: `ui-control ${attrs.class || ""}` })}>${options(values, selected)}</select>${choice ? trigger(escape(label), choiceAttrs, "ui-choice-trigger ui-field-trigger") : icon("chevron")}</span>`;
         };
         const number = (attrs) => `<input${attributes({ type: "number", step: 1, inputmode: "numeric", ...attrs, class: `ui-control ui-number ${attrs.class || ""}` })}>`;
         const field = (label, control, variant = "") => control.includes("ui-select--choice") ? `<div class="form-field${variant ? " " + variant : ""}"><span>${escape(label)}</span>${control}</div>` : `<label class="form-field${variant ? " " + variant : ""}"><span>${escape(label)}</span>${control}</label>`;
         const check = (label, attrs) => `<label class="ui-check check"><input${attributes({ ...attrs, type: "checkbox", class: "ui-checkbox" })}>${escape(label)}</label>`;
-        const picker = (label, value, attrs = {}, variant = "") => `<div class="combobox ui-picker ${variant}">${trigger(`<span class="ui-select-label">${escape(label)}</span><strong class="ui-select-value">${escape(value || "선택")}</strong>`, { ...attrs, value, "aria-label": label, "aria-expanded": "false" }, `cb-input cb-trigger ui-select-trigger--compact attribute ${attrs.class || ""}`)}<div class="combobox-options" role="listbox"></div></div>`;
+        const picker = (label, value, attrs = {}, variant = "") => `<div class="combobox ui-picker ${variant}">${trigger(`<span class="ui-select-label">${escape(label)}</span><strong class="ui-select-value">${escape(value || "선택")}</strong>`, { ...attrs, value, "aria-label": label, "aria-expanded": "false" }, `ui-field-trigger cb-input cb-trigger ui-select-trigger--compact attribute ${attrs.class || ""}`)}<div class="combobox-options" role="listbox"></div></div>`;
         return { icon, trigger, select, number, field, check, picker };
       })();
     }
@@ -4311,7 +4298,7 @@ var(--bg-input);
     const currentLabel = calcPokemonFormLabel(currentForm);
     const { class: buttonClass = "", ...extraButtonAttrs } = buttonAttrs;
     const attrs = {
-      class: toolClassNames("cb-input cb-trigger form-switch-btn", inputClass, buttonClass),
+      class: toolClassNames("ui-field-trigger cb-input cb-trigger form-switch-btn", inputClass, buttonClass),
       "data-cb-type": "form",
       "aria-label": ariaLabel,
       "aria-expanded": "false",
@@ -4579,7 +4566,7 @@ var(--bg-input);
       dialog.id = uid;
       const title = { pokemon: "포켓몬", move: "기술", item: "도구", ability: "특성", nature: "성격", form: "폼", weather: "날씨", terrain: "필드", gameType: "배틀" }[kind] || control.getAttribute("aria-label") || "항목";
       dialog.setAttribute("aria-labelledby", `${uid}-title`);
-      renderTrustedHTML(dialog, `<div class="dialog-heading"><h2 id="${uid}-title">${escapeHTML(title)} 선택</h2><button type="button" class="ui-button icon-button" data-picker-close aria-label="닫기">${RotomUI.icon("close")}</button></div><label class="ui-search picker-search">${RotomUI.icon("search")}<input class="ui-control" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="${uid}-list" aria-label="이름 검색" placeholder="이름 검색" autocomplete="off"></label>${kind === "move" ? `<div class="picker-filters">${[["", "전체"], ["Physical", "물리"], ["Special", "특수"], ["Status", "변화"]].map(([key, label]) => `<button type="button" class="ui-button ui-button--filter" data-picker-category="${key}" aria-pressed="${key === ""}">${label}</button>`).join("")}</div>` : ""}`);
+      renderTrustedHTML(dialog, `<div class="dialog-heading"><h2 id="${uid}-title">${escapeHTML(title)} 선택</h2><button type="button" class="ui-button icon-button" data-picker-close aria-label="닫기">${RotomUI.icon("close")}</button></div><label class="ui-search picker-search">${RotomUI.icon("search")}<input class="ui-control" type="search" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="${uid}-list" aria-label="이름 검색" placeholder="이름 검색" autocomplete="off"></label>${kind === "move" ? `<div class="picker-filters">${[["", "전체"], ["Physical", "물리"], ["Special", "특수"], ["Status", "변화"]].map(([key, label]) => `<button type="button" class="ui-button ui-button--filter ui-check-filter" data-picker-category="${key}" aria-pressed="${key === ""}"><span>${label}</span></button>`).join("")}</div>` : ""}`);
       list.id = `${uid}-list`;
       list.setAttribute("role", "listbox");
       list.setAttribute("aria-label", `${title} 목록`);
@@ -5667,7 +5654,7 @@ var(--bg-input);
     return `<article class="move-row" data-move-row="${slot}">${moveButton}<div class="move-comparison">${view.powerMarkup}<div class="damage-summary">${view.damage}</div></div><div class="ko${view.koRandom ? " ko--random" : ""}">${view.koMarkup}</div><button type="button" class="ui-button icon-button move-settings-button" data-move-settings="${slot}" aria-haspopup="dialog" aria-controls="calc-move-settings" aria-label="기술 ${slot + 1} 조건 설정" ${view.settingsDisabled ? "disabled" : ""}>${RotomUI.icon("settings")}</button><div class="move-notes">${view.notes}</div></article>`;
   }
   function powerUiMovePickerMarkup(slot, view) {
-    return `<div class="combobox result-move-picker">${RotomUI.trigger(view.pickerContent, { "data-cb-type": "move", "data-side": "atk", "data-field": `moves.${slot}`, value: view.moveName, title: view.moveName || "기술 선택", "aria-label": `기술 ${slot + 1}: ${view.moveName || "선택"}`, disabled: view.pickerDisabled }, "cb-input cb-trigger move-select")}<div class="combobox-options" role="listbox"></div></div>`;
+    return `<div class="combobox result-move-picker">${RotomUI.trigger(view.pickerContent, { "data-cb-type": "move", "data-side": "atk", "data-field": `moves.${slot}`, value: view.moveName, title: view.moveName || "기술 선택", "aria-label": `기술 ${slot + 1}: ${view.moveName || "선택"}`, disabled: view.pickerDisabled }, "ui-field-trigger cb-input cb-trigger move-select")}<div class="combobox-options" role="listbox"></div></div>`;
   }
   function setPowerUiStatusTimer(value) {
     powerUiStatusTimer = value;
@@ -8923,7 +8910,6 @@ var(--bg-input);
     if (!container) return;
     const hasActions = !!(content.actions || "").trim();
     const headerActions = type === "pokemon" && hasActions ? `<div class="dex-fullpage-head-actions">${content.actions}</div>` : "";
-    const footerActions = type === "pokemon" || !hasActions ? "" : `<div class="dex-fullpage-actions" id="dexFullPageActions">${content.actions}</div>`;
     const titleBlock = type === "pokemon" ? "" : `
       <div class="dex-fullpage-title-block">
         <span class="dex-fullpage-title-line">
@@ -8939,7 +8925,6 @@ var(--bg-input);
       ${headerActions}
     </div>
     <div class="dex-fullpage-body" data-detail-kind="${type}" id="dexFullPageBody">${content.body}</div>
-    ${footerActions}
   `);
     applyDexDynamicStyles(container);
     syncUiPanels(document.querySelectorAll(".dex-content"), container);
@@ -9110,18 +9095,18 @@ var(--bg-input);
     const presentTypes = BATTLE_TYPES.filter((t) => learnable.some((m) => m.type === t));
     const filterButtons = `
     <div class="dex-learnset-filter-row" role="group" aria-label="학습 기술 분류">
-      ${[["", "전체"], ...Object.entries(MOVE_CATEGORY_LABEL)].map(([category, label]) => uiButton(label, {
-      class: `ui-button ui-button--filter type-filter-btn ${(filters.category || "") === category ? "active" : ""}`,
+      ${[["", "전체"], ...Object.entries(MOVE_CATEGORY_LABEL)].map(([category, label]) => uiButton(`<span>${escapeHTML(label)}</span>`, {
+      class: `ui-button ui-button--filter ui-check-filter type-filter-btn ${(filters.category || "") === category ? "active" : ""}`,
       "data-learnset-category": category,
       "aria-pressed": String((filters.category || "") === category)
     })).join("")}
     </div>
     <div class="dex-learnset-filter-row" role="group" aria-label="학습 기술 타입">
-      ${uiButton("전체 타입", { class: `ui-button ui-button--filter type-filter-btn ${!filters.type ? "active" : ""}`, "data-learnset-filter": "", "aria-pressed": String(!filters.type) })}
+      ${uiButton("<span>전체 타입</span>", { class: `ui-button ui-button--filter ui-check-filter type-filter-btn ${!filters.type ? "active" : ""}`, "data-learnset-filter": "", "aria-pressed": String(!filters.type) })}
       ${presentTypes.map((t) => {
       const active = filters.type === t;
-      return uiButton(TYPE_KO[t], {
-        class: `ui-button ui-button--filter type-filter-btn type-pill-mini ${active ? "active" : ""}`,
+      return uiButton(`<span>${escapeHTML(TYPE_KO[t])}</span>`, {
+        class: `ui-button ui-button--filter ui-check-filter type-filter-btn type-pill-mini ${active ? "active" : ""}`,
         "data-learnset-filter": t,
         "aria-pressed": String(active),
         title: TYPE_KO[t]
@@ -9196,6 +9181,7 @@ var(--bg-input);
       <div class="dex-modal-row"><span class="label">위력</span><b>${movePowerLabel(m)}</b>${variableNote ? `<span class="dex-detail-note">(${variableNote})</span>` : ""}</div>
       <div class="dex-modal-row"><span class="label">명중</span><b>${moveAccuracyLabel(m)}</b></div>
       <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? "—"}</b></div>
+      ${m.cat === "Status" ? '<p class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</p>' : ""}
       ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ""}
     </div>
     ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ""}
@@ -9205,11 +9191,7 @@ var(--bg-input);
       ${userList}
     </div>
   `;
-    const actions = m.cat === "Status" ? '<span class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</span>' : `
-      <span class="dex-action-label">공격측 슬롯</span><span data-dex-status role="status"></span>
-      ${[1, 2, 3, 4].map((i) => uiButton(`슬롯 ${i}`, { class: "ui-label-action dex-modal-btn atk ui-action--attack", "data-dex-apply": `move-${i - 1}` })).join("")}
-    `;
-    return [body, actions];
+    return [body, ""];
   }
   function renderAbilityDetail(a) {
     const owners = (PokemonByAbility[a.id] || []).slice().sort((x, y) => (x.koName || x.name).localeCompare(y.koName || y.name, "ko"));
@@ -9272,59 +9254,21 @@ var(--bg-input);
       return ud ? uiButton(escapeHTML(pkName(ud)), { class: "ui-label-action dex-link", "data-dex-link": "pokemon", "data-id": ud.id }) : `<span class="dex-modal-flag">${escapeHTML(u)}</span>`;
     }).join(" ")}</div></div>` : ""}
   `;
-    const actions = `
-    <button type="button" class="ui-label-action dex-modal-btn atk ui-action--attack" data-dex-apply="item-atk">공격측</button>
-    <button type="button" class="ui-label-action dex-modal-btn def ui-action--defense" data-dex-apply="item-def">방어측</button>
-  `;
-    return [body, actions];
+    return [body, ""];
   }
   function applyPokemonToSide(pokemonId, sideKey) {
     return !!applyPokemonToCalcSide(sideKey, pokemonId).applied;
   }
   function applyDexAction(action, ctx) {
     const { type, id, parent } = ctx || {};
-    if (!type || !id) return;
-    let touched = false;
-    const sidesTouched = /* @__PURE__ */ new Set();
-    if (action === "pokemon-atk" || action === "pokemon-def") {
-      const sk = action === "pokemon-atk" ? "atk" : "def";
-      if (applyPokemonToSide(id, sk)) {
-        sidesTouched.add(sk);
-        touched = true;
-        if (sk === "atk" && parent && parent.type === "move") {
-          applyMoveToCalcSlot("atk", 0, parent.id);
-        }
-      }
-    } else if (action.startsWith("move-")) {
-      const slot = Number(action.slice(5));
-      if (type !== "move" || !MoveById[id] || !Number.isInteger(slot) || slot < 0 || slot > 3) return;
-      const learner = PokemonById[parent?.type === "pokemon" ? parent.id : state.atk.pokemonIdx];
-      if (!pokemonLearnsMove(learner, id)) {
-        const message = learner ? pkName(learner) + "의 습득 기술에 " + mvName(MoveById[id]) + " 기술이 없습니다." : "공격측 포켓몬을 먼저 선택해 주세요.";
-        const output = document.querySelector("#dexDetailModal[open] [data-dex-status]") || document.querySelector("#dexFullPageDetail [data-dex-status]");
-        if (output) output.textContent = message;
-        return;
-      }
-      if (parent && parent.type === "pokemon") {
-        if (state.atk.pokemonIdx !== parent.id) {
-          if (!applyPokemonToSide(parent.id, "atk")) return;
-        }
-      }
-      applyMoveToCalcSlot("atk", slot, id);
-      sidesTouched.add("atk");
-      touched = true;
-    } else if (action === "item-atk" || action === "item-def") {
-      const sk = action === "item-atk" ? "atk" : "def";
-      state[sk].item = id;
-      sidesTouched.add(sk);
-      touched = true;
-    }
-    if (touched) {
-      sidesTouched.forEach((sk) => renderSide(sk));
-      triggerCalc();
-      closeDexDetail();
-      switchToCalcTab();
-    }
+    if (type !== "pokemon" || action !== "pokemon-atk" && action !== "pokemon-def") return;
+    const side = action === "pokemon-atk" ? "atk" : "def";
+    if (!applyPokemonToSide(id, side)) return;
+    if (side === "atk" && parent?.type === "move") applyMoveToCalcSlot(side, 0, parent.id);
+    renderSide(side);
+    triggerCalc();
+    closeDexDetail();
+    switchToCalcTab();
   }
   function closeDexDetail() {
     const modal = document.getElementById("dexDetailModal");
@@ -9408,7 +9352,6 @@ var(--bg-input);
     "src/js/04-11-dex-detail.js"() {
       init_rotom_ui();
       init_core();
-      init_roster();
       init_html_structure();
       init_calc_state();
       init_calc_side_render();
@@ -9572,7 +9515,7 @@ var(--bg-input);
       const labels = items ? ITEM_CATEGORY_LABEL : TYPE_KO;
       const attr = items ? "data-filter-itemcat" : "data-filter-type";
       const buttons = ["", ...keys].map((key) => uiButton(`<span>${key ? escapeHTML(labels[key]) : "전체"}</span>`, {
-        class: "ui-button ui-button--filter type-filter-btn",
+        class: "ui-button ui-button--filter ui-check-filter type-filter-btn",
         [attr]: key
       })).join("");
       const limit = currentDex === "pokemon" ? '<span class="dex-filter-limit">최대 2개</span>' : "";
@@ -10142,7 +10085,7 @@ var(--bg-input);
       <div class="matchup-slot-head">
         <span class="eyebrow">${String(slot + 1).padStart(2, "0")}</span>
         <div class="combobox">${trigger}<div class="combobox-options" role="listbox"></div></div>
-        ${p ? `<button type="button" class="ui-button icon-button matchup-slot-clear" data-slot="${slot}" aria-label="${slot + 1}번 포켓몬 비우기">${RotomUI.icon("close")}</button>` : ""}
+        ${p ? `<button type="button" class="ui-button icon-button ui-clear-button matchup-slot-clear" data-slot="${slot}" aria-label="${slot + 1}번 포켓몬 비우기">${RotomUI.icon("close")}</button>` : ""}
       </div>
       ${p ? `<div class="matchup-slot-config">${forms.length > 1 ? RotomUI.field("폼", RotomUI.select(forms.map((form) => [form.id, pkName(form)]), p.id, { class: "matchup-form-select", "data-slot": slot, "aria-label": `${slot + 1}번 폼` })) : ""}${RotomUI.field("특성", RotomUI.select(abilities.map((a) => [a.id, abName(a)]), matchupSelectedAbilityId(slot, p), { class: "matchup-ability-select", "data-slot": slot, "aria-label": `${slot + 1}번 특성` }))}</div>` : ""}</section>`;
     }).join(""));
@@ -10240,7 +10183,7 @@ var(--bg-input);
       if (!p) return "";
       return `<section class="matchup-coverage-card ui-surface"><div class="section-heading"><h3>${escapeHTML(pkName(p))}</h3></div><div class="matchup-move-grid">${matchupCoverageMoves[slot].map((id2, moveIndex) => {
         const m = MoveById[id2];
-        return `<div class="matchup-move-field"><span class="matchup-move-num">${moveIndex + 1}</span><div class="combobox">${RotomUI.trigger(`<span class="picker-label">${escapeHTML(m ? mvName(m) : "기술 선택")}</span><span class="matchup-move-type-slot">${m ? renderToolTypePills([coverageMoveType(slot, m)]) : ""}</span>`, { "data-slot": slot, "data-move-index": moveIndex, "data-cb-type": "move", "data-field": `matchup-move-${slot}-${moveIndex}`, value: m ? mvName(m) : "", "aria-label": `${pkName(p)} ${moveIndex + 1}번 기술` }, "cb-input cb-trigger matchup-move-input")}<div class="combobox-options" role="listbox"></div></div><button type="button" class="ui-button icon-button matchup-move-clear" data-slot="${slot}" data-move-index="${moveIndex}" aria-label="${moveIndex + 1}번 기술 비우기" ${m ? "" : "disabled"}>${RotomUI.icon("close")}</button></div>`;
+        return `<div class="matchup-move-field"><span class="matchup-move-num">${moveIndex + 1}</span><div class="combobox">${RotomUI.trigger(`<span class="picker-label">${escapeHTML(m ? mvName(m) : "기술 선택")}</span><span class="matchup-move-type-slot">${m ? renderToolTypePills([coverageMoveType(slot, m)]) : ""}</span>`, { "data-slot": slot, "data-move-index": moveIndex, "data-cb-type": "move", "data-field": `matchup-move-${slot}-${moveIndex}`, value: m ? mvName(m) : "", "aria-label": `${pkName(p)} ${moveIndex + 1}번 기술` }, "ui-field-trigger cb-input cb-trigger matchup-move-input")}<div class="combobox-options" role="listbox"></div></div><button type="button" class="ui-button icon-button ui-clear-button matchup-move-clear" data-slot="${slot}" data-move-index="${moveIndex}" aria-label="${moveIndex + 1}번 기술 비우기" ${m ? "" : "disabled"}>${RotomUI.icon("close")}</button></div>`;
       }).join("")}</div></section>`;
     }).join(""));
     wireMatchupCoverageInputs();
@@ -12673,9 +12616,11 @@ var(--bg-input);
     const slotAttr = Number.isInteger(options.slot) ? ` data-rc-move-slot="${options.slot}"` : "";
     const compactClass = options.compact ? " compact" : "";
     const placeholder = options.placeholder || "기술 선택";
+    const sideLabel = target === "myMove" || target === "moveslot" ? "내" : "상대";
+    const fieldLabel = Number.isInteger(options.slot) ? `${sideLabel} 기술 ${options.slot + 1}` : `${sideLabel} 공격 사용 기술`;
     return `
     <div class="combobox rc-move-combobox tool-move-combobox${compactClass}">
-      <button type="button" class="ui-button ui-select-trigger cb-trigger cb-input rc-move-input tool-move-input" data-rc-move-picker="${target}"${slotAttr} value="${escapeHTML(rcMoveLabel(value))}" aria-label="${escapeHTML(placeholder)}${Number.isInteger(options.slot) ? " " + (options.slot + 1) : ""}"><span class="ui-select-content picker-label">${escapeHTML(rcMoveLabel(value) || placeholder)}</span>${RotomUI.icon("chevron")}</button>
+      <button type="button" class="ui-button ui-select-trigger ui-field-trigger cb-trigger cb-input rc-move-input tool-move-input" data-rc-move-picker="${target}"${slotAttr} value="${escapeHTML(rcMoveLabel(value))}" aria-label="${fieldLabel}: ${escapeHTML(rcMoveLabel(value) || placeholder)}"><span class="ui-select-content picker-label">${escapeHTML(rcMoveLabel(value) || placeholder)}</span>${RotomUI.icon("chevron")}</button>
       <div class="combobox-options"></div>
     </div>
   `;
@@ -13696,7 +13641,7 @@ var(--bg-input);
   function rcRenderOppItemCombobox(itemId) {
     return `
     <div class="combobox rc-opp-item-combobox">
-      <button type="button" class="ui-button ui-select-trigger cb-trigger cb-input rc-opp-item-input" data-rc-opp-item="known" value="${escapeHTML(rcOppItemLabel(itemId))}"><span class="ui-select-content picker-label">${escapeHTML(rcOppItemLabel(itemId))}</span>${RotomUI.icon("chevron")}</button>
+      <button type="button" class="ui-button ui-select-trigger ui-field-trigger cb-trigger cb-input rc-opp-item-input" aria-label="관측 도구: ${escapeHTML(rcOppItemLabel(itemId))}" data-rc-opp-item="known" value="${escapeHTML(rcOppItemLabel(itemId))}"><span class="ui-select-content picker-label">${escapeHTML(rcOppItemLabel(itemId))}</span>${RotomUI.icon("chevron")}</button>
       <div class="combobox-options"></div>
     </div>
   `;
@@ -13780,9 +13725,7 @@ var(--bg-input);
     const side = role === "my" ? revCalcState.my : revCalcState.opp;
     const options = revCalcState.observedMoveOptions?.[role] || {};
     const select = (key, label, choices, current) => RotomUI.field(label, RotomUI.select(choices, current, { "data-rc-move-option": key, "data-rc-role": role }));
-    const controls = [RotomUI.check("순풍", { "data-rc-move-option": "tailwind", "data-rc-role": role, checked: !!(options.tailwind ?? side.tailwind) })];
-    if (rcPokemonAbilityIds(PokemonById[side.pokemonIdx]).includes("flashfire"))
-      controls.push(RotomUI.check("타오르는불꽃 발동", { "data-rc-move-option": "flashFireActive", "data-rc-role": role, checked: !!(options.flashFireActive ?? side.flashFireActive) }));
+    const controls = [];
     if (["mimikyu", "eiscue"].includes(side.pokemonIdx)) controls.push(select("disguiseBroken", side.pokemonIdx === "eiscue" ? "아이스페이스 상태" : "탈 상태", [["", "온전함"], ["broken", "이미 깨짐"]], options.disguiseBroken ? "broken" : ""));
     if (side.types?.includes("Flying") || PokemonById[side.pokemonIdx]?.types?.includes("Flying") || rcPokemonAbilityIds(PokemonById[side.pokemonIdx]).some((id) => AbilityById[id]?.grounded === false) || options.forcedGrounded || side.item === "airballoon" || role === "opp" && rcKnownOpponentItem() === "airballoon")
       controls.push(select("forcedGrounded", "접지 상태", [["", "기본"], ["grounded", "이미 접지됨"]], options.forcedGrounded ? "grounded" : ""));
@@ -13808,7 +13751,32 @@ var(--bg-input);
     if (move.variableBpKind === "fickleBeam") controls.push(select("fickleBeamMode", "변덕레이저 강화", [["auto", "미확인"], ["normal", "일반"], ["boosted", "강화 관측"]], options.fickleBeamMode || "auto"));
     if (move.variableBpKind === "stockpile") controls.push(select("stockpileCount", "비축 횟수", [["", "선택"], [1, "1회"], [2, "2회"], [3, "3회"]], options.stockpileCount));
     if (move.fixedDamageKind === "receivedDamage") controls.push('<p class="rc-mini-note">먼저 받은 공격의 마지막 적중 피해로 반격을 계산합니다.</p>');
-    return controls.length ? `<div class="rc-toggle-grid ui-control-grid">${controls.join("")}</div>` : "";
+    return controls.join("");
+  }
+  function rcRenderObservationConditions(role, title) {
+    const sideKey = role === "dealt" ? "my" : "opp";
+    const side = revCalcState[sideKey];
+    const options = revCalcState.observedMoveOptions?.[sideKey] || {};
+    const flag = (key, label) => RotomUI.check(label, {
+      "data-rc-move-option": key,
+      "data-rc-role": sideKey,
+      checked: !!(options[key] ?? side[key])
+    });
+    const checks = [flag("tailwind", "순풍")];
+    for (const [key, label] of [["defReflect", "리플렉터"], ["defLightScreen", "빛의장막"], ["isCritical", "급소"]]) {
+      checks.push(RotomUI.check(label, {
+        "data-rc-observed-field": role,
+        "data-rc-field-key": key,
+        checked: revCalcState.observedFields[role][key]
+      }));
+    }
+    if (rcPokemonAbilityIds(PokemonById[side.pokemonIdx]).includes("flashfire")) {
+      checks.push(flag("flashFireActive", "타오르는불꽃 발동"));
+    }
+    const fields = rcRenderObservationMoveOptions(sideKey);
+    return `<section class="rc-observation-conditions" aria-labelledby="rc-conditions-${role}"><h4 id="rc-conditions-${role}">${title}</h4>
+    <div class="field-checks">${checks.join("")}</div>
+    ${fields ? `<div class="rc-option-fields">${fields}</div>` : ""}</section>`;
   }
   function renderRevCalcInputs() {
     const container = document.getElementById("rc-input-body");
@@ -13821,7 +13789,6 @@ var(--bg-input);
       return;
     }
     rcNormalizeObservedMyMove();
-    const conditions = (role, title) => `<div class="rc-observation-conditions"><h4>${title}</h4>${rcRenderObservationMoveOptions(role === "dealt" ? "my" : "opp")}<div class="field-checks">${[["defReflect", "리플렉터"], ["defLightScreen", "빛의장막"], ["isCritical", "급소"]].map(([key, label]) => RotomUI.check(label, { "data-rc-observed-field": role, "data-rc-field-key": key, checked: revCalcState.observedFields[role][key] })).join("")}</div></div>`;
     renderTrustedHTML(container, `
     <div class="section-heading"><h3>회복 후 남은 HP</h3></div>
     <div class="rc-input-grid">
@@ -13832,7 +13799,7 @@ var(--bg-input);
     <details class="field-panel ui-surface rc-extra-observation"><summary class="ui-disclosure"><span class="field-label">${RotomUI.icon("settings")}필드 · 추가 관측</span>${RotomUI.icon("chevron")}</summary><div class="rc-extra-body">
       <div class="form-grid">${RotomUI.field("날씨", RotomUI.select(CALC_WEATHER_OPTIONS.map((s) => [s.id, s.label]), revCalcState.field.weather, { "data-rc-field": "weather" }))}${RotomUI.field("필드", RotomUI.select(CALC_TERRAIN_OPTIONS.map((s) => [s.id, s.label]), revCalcState.field.terrain, { "data-rc-field": "terrain" }))}</div>
       <div class="field-checks">${RotomUI.check("트릭룸", { "data-rc-field": "trickRoom", checked: !!revCalcState.field.trickRoom })}${RotomUI.check("중력", { "data-rc-field": "isGravity", checked: !!revCalcState.field.isGravity })}</div>
-      <div class="rc-input-grid">${conditions("dealt", "내 공격 조건")}${conditions("received", "상대 공격 조건")}</div>
+      <div class="rc-input-grid">${rcRenderObservationConditions("dealt", "내 공격 조건")}${rcRenderObservationConditions("received", "상대 공격 조건")}</div>
     </div></details>`);
     rcWireMoveComboboxes(container);
     rcWireOppItemComboboxes(container);
@@ -14258,7 +14225,7 @@ var(--bg-input);
       <span class="party-preset-slot-label">${slotIndex + 1}</span>
       ${p ? `<button type="button" class="ui-button icon-button party-preset-slot-toggle" ${attrs} data-party-slot-toggle aria-label="${escapeHTML(pkName(p))} ${detailAction}" title="${detailAction}" aria-expanded="${!collapsed}" aria-controls="${detailId}">${RotomUI.icon("details")}</button>${pokemonSpriteSlot(p)}` : ""}
       ${partyPresetComboboxHtml({ partyIndex, slotIndex, type: "pokemon", value: member.pokemon, label: partyPresetCurrentLabel("pokemon", member) })}
-      ${p ? `<button type="button" class="ui-button icon-button party-preset-clear" ${attrs} aria-label="포켓몬 ${slotIndex + 1} 비우기">${RotomUI.icon("close")}</button>` : ""}
+      ${p ? `<button type="button" class="ui-button icon-button ui-clear-button party-preset-clear" ${attrs} aria-label="포켓몬 ${slotIndex + 1} 비우기">${RotomUI.icon("close")}</button>` : ""}
     </div>
     ${!p && clearedSlot?.partyIndex === partyIndex && clearedSlot.slotIndex === slotIndex ? '<button type="button" class="ui-label-action" data-undo-cleared-slot>비우기 되돌리기</button>' : ""}
     ${p ? `<div class="party-preset-detail" id="${detailId}" ${collapsed ? "hidden" : ""}>

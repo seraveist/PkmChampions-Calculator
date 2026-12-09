@@ -95,40 +95,42 @@ test('Every emitted variable mechanic has a useful condition note', () => {
   assert(api.movePowerNote(api.MoveById.expandingforce).includes('자신이 땅에'));
   assert(api.movePowerNote(api.MoveById.knockoff).includes('메가스톤 제외'));
 });
-for (const route of ['move', 'same-pokemon-parent', 'same-pokemon-from-move']) {
-  test(`${route}: imported move resets only its slot and keeps the build and field`, () => {
-    fresh();
-    api.state.atk.moves = ['flamethrower', 'rockslide'];
-    api.state.atk.evs.hp = 32;
-    api.state.atk.nature = 'jolly';
-    api.state.atk.moveBpOverrides = [200, 150, null, null];
-    api.state.atk.moveTypeOverrides = ['Fire', 'Ice', null, null];
-    api.state.atk.moveCriticalOverrides = [true, true, false, false];
-    api.state.atk.moveHitCounts = [5, 3, null, null];
-    const defBefore = structuredClone(api.state.def);
-    api.applyDexAction(route === 'same-pokemon-from-move' ? 'pokemon-atk' : 'move-0',
-      route === 'same-pokemon-from-move' ? { type: 'pokemon', id: 'garchomp', parent: { type: 'move', id: 'earthquake' } }
-        : { type: 'move', id: 'earthquake', ...(route === 'same-pokemon-parent' ? { parent: { type: 'pokemon', id: 'garchomp' } } : {}) });
-    const adjusted = api.calcMoveWithConditions(api.MoveById.earthquake, api.state.atk, 0);
-    assert.equal(adjusted.bp, 100);
-    assert.equal(adjusted.type, 'Ground');
-    assert.equal(api.state.atk.moveCriticalOverrides[0], false);
-    assert.equal(api.state.atk.moveHitCounts[0], null);
-    assert.equal(api.state.atk.moveBpOverrides[1], 150);
-    assert.equal(api.state.atk.moveTypeOverrides[1], 'Ice');
-    assert.equal(api.state.atk.moveCriticalOverrides[1], true);
-    assert.equal(api.state.atk.moveHitCounts[1], 3);
-    assert.equal(api.state.atk.evs.hp, 32);
-    assert.equal(api.state.atk.nature, 'jolly');
-    assert.equal(api.state.field.weather, 'Rain');
-    assert.deepEqual(api.state.def, defBefore);
-  });
-}
-test('Changing the parent Pokemon installs the move in the requested slot', () => {
+test('Applying the same learner from a move preserves its build and resets only the first move slot', () => {
   fresh();
-  api.applyDexAction('move-2', { type: 'move', id: 'thunderbolt', parent: { type: 'pokemon', id: 'pikachu' } });
-  assert.equal(api.state.atk.pokemonIdx, 'pikachu');
-  assert.equal(api.state.atk.moves[2], 'thunderbolt');
+  api.state.atk.moves = ['flamethrower', 'rockslide'];
+  api.state.atk.evs.hp = 32;
+  api.state.atk.nature = 'jolly';
+  api.state.atk.moveBpOverrides = [200, 150, null, null];
+  api.state.atk.moveTypeOverrides = ['Fire', 'Ice', null, null];
+  api.state.atk.moveCriticalOverrides = [true, true, false, false];
+  api.state.atk.moveHitCounts = [5, 3, null, null];
+  const defBefore = structuredClone(api.state.def);
+  api.applyDexAction('pokemon-atk', { type:'pokemon', id:'garchomp', parent:{ type:'move', id:'earthquake' } });
+  const adjusted = api.calcMoveWithConditions(api.MoveById.earthquake, api.state.atk, 0);
+  assert.equal(adjusted.bp, 100);
+  assert.equal(adjusted.type, 'Ground');
+  assert.equal(api.state.atk.moveCriticalOverrides[0], false);
+  assert.equal(api.state.atk.moveHitCounts[0], null);
+  assert.equal(api.state.atk.moveBpOverrides[1], 150);
+  assert.equal(api.state.atk.moveTypeOverrides[1], 'Ice');
+  assert.equal(api.state.atk.moveCriticalOverrides[1], true);
+  assert.equal(api.state.atk.moveHitCounts[1], 3);
+  assert.equal(api.state.atk.evs.hp, 32);
+  assert.equal(api.state.atk.nature, 'jolly');
+  assert.equal(api.state.field.weather, 'Rain');
+  assert.deepEqual(api.state.def, defBefore);
+});
+test('Move and item details are read-only, including retired shortcut actions', () => {
+  fresh();
+  const before = structuredClone(api.state);
+  for (const [type, id, actions] of [
+    ['move', 'thunderbolt', ['move-0','move-1','move-2','move-3']],
+    ['item', 'leftovers', ['item-atk','item-def']],
+  ]) {
+    assert.equal(api.buildDexContent(type,id).actions, '');
+    for (const action of actions) api.applyDexAction(action, {type,id,parent:{type:'pokemon',id:'pikachu'}});
+  }
+  assert.deepEqual(api.state, before);
 });
 test('Invalid slot and stale excluded move IDs cannot alter calculator state', () => {
   fresh();

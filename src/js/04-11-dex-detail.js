@@ -1,8 +1,7 @@
 import { RotomUI } from './01-10-rotom-ui.js';
 import { abilityStatStageText, AbilityById, BATTLE_TYPES, ItemById, MoveById, POKEMON, PokemonById, TYPE_KO, abName, escapeHTML, itName, mvName, pkName, pokemonSpriteSlot, renderTrustedHTML, toId, typeEff } from './01-core.js';
-import { pokemonLearnsMove } from './01-05-roster.js';
 import { syncUiPanels, uiButton } from './01-20-html-structure.js';
-import { applyPokemonToCalcSide, state } from './03-10-calc-state.js';
+import { applyPokemonToCalcSide } from './03-10-calc-state.js';
 import { applyMoveToCalcSlot, renderSide } from './03-30-calc-side-render.js';
 import { triggerCalc } from './03-50-calc-results.js';
 import { MOVE_CATEGORY_LABEL, currentDex, dexEntryIsCurrent, dexDescriptionBlock, dexEmptyText, dexMoveCategoryBadge, dexPokemonByLooseName, dexTypePill, itemCategoryOf, moveAccuracyLabel, moveCategoryLabel, movePowerLabel, movePowerNote, pokemonFormLabel, pokemonListName, restoreDexScroll, saveDexViewState, setDexFullPageMode } from './04-10-dex.js';
@@ -106,9 +105,6 @@ function openDexDetailPage(type, id) {
   const headerActions = type === 'pokemon' && hasActions
     ? `<div class="dex-fullpage-head-actions">${content.actions}</div>`
     : '';
-  const footerActions = type === 'pokemon' || !hasActions
-    ? ''
-    : `<div class="dex-fullpage-actions" id="dexFullPageActions">${content.actions}</div>`;
   const titleBlock = type === 'pokemon' ? '' : `
       <div class="dex-fullpage-title-block">
         <span class="dex-fullpage-title-line">
@@ -124,7 +120,6 @@ function openDexDetailPage(type, id) {
       ${headerActions}
     </div>
     <div class="dex-fullpage-body" data-detail-kind="${type}" id="dexFullPageBody">${content.body}</div>
-    ${footerActions}
   `);
   applyDexDynamicStyles(container);
   syncUiPanels(document.querySelectorAll('.dex-content'), container);
@@ -323,17 +318,17 @@ function renderLearnsetByType(learnable, filters = {}) {
   // 필터 버튼 (이 포켓몬이 학습 가능한 타입만 표시)
   const filterButtons = `
     <div class="dex-learnset-filter-row" role="group" aria-label="학습 기술 분류">
-      ${[['', '전체'], ...Object.entries(MOVE_CATEGORY_LABEL)].map(([category, label]) => uiButton(label, {
-        class: `ui-button ui-button--filter type-filter-btn ${(filters.category || '') === category ? 'active' : ''}`,
+      ${[['', '전체'], ...Object.entries(MOVE_CATEGORY_LABEL)].map(([category, label]) => uiButton(`<span>${escapeHTML(label)}</span>`, {
+        class: `ui-button ui-button--filter ui-check-filter type-filter-btn ${(filters.category || '') === category ? 'active' : ''}`,
         'data-learnset-category': category, 'aria-pressed': String((filters.category || '') === category),
       })).join('')}
     </div>
     <div class="dex-learnset-filter-row" role="group" aria-label="학습 기술 타입">
-      ${uiButton('전체 타입', { class: `ui-button ui-button--filter type-filter-btn ${!filters.type ? 'active' : ''}`, 'data-learnset-filter': '', 'aria-pressed': String(!filters.type) })}
+      ${uiButton('<span>전체 타입</span>', { class: `ui-button ui-button--filter ui-check-filter type-filter-btn ${!filters.type ? 'active' : ''}`, 'data-learnset-filter': '', 'aria-pressed': String(!filters.type) })}
       ${presentTypes.map(t => {
         const active = filters.type === t;
-        return uiButton(TYPE_KO[t], {
-          class: `ui-button ui-button--filter type-filter-btn type-pill-mini ${active ? 'active' : ''}`,
+        return uiButton(`<span>${escapeHTML(TYPE_KO[t])}</span>`, {
+          class: `ui-button ui-button--filter ui-check-filter type-filter-btn type-pill-mini ${active ? 'active' : ''}`,
           'data-learnset-filter': t,
           'aria-pressed': String(active),
           title: TYPE_KO[t],
@@ -408,6 +403,7 @@ function renderMoveDetail(m) {
       <div class="dex-modal-row"><span class="label">위력</span><b>${movePowerLabel(m)}</b>${variableNote ? `<span class="dex-detail-note">(${variableNote})</span>` : ''}</div>
       <div class="dex-modal-row"><span class="label">명중</span><b>${moveAccuracyLabel(m)}</b></div>
       <div class="dex-modal-row"><span class="label">PP</span><b>${m.pp ?? '—'}</b></div>
+      ${m.cat === 'Status' ? '<p class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</p>' : ''}
       ${multihit ? `<div class="dex-modal-row"><span class="label">다단히트</span><b>${multihit}</b></div>` : ''}
     </div>
     ${flagsHtml ? `<div class="ui-frame dex-modal-section"><div class="dex-modal-section-title">기술 특징</div><div class="dex-modal-flag-row">${flagsHtml}</div></div>` : ''}
@@ -418,13 +414,7 @@ function renderMoveDetail(m) {
     </div>
   `;
 
-  const actions = m.cat === 'Status'
-    ? '<span class="dex-detail-note">변화기는 피해를 계산하지 않습니다.</span>'
-    : `
-      <span class="dex-action-label">공격측 슬롯</span><span data-dex-status role="status"></span>
-      ${[1,2,3,4].map(i => uiButton(`슬롯 ${i}`, { class: 'ui-label-action dex-modal-btn atk ui-action--attack', 'data-dex-apply': `move-${i-1}` })).join('')}
-    `;
-  return [body, actions];
+  return [body, ''];
 }
 
 // 특성 상세
@@ -506,11 +496,7 @@ function renderItemDetail(it) {
         : `<span class="dex-modal-flag">${escapeHTML(u)}</span>`;
     }).join(' ')}</div></div>` : ''}
   `;
-  const actions = `
-    <button type="button" class="ui-label-action dex-modal-btn atk ui-action--attack" data-dex-apply="item-atk">공격측</button>
-    <button type="button" class="ui-label-action dex-modal-btn def ui-action--defense" data-dex-apply="item-def">방어측</button>
-  `;
-  return [body, actions];
+  return [body, ''];
 }
 
 // 도감에서 계산기 사이드로 포켓몬 적용. 실제 상태 변경 규칙은 calc state helper에 위임한다.
@@ -520,50 +506,14 @@ function applyPokemonToSide(pokemonId, sideKey) {
 
 function applyDexAction(action, ctx) {
   const { type, id, parent } = ctx || {};
-  if (!type || !id) return;
-  let touched = false;
-  const sidesTouched = new Set();
-
-  if (action === 'pokemon-atk' || action === 'pokemon-def') {
-    const sk = action === 'pokemon-atk' ? 'atk' : 'def';
-    if (applyPokemonToSide(id, sk)) {
-      sidesTouched.add(sk); touched = true;
-      // 부모가 기술이고 공격측에 적용 중이면 → 기술도 슬롯 1 에 함께 배치
-      // (수비측은 기술 의미 없으므로 공격측 한정 — 사용자 요청사항 #3)
-      if (sk === 'atk' && parent && parent.type === 'move') {
-        applyMoveToCalcSlot('atk', 0, parent.id);
-      }
-    }
-  } else if (action.startsWith('move-')) {
-    const slot = Number(action.slice(5));
-    if (type !== 'move' || !MoveById[id] || !Number.isInteger(slot) || slot < 0 || slot > 3) return;
-    const learner = PokemonById[parent?.type === 'pokemon' ? parent.id : state.atk.pokemonIdx];
-    if (!pokemonLearnsMove(learner, id)) {
-      const message = learner ? pkName(learner) + '의 습득 기술에 ' + mvName(MoveById[id]) + ' 기술이 없습니다.' : '공격측 포켓몬을 먼저 선택해 주세요.';
-      const output = document.querySelector('#dexDetailModal[open] [data-dex-status]') || document.querySelector('#dexFullPageDetail [data-dex-status]');
-      if (output) output.textContent = message;
-      return;
-    }
-    // 부모가 포켓몬이면 → 공격측에도 포켓몬 함께 배치 (사용자 요청사항 #2)
-    if (parent && parent.type === 'pokemon') {
-      if (state.atk.pokemonIdx !== parent.id) {
-        if (!applyPokemonToSide(parent.id, 'atk')) return;
-      }
-    }
-    applyMoveToCalcSlot('atk', slot, id);
-    sidesTouched.add('atk'); touched = true;
-  } else if (action === 'item-atk' || action === 'item-def') {
-    const sk = action === 'item-atk' ? 'atk' : 'def';
-    state[sk].item = id;
-    sidesTouched.add(sk); touched = true;
-  }
-
-  if (touched) {
-    sidesTouched.forEach(sk => renderSide(sk));
-    triggerCalc();
-    closeDexDetail();
-    switchToCalcTab();
-  }
+  if (type !== 'pokemon' || (action !== 'pokemon-atk' && action !== 'pokemon-def')) return;
+  const side = action === 'pokemon-atk' ? 'atk' : 'def';
+  if (!applyPokemonToSide(id, side)) return;
+  if (side === 'atk' && parent?.type === 'move') applyMoveToCalcSlot(side, 0, parent.id);
+  renderSide(side);
+  triggerCalc();
+  closeDexDetail();
+  switchToCalcTab();
 }
 
 function closeDexDetail() {

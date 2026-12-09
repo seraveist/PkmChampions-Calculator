@@ -370,6 +370,11 @@ async function main() {
         !picker.contains(clear) && rect.width >= 44 && rect.height >= 44;
     })()`), 'types belong to the selected Pokemon and clear is a separate full-size target');
     await client.evaluate("document.querySelector('[data-matchup-mode=coverage]').click()");
+    check(await client.evaluate(`[...document.querySelectorAll('#matchupModeTabs [role=tab]')].every(tab=>{
+      const panel=document.getElementById(tab.getAttribute('aria-controls'));
+      return tab.classList.contains('ui-page-tab') && panel?.getAttribute('role')==='tabpanel'
+        && panel.getAttribute('aria-labelledby')===tab.id && panel.hidden===(tab.getAttribute('aria-selected')==='false');
+    }) && [...document.querySelectorAll('.dex-tab')].every(tab=>tab.classList.contains('ui-page-tab'))`), 'matchup and dex share page tabs with named result panels');
     check(await client.evaluate("document.getElementById('matchupAttackTypes').innerText.includes('공격 기술을 입력') && !document.querySelector('.coverage-miss') && document.querySelectorAll('.matchup-coverage-card').length===1"),'empty moves display an input prompt and only selected Pokemon get move cards');
     await client.evaluate("(() => {document.querySelector('.matchup-move-input').click();const input=document.querySelector('.picker-dialog input');input.value='웨더볼';input.dispatchEvent(new Event('input',{bubbles:true}));})()");
     await sleep(100);
