@@ -21,9 +21,9 @@
 .rc-extra-body { padding:0 16px 14px;display:grid;gap:16px; }
 .rc-extra-body h4 { font-size:var(--text-label);font-weight:650;margin-bottom:6px; }
 .rc-option-fields { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:8px; }
-.rc-option-fields>.rc-mini-note { grid-column:1/-1; }
-.rc-move-overrides { margin-top:8px; }
-.rc-move-overrides>summary { display:inline-flex;align-items:center;gap:6px;min-height:28px;cursor:pointer;color:var(--muted);font-size:var(--text-label); }
+.rc-action-options { display:flex;align-items:end;flex-wrap:wrap;gap:8px 12px;margin-top:8px; }
+.rc-action-options>.form-field { flex:0 1 160px; }
+.rc-action-options>.rc-mini-note { flex-basis:100%; }
 .rc-forecast-basis { margin:8px 12px 0;font-size:var(--text-meta);color:var(--muted); }
 .rc-analyze-btn.is-analyzing { --action-bg:var(--panel);--action-color:var(--ink);--action-edge:var(--color-control-edge); }
 .rc-analysis-progress { display:flex;align-items:center;gap:10px;padding:24px;justify-content:center; }

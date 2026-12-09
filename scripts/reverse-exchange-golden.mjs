@@ -315,4 +315,37 @@ check('Priority attacks use the observed opposing action', `
  requireCheck(outcome('bodypress').every(p=>rcHp(p.d)<hp),'Sucker Punch failed against an attack');
  requireCheck(rcAdvanceAttack(a,d,{...MoveById.upperhand,observedTargetMove:'bodypress'},{...f,atkMovesFirst:true},new Map()).every(p=>rcHp(p.d)===hp),'Upper Hand hit an ordinary move');
 `);
+check('One-turn observations keep blank, skipped, release and switch distinct', `
+ setupExchange('venusaur','jolteon','',''); const s=revCalcState, f=makeFieldState();
+ rcSetMovePickerValue('moveslot','solarbeam',0);
+ requireCheck(!s.myMove && !rcMoveForObservation('my'),'first slot became an observation');
+ rcSetMovePickerValue('myMove','solarbeam');
+ const a=s.my,d=makeSideState('jolteon');
+ const shot=()=>rcAdvanceAttack(a,d,rcMoveForObservation('my'),f,new Map());
+ requireCheck(shot().every(row=>row.damage>0),'an observed Solar Beam charged again');
+ a.item='powerherb';
+ requireCheck(shot().some(row=>row.a.item==='powerherb') && shot().some(row=>!row.a.item),'release forced a single Herb history');
+ s.observedTheirPct='50'; s.observedMyHp='1';
+ s.observedFields.dealt.isCritical=true;
+ Object.assign(s.observedMoveOptions.my,{hitCount:4,tailwind:true});
+ rcSetMovePickerValue('myMove','@skipped');
+ requireCheck(!s.myMove && !s.observedFields.dealt.isCritical && !s.observedMoveOptions.my.hitCount && s.observedMoveOptions.my.tailwind && s.observedTheirPct==='50','changing action lost side data or kept hit details');
+ requireCheck(rcValidateExchangeInput(rcMoveForObservation('my'),null),'a skip alone supplied damage evidence');
+ const absorb=rcSetHp({...d,ability:'voltabsorb'},40), attack={...MoveById.thunderbolt,observedAction:'executed'};
+ requireCheck(rcAdvanceAttack(a,absorb,attack,f,new Map()).every(p=>rcHp(p.d)>40),'absorbed hit lost healing');
+ requireCheck(rcAdvanceAttack(a,absorb,rcMoveForObservation('my'),f,new Map()).every(p=>rcHp(p.d)===40),'skip triggered absorption');
+ s.observedTheirPct=''; rcSetMovePickerValue('myMove','solarbeam');
+ requireCheck(rcExchangePaths(a,d,rcMoveForObservation('my'),null,'my-first',new Map()).length>0,'unknown attack rejected independent HP');
+ rcSetMovePickerValue('oppMove','@skipped');
+ requireCheck(!rcExchangePaths(a,d,rcMoveForObservation('my'),rcMoveForObservation('opp'),'my-first',new Map()).length,'explicit skip accepted impossible HP');
+ s.observedMyHp=''; rcSetMovePickerValue('oppMove','@switched');
+ const paths=rcExchangePaths(a,d,rcMoveForObservation('my'),rcMoveForObservation('opp'),'my-first',new Map());
+ requireCheck(paths.length && paths.every(p=>p.encounterEnded),'switch did not end this encounter');
+`);
+check('Possible charge on a skipped turn remains uncertain in the forecast', `
+ setupExchange('archaludon','snorlax','','bodyslam');
+ rcSetMovePickerValue('moveslot','electroshot',0); rcSetMovePickerValue('myMove','@skipped');
+ const path={my:revCalcState.my,opp:makeSideState('snorlax'),field:makeFieldState()};
+ requireCheck(rcNextStateSummary({paths:[path]}).my.ranks.spa.join(',')==='0,1','forecast asserted an unobserved rank');
+`);
 console.log(passed+' exchange checks passed');

@@ -98,6 +98,21 @@ function rcMoveSearchTokens(m) {
     .filter(Boolean);
 }
 
+const RC_OBSERVED_ACTIONS = [
+  { id: '@skipped', koName: '미행동' },
+  { id: '@switched', koName: '앞선 기술 뒤 교체로 대면 종료' },
+];
+
+function rcIsObservedPicker(target) {
+  return target === 'myMove' || target === 'oppMove';
+}
+
+function rcObservedPickerValue(target) {
+  const role = target === 'myMove' ? 'my' : 'opp';
+  const action = revCalcState.observedMoveOptions?.[role]?.actionResult;
+  return RC_OBSERVED_ACTIONS.find(option => option.id === '@' + action)?.id || revCalcState[target] || '';
+}
+
 function rcMoveNoneOption() {
   return { id: '', name: 'None', koName: '없음', cat: '', type: '', bp: '' };
 }
@@ -145,7 +160,7 @@ function rcBestMoveForTypedName(raw, pool) {
 }
 
 function rcMoveLabel(moveId) {
-  return moveId && MoveById[moveId] ? mvName(MoveById[moveId]) : '';
+  return MoveById[moveId] ? mvName(MoveById[moveId]) : RC_OBSERVED_ACTIONS.find(option => option.id === moveId)?.koName || '';
 }
 
 function rcMoveSet() {
@@ -210,7 +225,7 @@ function rcNormalizeObservedMyMove() {
   if (revCalcState.nextMyMove && !ids.includes(revCalcState.nextMyMove)) revCalcState.nextMyMove = '';
   if (revCalcState.predictedOppMove && !rcKnownOpponentMoves().includes(revCalcState.predictedOppMove)) revCalcState.predictedOppMove = revCalcState.oppMove || '';
   if (revCalcState.myMove && !ids.includes(revCalcState.myMove)) {
-    revCalcState.myMove = ids.find(id => MoveById[id]?.cat !== 'Status') || ids[0] || '';
+    rcSetMovePickerValue('myMove', '');
   }
 }
 
@@ -218,17 +233,19 @@ function rcMovePoolForPicker(target) {
   const myP = PokemonById[revCalcState.my.pokemonIdx];
   const oppP = PokemonById[revCalcState.opp.pokemonIdx];
   if (target === 'moveslot') return rcLearnableMovesForPokemon(myP, true);
-  if (['oppMove', 'knownOppMove'].includes(target)) return rcLearnableMovesForPokemon(oppP, true);
+  if (target === 'oppMove') return [...RC_OBSERVED_ACTIONS, ...rcLearnableMovesForPokemon(oppP, true)];
+  if (target === 'knownOppMove') return rcLearnableMovesForPokemon(oppP, true);
   if (target === 'predictedOppMove') return rcKnownOpponentMoves().map(id => MoveById[id]);
   if (target === 'nextMyMove') return rcObservedMyMoveIds().map(id => MoveById[id]);
-  if (target === 'myMove') return rcObservedMyMoveIds().map(id => MoveById[id]).filter(Boolean);
+  if (target === 'myMove') return [...RC_OBSERVED_ACTIONS, ...rcObservedMyMoveIds().map(id => MoveById[id])];
   return MOVES;
 }
 
 function rcRenderMoveCombobox(target, value, options = {}) {
   const slotAttr = Number.isInteger(options.slot) ? ` data-rc-move-slot="${options.slot}"` : '';
   const compactClass = options.compact ? ' compact' : '';
-  const placeholder = options.placeholder || '기술 선택';
+  if (rcIsObservedPicker(target)) value = rcObservedPickerValue(target);
+  const placeholder = options.placeholder || (rcIsObservedPicker(target) ? '미관측' : '기술 선택');
   const sideLabel = target === 'myMove' || target === 'moveslot' ? '내' : '상대';
   const fieldLabel = Number.isInteger(options.slot) ? `${sideLabel} 기술 ${options.slot + 1}` : `${sideLabel} 공격 사용 기술`;
   return `
@@ -253,30 +270,28 @@ function rcSetMovePickerValue(target, id, slot = null) {
     const idx = parseInt(slot, 10);
     if (Number.isInteger(idx) && idx >= 0 && idx < RC_MOVESET_SIZE) {
       rcMoveSet()[idx] = moveId;
-      if (!revCalcState.myMove && moveId && MoveById[moveId]?.cat !== 'Status') revCalcState.myMove = moveId;
       rcNormalizeObservedMyMove();
     }
     return;
   }
-  if (target === 'myMove') {
-    if (revCalcState.myMove !== moveId) {
-      revCalcState.myMoveBp = '';
-      delete revCalcState.observedMoveOptions?.my?.hitCount;
-      delete revCalcState.observedMoveOptions?.my?.moveType;
-      delete revCalcState.observedMoveOptions?.my?.actionResult;
+  if (rcIsObservedPicker(target)) {
+    const special = RC_OBSERVED_ACTIONS.find(option => option.id === id);
+    if (rcObservedPickerValue(target) === (special?.id || moveId)) return;
+    const role = target === 'myMove' ? 'my' : 'opp';
+    const options = revCalcState.observedMoveOptions[role];
+    if (options.actionResult === 'switched' || special?.id === '@switched') {
+      revCalcState.observedTheirPct = '';
+      revCalcState.observedMyHp = '';
     }
-    revCalcState.myMove = moveId;
-    return;
-  }
-  if (target === 'oppMove') {
-    if (revCalcState.oppMove === moveId) return;
-    revCalcState.oppMoveBp = '';
-    delete revCalcState.observedMoveOptions?.opp?.hitCount;
-    delete revCalcState.observedMoveOptions?.opp?.moveType;
-    delete revCalcState.observedMoveOptions?.opp?.actionResult;
-    revCalcState.oppMove = moveId;
-    revCalcState.predictedOppMove = moveId;
-    rcResetItemCandidatesForOpponent();
+    for (const key of ['actionResult', 'hitCount', 'fickleBeamMode', 'timesAttacked', 'stockpileCount', 'moveType']) delete options[key];
+    if (special) options.actionResult = special.id.slice(1);
+    revCalcState[target] = moveId;
+    revCalcState[role + 'MoveBp'] = '';
+    revCalcState.observedFields[role === 'my' ? 'dealt' : 'received'].isCritical = false;
+    if (role === 'opp') {
+      revCalcState.predictedOppMove = moveId;
+      rcResetItemCandidatesForOpponent();
+    }
     return;
   }
   if (target === 'predictedOppMove') {
@@ -577,4 +592,4 @@ function rcSpeedCandidateInfo(oppP, nature, item, field = rcAnalysisField(), abi
   };
 }
 
-export { rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcMoveSet, rcEnsureMoveInSet, rcVisibleMoveSet, rcKnownOpponentMoves, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcObservedMyMoveIds, rcNormalizeObservedMyMove, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcSpeedCandidateInfo };
+export { rcIsObservedPicker, rcObservedPickerValue, rcDefaultField, revCalcState, rcAnalysisField, rcActiveFieldSummary, RC_NATURE_IDS, RC_MOVESET_SIZE, RC_MOVE_COLLATOR, rcSortMovesByName, rcMoveSearchTokens, rcMoveNoneOption, rcMoveMatchesQuery, rcFilterMovePool, rcFindMoveByTypedName, rcBestMoveForTypedName, rcMoveLabel, rcMoveSet, rcEnsureMoveInSet, rcVisibleMoveSet, rcKnownOpponentMoves, rcForecastKey, rcLearnableMovesForPokemon, rcMoveOptionLabel, rcRenderSimpleMoveOption, rcObservedMyMoveIds, rcNormalizeObservedMyMove, rcMovePoolForPicker, rcRenderMoveCombobox, rcSetMovePickerValue, rcTypeBoostItemIdsForTypes, RC_ITEM_CANDIDATE_EXTRA_IDS, RC_ITEM_CANDIDATE_EXCLUDED_IDS, rcItemAffectsObservedNumbers, rcItemCandidateMasterList, rcSanitizeItemCandidateIds, rcDefaultItemCandidatesForOpponent, rcResetItemCandidatesForOpponent, rcKnownOpponentItem, rcActiveItemCandidates, rcItemCandidateCountLabel, rcObservedField, rcDefaultOpponentAbility, rcPokemonAbilityIds, rcDamageSignature, rcAbilityAffectsObservedDamage, rcOpponentAbilityCandidates, rcMatchingRemainingPct, rcMatchingRemainingHp, rcCurrentHpValue, rcStageModifiedStat, rcNextOpponentRanks, rcNextMyRanks, rcBuildMyNextState, rcSpeedWithMods, rcMySpeedValue, rcOpponentSpeedValue, rcSpeedCandidateInfo };

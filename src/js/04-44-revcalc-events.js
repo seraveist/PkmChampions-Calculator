@@ -4,7 +4,7 @@ import { CALC_STATUS_OPTIONS, applyPokemonFormToSideState, calcFieldOptionLabel,
 import { wirePokemonSelectCombobox, wireSharedComboboxKeyboard } from './03-20-calc-combobox.js';
 import { calcComboboxHeaderHtml, calcRenderComboboxOption, calcRenderItemOption, calcRenderMoveOption, calcRenderPokemonOption, calcRenderSimplePokemonOption } from './03-21-calc-combobox-options.js';
 import { wireCalcCombobox } from './03-22-calc-combobox-events.js';
-import { RC_MOVESET_SIZE, rcDefaultField, rcFindMoveByTypedName, rcMoveLabel, rcMoveMatchesQuery, rcMoveNoneOption, rcMovePoolForPicker, rcMoveSet, rcObservedMyMoveIds, rcResetItemCandidatesForOpponent, rcSetMovePickerValue, revCalcState } from './04-40-revcalc-state.js';
+import { RC_MOVESET_SIZE, rcDefaultField, rcFindMoveByTypedName, rcMoveLabel, rcMoveMatchesQuery, rcMoveNoneOption, rcMovePoolForPicker, rcMoveSet, rcIsObservedPicker, rcObservedPickerValue, rcRenderSimpleMoveOption, rcResetItemCandidatesForOpponent, rcSetMovePickerValue, revCalcState } from './04-40-revcalc-state.js';
 import { renderRevCalcAll, renderRevCalcInputs, renderRevCalcMy, renderRevCalcResults } from './04-43-revcalc-render.js';
 import { rcComboData, rcComboKind, rcComboSearchMatches, rcCurrentComboId, rcNewObservation, rcReadExtraObservationInput } from './04-45-revcalc-actions.js';
 
@@ -44,20 +44,11 @@ function rcSyncInputsFromDom() {
     rcReadExtraObservationInput(el);
     const action = el.dataset.rcAction;
     if (!action) return;
-    if (action === 'myMove') {
-      const observedIds = rcObservedMyMoveIds();
-      revCalcState.myMove = el.value && observedIds.includes(el.value)
-        ? el.value
-        : (revCalcState.myMove && observedIds.includes(revCalcState.myMove) ? revCalcState.myMove : '');
-    }
-    else if (action === 'myNature') revCalcState.my.nature = el.value;
+    if (action === 'myNature') revCalcState.my.nature = el.value;
     else if (action === 'myAbility') revCalcState.my.ability = el.value;
     else if (action === 'oppStatus') revCalcState.opp.status = el.value;
-    else if (action === 'oppMove') revCalcState.oppMove = el.value;
     else if (action === 'oppItemKnown') revCalcState.oppItemKnown = el.value;
     else if (action === 'predictedOppMove') revCalcState.predictedOppMove = el.value;
-    else if (action === 'myMoveBp') revCalcState.myMoveBp = el.value;
-    else if (action === 'oppMoveBp') revCalcState.oppMoveBp = el.value;
     else if (action === 'observedTheirPct') revCalcState.observedTheirPct = el.value;
     else if (action === 'observedMyHp') revCalcState.observedMyHp = el.value;
     else if (action === 'turnOrder') revCalcState.turnOrder = el.value;
@@ -158,7 +149,7 @@ function rcWireMyComboboxes() {
 }
 
 function rcApplyMyPokemonSelection(id) {
-  revCalcState.observedMoveOptions = { my: {}, opp: {} };
+  rcNewObservation({ opponentId: revCalcState.opp.pokemonIdx, keepField: true, render: false });
   const p = PokemonById[id];
   revCalcState.my.pokemonIdx = id;
   if (p) {
@@ -465,17 +456,16 @@ function rcWireMoveComboboxes(scope) {
     const list = input.closest('.combobox')?.querySelector('.combobox-options');
     if (!list || input.dataset.pickerWired) return;
     input.dataset.pickerWired='1';
-    const current=()=>target==='moveslot' ? rcMoveSet()[Number(slot)] || '' : target==='knownOppMove' ? revCalcState.knownOppMoves?.[Number(slot)] || '' : revCalcState[target] || '';
+    const current=()=>target==='moveslot' ? rcMoveSet()[Number(slot)] || '' : target==='knownOppMove' ? revCalcState.knownOppMoves?.[Number(slot)] || '' : rcIsObservedPicker(target) ? rcObservedPickerValue(target) : revCalcState[target] || '';
     const combo=wireSharedComboboxKeyboard(input,list,{
       showOptions:query=>{
-        const rows=[rcMoveNoneOption(),...rcMovePoolForPicker(target)].filter(move=>rcMoveMatchesQuery(move,query));
-        renderTrustedHTML(list,rows.map(move=>calcRenderMoveOption(move,current())).join('') || '<div class="combobox-option empty">검색 결과 없음</div>');
+        const empty = rcIsObservedPicker(target) ? { id:'', koName:'미관측' } : rcMoveNoneOption();
+        const rows=[empty,...rcMovePoolForPicker(target)].filter(move=>rcMoveMatchesQuery(move,query));
+        renderTrustedHTML(list,rows.map(move=>move.type ? calcRenderMoveOption(move,current()) : rcRenderSimpleMoveOption(move,current())).join('') || '<div class="combobox-option empty">검색 결과 없음</div>');
       },
       onSelect:option=>{
         const id=option.dataset.id || '';
         rcSetMovePickerValue(target,id,slot);
-        // Only an explicit move choice updates the observed attack; DOM sync must preserve it.
-        if(target==='knownOppMove' && id) rcSetMovePickerValue('oppMove',id);
         uiSetPickerLabel(input,rcMoveLabel(id));
         if(target==='moveslot') renderRevCalcMy();
         if(['moveslot','myMove','oppMove','knownOppMove'].includes(target)) renderRevCalcInputs();

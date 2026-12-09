@@ -1260,7 +1260,7 @@ function shellSideArmCategory(a, d) {
 function prepareDamageAttacker(a, move) {
   if (a.pokemonIdx === 'aegislash' && a.ability === 'stancechange' && move.cat !== 'Status')
     a = { ...a, pokemonIdx: 'aegislashblade' };
-  if (['electroshot','meteorbeam'].includes(move.id)) {
+  if (move.observedAction !== 'executed' && ['electroshot','meteorbeam'].includes(move.id)) {
     const boost = a.ability === 'contrary' ? -1 : a.ability === 'simple' ? 2 : 1;
     a = { ...a, ranks: { ...a.ranks, spa: Math.max(-6, Math.min(6, (a.ranks.spa || 0) + boost)) } };
   }

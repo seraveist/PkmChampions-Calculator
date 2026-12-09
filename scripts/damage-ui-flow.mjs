@@ -138,7 +138,11 @@ export async function readDamageUiFlow() {
   result.reflectDealt = query('[data-rc-observed-field="dealt"][data-rc-field-key="defReflect"]')?.checked;
   result.reflectReceived = query('[data-rc-observed-field="received"][data-rc-field-key="defReflect"]')?.checked;
   result.opponentAbility = query('[data-rc-action="oppAbilityKnown"]')?.value;
-  // Inspect an observed hit without leaving the reverse calculator.
+  const observed = query('[data-rc-move-picker="myMove"]');
+  result.initialObservation = observed.textContent.trim();
+  observed.click();
+  query('dialog.picker-dialog[open] [data-id="bulldoze"]').click();
+  // Inspect the explicitly selected hit without leaving the reverse calculator.
   change(query('[data-rc-action="oppAbilityKnown"]'), 'levitate');
   const item = query('[data-rc-opp-item="known"]');
   item.click();
@@ -202,6 +206,7 @@ export function checkDamageUiFlow(r) {
   assert.equal(r.gravity.hp, '80–96 HP');
   assert.ok(r.immuneDetails.includes(`차단 전 피해 ${r.gravity.hp}`));
   assert.ok(r.gravity.ko.includes('타'));
+  assert.equal(r.initialObservation, '미관측');
   assert.equal(r.reverseGravity, true);
   assert.equal(r.reflectDealt, true);
   assert.equal(r.reflectReceived, false);
