@@ -82,6 +82,7 @@
 .dex-modal-flag { font-size:var(--text-meta);padding:3px 7px;background:var(--input);border-radius:5px; }
 .dex-desc-main,.dex-desc-long { font-size:var(--desc-size,var(--text-compact));line-height:1.8; }
 .dex-desc-long { --desc-size:var(--text-label);color:var(--muted);margin-top:8px; }
+.dex-desc-long>summary { display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer; }
 .dex-empty-text,.dex-empty-inline { font-size:var(--text-label);color:var(--muted); }
 .dex-matchup-grid { display:grid;grid-template-columns:50px minmax(0,1fr);align-items:center;gap:8px;margin-top:10px; }
 .dex-matchup-label { font-size:var(--text-label);font-weight:650; }
