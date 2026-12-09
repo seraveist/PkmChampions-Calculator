@@ -372,10 +372,10 @@ async function main() {
     check(await client.evaluate("revCalcState.knownOppMoves.length===4 && rcKnownOpponentMoves().length===4"),'the full opponent moveset remains available for follow-up comparisons');
     await client.evaluate("revCalcState.knownOppMoves=['','','',''];revCalcState.oppMove='';revCalcState.predictedOppMove='';renderRevCalcAll()");
     for (const enabled of [true,false]) {
-      await client.evaluate(`var trick=document.querySelector('[data-rc-field=trickRoom]');trick.value='${enabled}';trick.dispatchEvent(new Event('change',{bubbles:true}));`);
+      await client.evaluate(`var trick=document.querySelector('[data-rc-field=trickRoom]');trick.closest('label').click();`);
       check(await client.evaluate(`revCalcState.field.trickRoom===${enabled}`),'Trick Room change stores boolean '+enabled);
       await client.evaluate('rcSyncInputsFromDom();renderRevCalcInputs()');
-      check(await client.evaluate(`revCalcState.field.trickRoom===${enabled} && document.querySelector('[data-rc-field=trickRoom]').value==='${enabled}'`),'Trick Room survives input sync and redraw: '+enabled);
+      check(await client.evaluate(`revCalcState.field.trickRoom===${enabled} && document.querySelector('[data-rc-field=trickRoom]').checked===${enabled}`),'Trick Room survives input sync and redraw: '+enabled);
     }
     await client.evaluate("revCalcState.my=makeSideState('garchomp'); revCalcState.opp={pokemonIdx:'typhlosion',ranks:{atk:0,def:0,spa:0,spd:0,spe:0},status:'none'}; revCalcState.myMove='dragonclaw'; revCalcState.myMoveSet=['dragonclaw','earthquake','rockslide','firefang']; revCalcState.oppMove='eruption'; revCalcState.predictedOppMove='eruption'; revCalcState.oppItemKnown=globalThis.__reverseUnknownItems?'unknown':''; revCalcState.observedTheirPct='54'; revCalcState.observedMyHp='154'; revCalcState.turnOrder='my-first'; renderRevCalcAll(); document.getElementById('rcAnalyze').click();");
     const started=Date.now();
@@ -392,11 +392,13 @@ async function main() {
       check(layout.overflow<=1,'no horizontal overflow at '+width+'px',JSON.stringify(layout));
       check(layout.buttons>0 && !layout.missingConditions.length,'candidate buttons and optional observation inputs at '+width+'px');
       check(await client.evaluate(`(() => {
-        const controls=['weather','terrain','trickRoom'].map(k=>document.querySelector('[data-rc-field='+k+']'));
+        const controls=['weather','terrain'].map(k=>document.querySelector('[data-rc-field='+k+']'));
         const sizes=controls.map(e=>e.getBoundingClientRect());
+        const checks=['trickRoom','isGravity'].map(k=>document.querySelector('input[type=checkbox][data-rc-field='+k+']').getBoundingClientRect());
         const moves=[...document.querySelectorAll('#rc-opp-body .rc-move-combobox')];
         return sizes.every(r=>Math.abs(r.height-sizes[0].height)<1 && Math.abs(r.width-sizes[0].width)<1)
           && (innerWidth<=700 || sizes.every(r=>Math.abs(r.top-sizes[0].top)<1))
+          && checks.every(r=>r.width===18 && r.height===18 && r.top===checks[0].top)
           && moves.every(e=>e.scrollWidth<=e.clientWidth+1);
       })()`),'field controls align and opponent move slots fit at '+width+'px');
       const compact=await client.evaluate(`(() => {

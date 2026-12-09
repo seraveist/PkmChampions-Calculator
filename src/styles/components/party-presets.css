@@ -71,6 +71,8 @@
 .party-preset-text-actions { display:flex;justify-content:flex-end;gap:8px;padding:16px 20px; }
 .party-preset-storage-warning { margin:0 20px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--canvas);font-size:var(--text-label);line-height:1.6; }
 .party-preset-confirm { --dialog-width:min(480px,calc(100% - 32px)); }
+.party-preset-confirm .dialog-actions { justify-content:flex-end;gap:8px; }
+.party-preset-confirm [data-party-confirm-apply] { --action-color:var(--color-status-warning);--action-edge:var(--action-color); }
 .party-preset-confirm-message { white-space:pre-line;max-height:55vh;overflow-y:auto;padding:0 20px;line-height:1.7;overflow-wrap:anywhere; }
 body.party-preset-open { overflow:hidden; }
 @media(min-width:901px) {
@@ -87,7 +89,7 @@ body.party-preset-open { overflow:hidden; }
   .party-preset-modal-head { grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:8px; }
   .party-preset-modal-head>.party-preset-close { grid-column:2;grid-row:1; }
   .party-preset-modal-actions { grid-column:1/-1;grid-row:2; }
-  .party-preset-modal-actions>.ui-label-action { min-height:34px; }
+  .party-preset-modal-actions>.ui-label-action { min-height:44px; }
   .party-preset-party-title { width:100%; }
   .party-preset-party-actions { gap:4px; }
   .party-preset-party-actions>.ui-label-action { padding-inline:7px; }

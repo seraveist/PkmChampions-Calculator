@@ -2,8 +2,13 @@
 .battle-grid { --participant-gap:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--participant-gap);position:relative; }
 .battle-grid .ui-panel-body { padding:18px 22px 14px; }
 .battle-grid .participant-actions { margin-top:8px; }
-.swap-button { --button-height:40px;--button-radius:50%;--button-bg:var(--panel);position:absolute;left:50%;top:112px;transform:translateX(-50%);border:1px solid var(--line);box-shadow:0 0 0 5px var(--canvas);width:40px;z-index:1; }
-.calc-field-checks { padding:0 14px 12px; }
+.swap-button { --button-height:40px;--button-radius:50%;--button-bg:var(--panel);position:absolute;left:50%;top:112px;transform:translateX(-50%);border:1px solid var(--color-control-edge);box-shadow:0 0 0 5px var(--canvas);width:40px;z-index:1; }
+.swap-button:active { --button-bg:var(--color-control-tint);border-color:var(--color-control-selected); }
+.calc-field-checks { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:0 14px 14px; }
+.calc-condition-group { min-width:0;margin:0;padding:4px 0 0;border:0;border-top:1px solid var(--line); }
+.calc-condition-group:last-child { grid-column:1/-1; }
+.calc-condition-group legend { padding:0 6px 0 0;font-size:var(--text-label);font-weight:700;color:var(--muted); }
+.calc-condition-options { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,114px),1fr));gap:3px; }
 #calc-field-summary { margin-left:auto;color:var(--muted);font-size:var(--text-meta);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 #calc-field-panel .field-label { flex:0 1 auto; }
 #calc-field-panel summary>.ui-chevron { margin-left:0; }
@@ -62,6 +67,8 @@
 }
 @media(max-width:900px) { .battle-grid { --participant-gap:12px;grid-template-columns:minmax(0,1fr); }.swap-button { grid-column:1;grid-row:2;top:calc(var(--participant-gap) / -2);transform:translate(-50%,-50%) rotate(90deg); } }
 @media(max-width:700px) {
+  .calc-field-checks { grid-template-columns:minmax(0,1fr); }
+  .calc-condition-options { --check-height:44px; }
   .battle-grid .ui-panel-body { padding:14px; }
   .move-rows { --result-padding:14px;grid-template-columns:minmax(0,1fr) max-content 36px;column-gap:10px; }
   .move-row { row-gap:8px;padding-block:13px; }

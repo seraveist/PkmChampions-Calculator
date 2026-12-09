@@ -10,8 +10,7 @@ import { rcComboData, rcComboKind, rcComboSearchMatches, rcCurrentComboId, rcNew
 
 /* Reverse calculator DOM synchronization and events. */
 function rcFieldInputValue(input) {
-  if (input.type === 'checkbox') return input.checked;
-  return input.dataset.rcField === 'trickRoom' ? input.value === 'true' : input.value;
+  return input.type === 'checkbox' ? input.checked : input.value;
 }
 
 function rcSyncInputsFromDom() {

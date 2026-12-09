@@ -99,7 +99,7 @@ function ensurePartyPresetModal() {
           <textarea aria-describedby="partyPresetEvGuide" id="partyPresetTextArea" class="ui-control party-preset-textarea" aria-labelledby="partyPresetTextTitle" spellcheck="false"></textarea>
         <p class="party-preset-status" id="partyPresetTextStatus" role="status"></p>
           <div class="party-preset-text-actions">
-            <button type="button" class="ui-label-action party-preset-action" id="partyPresetTextApply">가져오기 적용</button>
+            <button type="button" class="ui-label-action ui-btn-primary party-preset-action" id="partyPresetTextApply">가져오기 적용</button>
             <button type="button" class="ui-label-action party-preset-action" id="partyPresetTextCopy">복사</button>
           </div>
         </div>

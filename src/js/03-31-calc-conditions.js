@@ -10,7 +10,7 @@ function renderCalcMoveConditions(sideKey, side) {
   if (seedStats[side.item]) controls.push(`<span class="ui-meta-row">${escapeHTML(displayName(ItemById[side.item]))} 발동 후에는 도구를 ‘없음’으로 바꾸고 ${seedStats[side.item]} +1을 랭크에 입력하세요. 시드 발동은 자동 적용하지 않습니다.</span>`);
   if (side.item === 'leek') controls.push('<span class="ui-meta-row">대파의 급소 확률은 KO 확률에 합산하지 않습니다. 급소 피해는 ‘급소’ 조건을 선택해 확인하세요.</span>');
   const select = (label, attrs, options, value) => `<label class="ui-field">${escapeHTML(label)}<select ${attrs} data-side="${sideKey}">${options.map(([id, name]) => `<option value="${escapeHTML(String(id))}" ${String(value) === String(id) ? 'selected' : ''}>${escapeHTML(name)}</option>`).join('')}</select></label>`;
-  controls.push(`<label class="checkbox-label ui-check"><input type="checkbox" data-action="conditionFlag" data-side="${sideKey}" data-field="tailwind" ${side.tailwind ? 'checked' : ''}>${sideKey === 'atk' ? '공격측' : '수비측'} 순풍</label>`);
+  controls.push(`<label class="checkbox-label ui-check"><input class="ui-checkbox" type="checkbox" data-action="conditionFlag" data-side="${sideKey}" data-field="tailwind" ${side.tailwind ? 'checked' : ''}>${sideKey === 'atk' ? '공격측' : '수비측'} 순풍</label>`);
   if (moves.some(m => m.variableBpKind === 'fickleBeam')) controls.push(select('변덕레이저 강화 조건', 'data-action="conditionMode" data-field="fickleBeamMode"', [['auto', '확률 반영 · 일반 70% / 강화 30%'], ['normal', '일반 위력 80 고정'], ['boosted', '강화 위력 160 고정']], side.fickleBeamMode || 'auto'));
   if (moves.some(m => m.fixedDamageKind === 'receivedDamage')) {
     controls.push(`<label class="ui-field">이번 턴 마지막으로 받은 HP 피해량<input type="number" min="0" max="${calcStats(side).hp - 1}" step="1" inputmode="numeric" data-action="receivedDamage" data-side="${sideKey}" value="${side.receivedDamage ?? ''}" placeholder="미입력"></label>`);
@@ -34,10 +34,10 @@ function renderCalcMoveConditions(sideKey, side) {
     ['userStatLoweredDouble', 'statsLoweredThisTurn', '이번 턴에 내 능력 랭크가 내려감'],
     ['roundFollowup', 'roundFollowup', '이번 턴 다른 포켓몬의 돌림노래에 이어 사용'],
   ]) {
-    if (moves.some(m => m.variableBpKind === kind)) controls.push(`<label class="checkbox-label ui-check"><input type="checkbox" data-action="conditionFlag" data-side="${sideKey}" data-field="${field}" ${side[field] ? 'checked' : ''}>${label}</label>`);
+    if (moves.some(m => m.variableBpKind === kind)) controls.push(`<label class="checkbox-label ui-check"><input class="ui-checkbox" type="checkbox" data-action="conditionFlag" data-side="${sideKey}" data-field="${field}" ${side[field] ? 'checked' : ''}>${label}</label>`);
   }
   const opponent = state[sideKey === 'atk' ? 'def' : 'atk'];
-  if (opponent.moves.some(id => MoveById[id]?.variableBpKind === 'targetWasHitDouble')) controls.push(`<label class="checkbox-label ui-check"><input type="checkbox" data-action="conditionFlag" data-side="${sideKey}" data-field="wasHit" ${side.wasHit ? 'checked' : ''}>이번 턴 이미 피해를 받음 (상대 기술 조건)</label>`);
+  if (opponent.moves.some(id => MoveById[id]?.variableBpKind === 'targetWasHitDouble')) controls.push(`<label class="checkbox-label ui-check"><input class="ui-checkbox" type="checkbox" data-action="conditionFlag" data-side="${sideKey}" data-field="wasHit" ${side.wasHit ? 'checked' : ''}>이번 턴 이미 피해를 받음 (상대 기술 조건)</label>`);
   side.moves.forEach((id, slot) => {
     const move = MoveById[id];
     if (!move?.mh) return;

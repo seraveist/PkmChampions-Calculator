@@ -2,6 +2,10 @@
 
 :root {
   color-scheme: light;
+  --color-control-edge: #718096;
+  --color-control-selected: #69469d;
+  --color-on-selected: #ffffff;
+  --color-control-tint: #f3edf9;
 
   --color-surface-canvas: #eef2f6;
   --color-surface-elevated: #ffffff;
@@ -75,6 +79,10 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --color-control-edge: #8799ad;
+  --color-control-selected: #c5a5ee;
+  --color-on-selected: #182231;
+  --color-control-tint: #29223a;
 
   --color-surface-canvas: #0f1621;
   --color-surface-elevated: #182231;

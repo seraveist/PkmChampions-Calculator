@@ -43,7 +43,7 @@ function renderFineTuneMy() {
     pokemonId:my.pokemonIdx, value:p ? pkName(p) : '',
     inputClass:'ft-cb-input',inputAttrs:{'data-ft-pick':'my','aria-label':'내 포켓몬'},
     primaryActions:'<button type="button" class="ui-label-action" data-party-import-target="finetune:my">불러오기</button>',
-    titleActions:p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action" data-ft-apply-side="atk">공격측으로 적용</button><button type="button" class="ui-label-action" data-ft-apply-side="def">방어측으로 적용</button></div>' : '',
+    titleActions:p ? '<div class="participant-actions-end"><button type="button" class="ui-label-action ui-action--attack" data-ft-apply-side="atk">공격측으로 적용</button><button type="button" class="ui-label-action ui-action--defense" data-ft-apply-side="def">방어측으로 적용</button></div>' : '',
     metaActions:renderToolFormCombobox({pokemonId:my.pokemonIdx,inputClass:'ft-cb-input',pickAttr:'data-ft-pick',pickValue:'myForm'}),
   });
   const ev = ftEvSummary(my), bulk = p ? ftBulkMetrics(my) : null;

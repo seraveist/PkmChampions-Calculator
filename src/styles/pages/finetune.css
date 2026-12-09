@@ -5,6 +5,8 @@
 .ft-hp-panel { grid-column:1;grid-row:2;container-type:inline-size; }
 .ft-planner-controls { display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px; }
 .ft-planner-controls>.form-field { width:100px; }
+.ft-planner-controls>.ui-check,.ft-planner-controls>.ui-label-action { min-height:var(--ui-control-height); }
+.ft-editor .field-controls>.ui-check,.ft-speed-panel .field-controls>.ui-check { align-self:end;min-height:var(--ui-control-height); }
 .ft-planner-controls>.ui-label-action { margin-left:auto; }
 .ft-planner-note { font-size:var(--text-meta);color:var(--muted);line-height:1.6; }
 .ft-speed-embedded { padding-top:16px;border-top:1px solid var(--line); }
